@@ -8,6 +8,7 @@ import './Footer.css';
 export default function Footer() {
   const { openBooking } = useBookingModal();
   const siteData = useSiteData();
+  const conditionsList = siteData?.conditions?.length ? siteData.conditions : [];
   const specialties = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
   const locations = siteData?.locations?.length ? siteData.locations : LOCATIONS;
   const settings = siteData?.settings;
@@ -63,14 +64,22 @@ export default function Footer() {
         <div className="site-footer__col">
           <h4>Conditions</h4>
           <ul>
-            {specialties.slice(0, 6).map((spec) => (
-              <li key={spec.slug}>
-                <Link to={`/services/${spec.slug}`}>{spec.name}</Link>
+            {(conditionsList.length ? conditionsList : specialties).slice(0, 6).map((item) => (
+              <li key={item._id || item.slug || item.name}>
+                <Link
+                  to={
+                    conditionsList.length
+                      ? `/doctors?conditions=${encodeURIComponent(item.name)}`
+                      : `/services/${item.slug}`
+                  }
+                >
+                  {item.name}
+                </Link>
               </li>
             ))}
             <li>
-              <Link to="/specialties" className="site-footer__all-link">
-                All {specialties.length} Conditions &rarr;
+              <Link to="/doctors" className="site-footer__all-link">
+                All {(conditionsList.length ? conditionsList : specialties).length} Conditions &rarr;
               </Link>
             </li>
           </ul>

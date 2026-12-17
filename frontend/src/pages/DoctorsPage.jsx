@@ -268,14 +268,16 @@ export default function DoctorsPage() {
 
             <select
               className="doc-filter-bar__select"
-              value={specialtyFilter}
-              onChange={(e) => setSpecialtyFilter(e.target.value)}
+              value={conditionFilter.length === 1 ? conditionFilter[0] : 'all'}
+              onChange={(e) =>
+                setConditionFilter(e.target.value === 'all' ? [] : [e.target.value])
+              }
               aria-label="Filter by condition"
             >
               <option value="all">All Conditions</option>
-              {allSpecialties.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.name}
+              {(siteData?.conditions?.length ? siteData.conditions : allSpecialties).map((c) => (
+                <option key={c._id || c.slug || c.name} value={c.name}>
+                  {c.name}
                 </option>
               ))}
             </select>

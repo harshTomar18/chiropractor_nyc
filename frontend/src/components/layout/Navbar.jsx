@@ -9,6 +9,7 @@ import './Navbar.css';
 export default function Navbar() {
   const { openBooking } = useBookingModal();
   const siteData = useSiteData();
+  const conditionsList = siteData?.conditions?.length ? siteData.conditions : [];
   const specialties = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
   const locations = siteData?.locations?.length ? siteData.locations : LOCATIONS;
   const settings = siteData?.settings;
@@ -76,20 +77,28 @@ export default function Navbar() {
             </button>
             {openDropdown === 'specialties' && (
               <div className="site-nav__menu">
-                {specialties.map((spec) => (
-                  <Link
-                    key={spec.slug}
-                    to={`/services/${spec.slug}`}
-                    className="site-nav__menu-item"
-                    onClick={() => setOpenDropdown(null)}
-                  >
-                    <span className="site-nav__menu-code">{spec.code}</span>
-                    <div>
-                      <strong>{spec.name}</strong>
-                      <span>{spec.tagline}</span>
-                    </div>
-                  </Link>
-                ))}
+                {(conditionsList.length ? conditionsList : specialties).map((item, idx) => {
+                  const isCondition = Boolean(conditionsList.length);
+                  const to = isCondition
+                    ? `/doctors?conditions=${encodeURIComponent(item.name)}`
+                    : `/services/${item.slug}`;
+                  const code = item.code || String(idx + 1).padStart(2, '0');
+                  const subtext = item.description || item.tagline || 'Find NYC doctors treating this condition';
+                  return (
+                    <Link
+                      key={item._id || item.slug || item.name}
+                      to={to}
+                      className="site-nav__menu-item"
+                      onClick={() => setOpenDropdown(null)}
+                    >
+                      <span className="site-nav__menu-code">{code}</span>
+                      <div>
+                        <strong>{item.name}</strong>
+                        <span>{subtext}</span>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -167,9 +176,16 @@ export default function Navbar() {
             </div>
             <div className="site-nav__drawer-group">
               <span className="eyebrow eyebrow--dark">Conditions</span>
-              {SPECIALTIES.map((spec) => (
-                <Link key={spec.slug} to={`/services/${spec.slug}`}>
-                  {spec.name}
+              {(conditionsList.length ? conditionsList : SPECIALTIES).map((item) => (
+                <Link
+                  key={item._id || item.slug || item.name}
+                  to={
+                    conditionsList.length
+                      ? `/doctors?conditions=${encodeURIComponent(item.name)}`
+                      : `/services/${item.slug}`
+                  }
+                >
+                  {item.name}
                 </Link>
               ))}
             </div>
