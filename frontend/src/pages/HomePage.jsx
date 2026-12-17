@@ -66,7 +66,7 @@ export default function HomePage() {
           c.description ||
           `Evidence-based chiropractic evaluation, root-cause diagnostics, and non-surgical care for ${c.name}.`,
         conditions: [c.name, 'Biomechanical Diagnostics', 'Non-Surgical Relief'],
-        image: '/images/about-spine-3d.jpg',
+        image: c.image || `/images/conditions/${c.slug}.jpg`,
       }))
     : siteData?.specialties || [];
   const locations = siteData?.locations || [];
@@ -259,6 +259,10 @@ export default function HomePage() {
                     alt={`${spec.name} 3D clinical visual`}
                     className="specialty-card__img"
                     loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/images/about-spine-3d.jpg';
+                    }}
                   />
                 </div>
               </article>

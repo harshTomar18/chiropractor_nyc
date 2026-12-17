@@ -50,7 +50,7 @@ export default function SpecialtiesPage() {
           c.description ||
           `Evidence-based chiropractic evaluation, root-cause diagnostics, and non-surgical rehabilitation for ${c.name} across NYC.`,
         duration: '45–60 min evaluation',
-        image: '/images/about-spine-3d.jpg',
+        image: c.image || `/images/conditions/${c.slug}.jpg`,
         conditions: [c.name, 'Root-Cause Diagnostics', 'Non-Surgical Care'],
       }));
     }
@@ -146,6 +146,10 @@ export default function SpecialtiesPage() {
                         alt={`${spec.name} 3D visual`}
                         className="pro-spec-card__img"
                         loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = '/images/about-spine-3d.jpg';
+                        }}
                       />
                     </div>
                   </div>

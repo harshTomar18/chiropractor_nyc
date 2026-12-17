@@ -68,7 +68,7 @@ export default function ServicePage() {
           'Targeted Chiropractic Adjustment & Decompression',
           'Progressive Corrective Rehabilitation Plan',
         ],
-        image: '/images/about-spine-3d.jpg',
+        image: matchedCond.image || `/images/conditions/${matchedCond.slug}.jpg`,
       }
     : matchedSpec || allSpecs[0];
   const [openFaq, setOpenFaq] = useState(0);
@@ -169,6 +169,10 @@ export default function ServicePage() {
               src={heroImage}
               alt={`${service.name} 3D anatomical visualization`}
               className="subpage-hero-img-blend"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/images/about-spine-3d.jpg';
+              }}
             />
           </div>
         </div>
