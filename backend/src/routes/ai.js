@@ -119,21 +119,36 @@ async function executeTool(name, args = {}) {
   }
 }
 
-function extractSearchHints(text = '', preferredLocation = 'all') {
+function extractSearchHints(text = '', preferredLocation = 'all', fullUserText = '', prevModelText = '') {
   const lower = String(text).toLowerCase();
-  const zipMatch = text.match(/\b(\d{5})\b/);
+  const contextLower = String(fullUserText || text).toLowerCase();
+  const zipMatch = String(fullUserText || text).match(/\b(\d{5})\b/);
   const boroughTerms = ['manhattan', 'brooklyn', 'queens', 'bronx', 'staten island', 'westchester', 'midtown', 'tribeca', 'williamsburg', 'upper east side', 'astoria'];
-  const foundLoc = boroughTerms.find((b) => lower.includes(b)) || (preferredLocation !== 'all' ? preferredLocation.replace(/-/g, ' ') : '');
+  const foundLoc =
+    boroughTerms.find((b) => lower.includes(b)) ||
+    boroughTerms.find((b) => contextLower.includes(b)) ||
+    (preferredLocation !== 'all' ? preferredLocation.replace(/-/g, ' ') : '');
 
   const insuranceTerms = ['aetna', 'cigna', 'bluecross', 'unitedhealthcare', 'medicare', 'no-fault', 'pip', 'workers comp'];
-  const foundIns = insuranceTerms.find((ins) => lower.includes(ins)) || '';
+  const foundIns =
+    insuranceTerms.find((ins) => lower.includes(ins)) ||
+    insuranceTerms.find((ins) => contextLower.includes(ins)) ||
+    '';
 
-  const condTerms = ['sciatica', 'herniated disc', 'lower back', 'neck pain', 'whiplash', 'headache', 'shoulder', 'knee', 'carpal tunnel', 'scoliosis'];
-  const foundCond = condTerms.find((c) => lower.includes(c)) || '';
+  const condTerms = ['sciatica', 'herniated disc', 'lower back', 'neck pain', 'whiplash', 'headache', 'shoulder', 'knee', 'carpal tunnel', 'scoliosis', 'back pain'];
+  const foundCond =
+    condTerms.find((c) => lower.includes(c)) ||
+    condTerms.find((c) => contextLower.includes(c)) ||
+    '';
 
-  const wantsDoctors = /\b(doctor|doctors|chiropractor|chiropractors|specialist|specialists|find|recommend|near|book|appointment|available|who treats|accepts)\b/i.test(
+  const explicitDoctorAsk = /\b(doctor|doctors|chiropractor|chiropractors|specialist|specialists|find|recommend|near|book|appointment|available|who treats|accepts|show me)\b/i.test(
     lower
   );
+  const offeredDoctorsPreviously = /\b(find|show|match|recommend|connect).*(chiropractor|specialist|doctor)/i.test(
+    String(prevModelText || '').toLowerCase()
+  );
+  const userConfirmed = /\b(yes|yeah|yep|sure|ok|okay|please|go ahead|do it|haan|ha)\b/i.test(lower);
+  const wantsDoctors = explicitDoctorAsk || (offeredDoctorsPreviously && userConfirmed);
 
   return {
     wantsDoctors,
@@ -234,7 +249,9 @@ router.post('/hybrid-chat', publicFormLimiter, async (req, res, next) => {
       }));
 
     const lastUserText = [...sanitizedHistory].reverse().find((m) => m.role === 'user')?.text || '';
-    const hints = extractSearchHints(lastUserText, preferredLocation);
+    const allUserText = sanitizedHistory.filter((m) => m.role === 'user').map((m) => m.text).join(' ');
+    const prevModelText = [...sanitizedHistory].reverse().find((m) => m.role === 'model')?.text || '';
+    const hints = extractSearchHints(lastUserText, preferredLocation, allUserText, prevModelText);
 
     if (getDBStatus().connected && lastUserText) {
       AiLog.create({
@@ -285,9 +302,11 @@ router.post('/hybrid-chat', publicFormLimiter, async (req, res, next) => {
       if (!message) {
         if (blogPost) {
           message = `Summary of "${blogPost.title}": ${blogPost.intro || blogPost.excerpt || ''}`;
+        } else if (!hints.wantsDoctors && hints.condition) {
+          message = `I understand you are dealing with ${hints.condition}. Chiropractic evaluations often look at spinal alignment, nerve compression, and joint mobility to address the root cause safely. How long have you been experiencing these symptoms, and would you like me to find matching chiropractors${hints.location ? ` in ${hints.location}` : ''} for you?`;
         } else if (!hints.wantsDoctors) {
           message =
-            'I am here to help with chiropractic care questions, NYC clinic locations, insurance coverage, and finding the right specialist. Let me know your preferred borough or symptoms!';
+            'Tell me a bit more about what you are experiencing (where the pain or stiffness is, how long it has lasted, and your preferred NYC borough). Once I understand your needs, I can share guidance and ask if you would like me to find matching chiropractors.';
         } else if (internalDoctors.length > 0 && externalDoctors.length > 0) {
           message = `I found ${internalDoctors.length} registered Chiropractor NYC specialist(s) and ${externalDoctors.length} additional chiropractic listing(s) near ${
             hints.location || hints.zipCode || 'New York'
@@ -323,11 +342,17 @@ router.post('/hybrid-chat', publicFormLimiter, async (req, res, next) => {
           insurance: hints.insurance || '',
         },
         intent: hints.wantsDoctors ? 'doctor_search' : 'general_guidance',
-        suggestedQuestions: [
-          'Find a chiropractor in Queens who treats sciatica',
-          'Which specialists accept Aetna or No-Fault insurance?',
-          'Show chiropractors near ZIP code 10022',
-        ],
+        suggestedQuestions: !hints.wantsDoctors && hints.condition
+          ? [
+              `Yes, find chiropractors for ${hints.condition}`,
+              'What happens during an initial chiropractic evaluation?',
+              'Which NYC clinics accept my insurance?',
+            ]
+          : [
+              'Find a chiropractor in Queens who treats sciatica',
+              'Which specialists accept Aetna or No-Fault insurance?',
+              'Show chiropractors near ZIP code 10022',
+            ],
       };
     };
 
@@ -339,14 +364,19 @@ router.post('/hybrid-chat', publicFormLimiter, async (req, res, next) => {
 ${settings?.aiSystemPrompt ? `ADMIN CUSTOM INSTRUCTIONS:\n${settings.aiSystemPrompt}\n` : ''}
 CRITICAL RULES:
 1. NEVER fabricate doctors, addresses, ratings, phone numbers, credentials, or availability.
-2. When the user asks to find a chiropractor/specialist or asks about doctors by borough, ZIP code, condition, or insurance:
-   - ALWAYS call "searchInternalDoctors" FIRST.
+2. LISTEN FIRST (Conversational Triage):
+   - When the user describes symptoms, pain, an injury, or a health concern WITHOUT explicitly asking to see/find/book a doctor yet:
+     * DO NOT call "searchInternalDoctors" or "searchExternalDoctors" yet, and set "showDoctors": false.
+     * Empathetically acknowledge their problem, briefly explain educational possibilities or how chiropractic care helps (never diagnose), and ask 1-2 brief clarifying questions if helpful (e.g. duration, severity, or preferred NYC borough).
+     * End by asking if they want you to find matching chiropractors (e.g., "Would you like me to find matching chiropractors for you?") and include "Yes, find matching chiropractors" in "suggestedQuestions".
+3. SHOW DOCTORS ONLY WHEN REQUESTED OR CONFIRMED:
+   - Call "searchInternalDoctors" FIRST ONLY when the user explicitly asks to find/show/recommend/book a chiropractor/doctor/specialist, OR confirms "yes/sure/please/show me" after you offered to find doctors (carrying over their symptom, borough, ZIP, and insurance context from earlier turns).
    - If "searchInternalDoctors" returns fewer than 2 doctors OR the user asks for additional/external options, call "searchExternalDoctors".
    - If a specific borough has 0 internal doctors, explicitly explain that before presenting external listings.
-3. Distinguish registered Chiropractor NYC doctors (internalDoctors) from external Google Places listings (externalDoctors). Never call external listings "verified Chiropractor NYC members".
-4. NEVER confirm an appointment directly. All internal bookings and external inquiries go to our admin team for review.
-5. Remember prior conversation context (borough, condition, insurance) across turns.
-6. After tool calls finish, respond ONLY with valid JSON matching this schema:
+4. Distinguish registered Chiropractor NYC doctors (internalDoctors) from external Google Places listings (externalDoctors). Never call external listings "verified Chiropractor NYC members".
+5. NEVER confirm an appointment directly. All internal bookings and external inquiries go to our admin team for review.
+6. Remember prior conversation context (borough, condition, insurance) across turns.
+7. After tool calls finish, respond ONLY with valid JSON matching this schema:
 {
   "message": "Clear, helpful 2-4 sentence response (no emojis).",
   "showDoctors": true,
