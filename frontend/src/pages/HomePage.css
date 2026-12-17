@@ -57,9 +57,9 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 0.92fr 1.18fr;
   align-items: center;
-  gap: clamp(1.75rem, 4vw, 3.75rem);
+  gap: clamp(1.25rem, 3vw, 2.75rem);
 }
 
 .hero__title {
@@ -128,10 +128,12 @@
 
 .hero__image {
   width: 100%;
-  height: min(74vh, 600px);
-  max-height: min(78vh, 640px);
+  height: min(82vh, 720px);
+  max-height: min(84vh, 740px);
   object-fit: contain;
-  object-position: center bottom;
+  object-position: center;
+  mix-blend-mode: multiply;
+  transform: scale(1.06);
   display: block;
 }
 
