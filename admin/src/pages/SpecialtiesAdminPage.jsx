@@ -144,11 +144,11 @@ export default function SpecialtiesAdminPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Specialties &amp; Services</h1>
+          <h1>Conditions &amp; Services</h1>
           <p>Edit every section of /services/:slug pages directly from MongoDB.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => openEditor(EMPTY_SPEC)}>
-          <Plus size={15} /> Add Specialty Page
+          <Plus size={15} /> Add Condition Page
         </button>
       </div>
 
@@ -157,7 +157,7 @@ export default function SpecialtiesAdminPage() {
           <thead>
             <tr>
               <th>Code</th>
-              <th>Specialty</th>
+              <th>Condition</th>
               <th>Category</th>
               <th>FAQs</th>
               <th>Actions</th>
@@ -205,7 +205,7 @@ export default function SpecialtiesAdminPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 style={{ marginBottom: '0.85rem' }}>
-              {editing._id ? `Edit Specialty: ${editing.name}` : 'Create Specialty Page'}
+              {editing._id ? `Edit Condition: ${editing.name}` : 'Create Condition Page'}
             </h2>
 
             <div className="loc-tabs-bar">
@@ -223,7 +223,7 @@ export default function SpecialtiesAdminPage() {
 
             {activeTab === 'general' && (
               <div className="field-grid">
-                <div className="field"><label>Specialty Name</label><input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required /></div>
+                <div className="field"><label>Condition Name</label><input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required /></div>
                 <div className="field"><label>URL Slug</label><input value={editing.slug} onChange={(e) => setEditing({ ...editing, slug: e.target.value })} required /></div>
                 <div className="field"><label>Code</label><input value={editing.code || ''} onChange={(e) => setEditing({ ...editing, code: e.target.value })} /></div>
                 <div className="field"><label>Category</label><input value={editing.category || ''} onChange={(e) => setEditing({ ...editing, category: e.target.value })} /></div>

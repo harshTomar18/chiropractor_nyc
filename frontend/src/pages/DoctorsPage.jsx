@@ -270,9 +270,9 @@ export default function DoctorsPage() {
               className="doc-filter-bar__select"
               value={specialtyFilter}
               onChange={(e) => setSpecialtyFilter(e.target.value)}
-              aria-label="Filter by specialty"
+              aria-label="Filter by condition"
             >
-              <option value="all">All Specialties</option>
+              <option value="all">All Conditions</option>
               {allSpecialties.map((s) => (
                 <option key={s.slug} value={s.slug}>
                   {s.name}

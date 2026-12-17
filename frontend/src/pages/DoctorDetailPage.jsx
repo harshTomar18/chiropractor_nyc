@@ -44,12 +44,7 @@ function PortraitFrame({ doc }) {
           {doc.initials || (doc.name ? doc.name.slice(0, 2).toUpperCase() : '')}
         </div>
       )}
-      {doc.isActive !== false && (
-        <div className="doc-detail-portrait__badge">
-          <ShieldCheck size={15} aria-hidden="true" />
-          <span>Accepting Patients</span>
-        </div>
-      )}
+      
     </div>
   );
 }

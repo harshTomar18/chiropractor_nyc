@@ -72,7 +72,7 @@ export default function Navbar() {
                 setOpenDropdown(openDropdown === 'specialties' ? null : 'specialties')
               }
             >
-              Specialties <ChevronDown size={14} />
+              Conditions <ChevronDown size={14} />
             </button>
             {openDropdown === 'specialties' && (
               <div className="site-nav__menu">
@@ -121,13 +121,13 @@ export default function Navbar() {
 
         <div className="site-nav__actions">
           <button
-            type="button"
-            className="btn btn-dark site-nav__cta"
-            onClick={() => openBooking()}
-          >
-            Book Appointment
-            <ArrowUpRight size={15} />
-          </button>
+  type="button"
+  className="btn btn-dark site-nav__cta"
+  onClick={() => navigate("/doctors")}
+>
+  Find Chiropractor
+  <ArrowUpRight size={15} />
+</button>
           <button
             type="button"
             className="site-nav__mobile-toggle"
@@ -146,7 +146,7 @@ export default function Navbar() {
             <div className="site-nav__drawer-group">
               <span className="eyebrow eyebrow--dark">Explore</span>
               <Link to="/assistant">AI Symptom Assistant</Link>
-              <Link to="/specialties">All Specialties</Link>
+              <Link to="/specialties">All Conditions</Link>
               <Link to="/locations">All Locations</Link>
               <Link to="/doctors">Find a Specialist</Link>
               <Link to="/about-us">About Us</Link>
@@ -166,7 +166,7 @@ export default function Navbar() {
               </button>
             </div>
             <div className="site-nav__drawer-group">
-              <span className="eyebrow eyebrow--dark">Specialties</span>
+              <span className="eyebrow eyebrow--dark">Conditions</span>
               {SPECIALTIES.map((spec) => (
                 <Link key={spec.slug} to={`/services/${spec.slug}`}>
                   {spec.name}

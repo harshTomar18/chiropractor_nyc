@@ -199,14 +199,14 @@ export default function HomePage() {
         <div className="container">
           <div className="specialties__header reveal">
             <div>
-              <span className="eyebrow eyebrow--dark">{specsSec.eyebrow || 'Clinical Specialties'}</span>
+              <span className="eyebrow eyebrow--dark">{specsSec.eyebrow || 'Conditions We Treat'}</span>
               <h2 className="section-title section-title--dark">
                 {specsSec.heading || 'Precision Care Across Every Kinetic Chain.'}
               </h2>
             </div>
             <p className="section-lead section-lead--dark">
               {specsSec.description ||
-                'Each specialty is built around root-cause biomechanical diagnostics rather than temporary symptom masking.'}
+                'Each condition pathway is built around root-cause biomechanical diagnostics rather than temporary symptom masking.'}
             </p>
           </div>
 

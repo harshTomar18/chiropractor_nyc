@@ -42,7 +42,7 @@ const SIDEBAR_GROUPS = [
     defaultOpen: false,
     children: [
       { to: '/pages', label: 'CMS Pages & Builder' },
-      { to: '/specialties', label: 'Specialties / Services' },
+      { to: '/specialties', label: 'Conditions / Services' },
       { to: '/locations', label: 'Locations' },
       { to: '/media', label: 'Media Library' },
     ],

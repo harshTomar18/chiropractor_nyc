@@ -55,11 +55,11 @@ export default function SpecialtiesPage() {
             <Link to="/" className="subpage-back">
               <ArrowLeft size={16} /> Back to Home
             </Link>
-            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'Clinical Specialties'}</span>
+            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'Clinical Conditions'}</span>
             <h1 className="subpage-title">
               {hero.heading || 'Chiropractor NYC &'}{' '}
               <span className="editorial-serif subpage-title-accent">
-                {hero.headingAccent || 'Injury Specialties'}
+                {hero.headingAccent || 'Injury Conditions'}
               </span>
             </h1>
             <p className="subpage-lead">
@@ -85,9 +85,9 @@ export default function SpecialtiesPage() {
 
       <section className="subpage-body surface-sage">
         <div className="container">
-          <div className="subpage-filter-bar" role="tablist" aria-label="Filter Specialties">
+          <div className="subpage-filter-bar" role="tablist" aria-label="Filter Conditions">
             {[
-              { id: 'All', label: `All Specialties (${SPECIALTIES.length})` },
+              { id: 'All', label: `All Conditions (${SPECIALTIES.length})` },
               {
                 id: 'Specialty Care',
                 label: `Specialty Care (${SPECIALTIES.filter((s) => s.category === 'Specialty Care').length})`,

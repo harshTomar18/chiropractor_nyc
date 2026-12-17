@@ -61,7 +61,7 @@ export default function Footer() {
         </div>
 
         <div className="site-footer__col">
-          <h4>Specialties</h4>
+          <h4>Conditions</h4>
           <ul>
             {specialties.slice(0, 6).map((spec) => (
               <li key={spec.slug}>
@@ -70,7 +70,7 @@ export default function Footer() {
             ))}
             <li>
               <Link to="/specialties" className="site-footer__all-link">
-                All {specialties.length} Specialties &rarr;
+                All {specialties.length} Conditions &rarr;
               </Link>
             </li>
           </ul>

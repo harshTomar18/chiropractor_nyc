@@ -206,7 +206,7 @@ export default function LocationPage() {
               <span className="seo-toc__label">{location.name} Guide</span>
               <ul className="seo-toc__links">
                 <li><a href="#loc-overview">Spine &amp; Injury Care in {location.name}</a></li>
-                <li><a href="#loc-specialties">Specialties Available</a></li>
+                <li><a href="#loc-specialties">Conditions Treated</a></li>
                 <li><a href="#loc-transit">Transit &amp; Scheduling</a></li>
                 <li><a href="#loc-faqs">Clinic FAQs</a></li>
               </ul>
@@ -265,7 +265,7 @@ export default function LocationPage() {
             </article>
 
             <article id="loc-specialties" className="seo-block">
-              <h2>Specialties Available Near {location.name}</h2>
+              <h2>Conditions Treated Near {location.name}</h2>
               <p>
                 Explore the full range of clinical and accident-injury specialties
                 supported through our {location.name} care team:
