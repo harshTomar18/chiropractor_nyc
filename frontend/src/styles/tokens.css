@@ -1,0 +1,53 @@
+:root {
+  /* Core Palette — Quiet Luxury (Silk Ivory, Espresso Charcoal, Forest Pine & Burnished Gold) */
+  --bg-dark-primary: #1A1816;
+  --bg-dark-secondary: #24211E;
+  --bg-dark-surface: #2E2A26;
+
+  /* Light Editorial Surfaces */
+  --bg-ivory: #FAF8F4;
+  --bg-ivory-elevated: #FFFFFF;
+  --bg-ivory-muted: #EAE4D9;
+  --bg-sage-mist: #F2EDE4;
+
+  /* Accents */
+  --accent-primary: #D9A05B;
+  --accent-secondary: #E2BE8E;
+  --accent-deep: #1E4D3B;
+  --accent-deep-hover: #15382B;
+  --accent-bronze: #B87D3B;
+  --accent-glow: rgba(217, 160, 91, 0.25);
+  --accent-subtle: rgba(30, 77, 59, 0.08);
+
+  /* Typography Colors */
+  --text-light: #FAF8F4;
+  --text-muted: #B8B0A4;
+  --text-dark: #1A1816;
+  --text-dark-muted: #5C564E;
+
+  /* Borders */
+  --border-dark: rgba(255, 250, 240, 0.12);
+  --border-dark-strong: rgba(255, 250, 240, 0.24);
+  --border-light: rgba(26, 24, 22, 0.10);
+  --border-light-strong: rgba(26, 24, 22, 0.20);
+
+  /* Fonts */
+  --font-heading: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-editorial: 'DM Serif Display', Georgia, serif;
+
+  /* Spacing & Radius */
+  --container-max: 1320px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section-py: clamp(4.5rem, 8vw, 7rem);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 180ms var(--ease-out-expo);
+  --transition-med: 380ms var(--ease-out-expo);
+  --transition-slow: 700ms var(--ease-out-expo);
+}

@@ -1,0 +1,205 @@
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding-block: 1rem;
+  background-color: rgba(247, 246, 242, 0.78);
+  backdrop-filter: blur(14px);
+  transition: background-color var(--transition-med), border-color var(--transition-med),
+    padding var(--transition-med), box-shadow var(--transition-med);
+  border-bottom: 1px solid rgba(12, 27, 36, 0.06);
+}
+
+.site-nav.is-scrolled {
+  padding-block: 0.78rem;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  border-bottom-color: var(--border-light);
+  box-shadow: 0 8px 30px rgba(12, 27, 36, 0.06);
+}
+
+.site-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.site-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-dark);
+}
+
+.site-nav__wordmark span {
+  color: var(--accent-deep);
+}
+
+.site-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 1.45rem;
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: none;
+  border: none;
+  padding: 0.4rem 0;
+  color: var(--text-dark);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  opacity: 0.85;
+  transition: opacity var(--transition-fast), color var(--transition-fast);
+}
+
+.site-nav__link:hover {
+  opacity: 1;
+  color: var(--accent-deep);
+}
+
+.site-nav__dropdown {
+  position: relative;
+}
+
+.site-nav__menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: 560px;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-ivory-elevated);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 24px 60px rgba(12, 27, 36, 0.12);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  z-index: 120;
+}
+
+.site-nav__menu::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 14px;
+}
+
+.site-nav__menu--narrow {
+  width: 260px;
+  grid-template-columns: 1fr;
+}
+
+.site-nav__menu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast);
+}
+
+.site-nav__menu-item:hover {
+  background: var(--accent-subtle);
+}
+
+.site-nav__menu-code {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-deep);
+  padding-top: 0.2rem;
+}
+
+.site-nav__menu-item strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--text-dark);
+}
+
+.site-nav__menu-item span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-dark-muted);
+  line-height: 1.35;
+}
+
+.site-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.site-nav__cta {
+  padding: 0.68rem 1.25rem;
+  font-size: 0.82rem;
+}
+
+.site-nav__mobile-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--border-light-strong);
+  color: var(--text-dark);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  align-items: center;
+  justify-content: center;
+}
+
+.site-nav__drawer {
+  position: fixed;
+  top: 66px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--bg-ivory);
+  border-top: 1px solid var(--border-light);
+  overflow-y: auto;
+  padding-block: 2rem;
+}
+
+.site-nav__drawer-inner {
+  display: grid;
+  gap: 2rem;
+}
+
+.site-nav__drawer-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.site-nav__drawer-group a,
+.site-nav__drawer-btn {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: var(--text-dark);
+  padding-block: 0.2rem;
+  background: none;
+  border: none;
+  padding-inline: 0;
+  text-align: left;
+}
+
+@media (max-width: 1120px) {
+  .site-nav__links,
+  .site-nav__cta {
+    display: none;
+  }
+  .site-nav__mobile-toggle {
+    display: inline-flex;
+  }
+}
