@@ -119,27 +119,90 @@ async function executeTool(name, args = {}) {
   }
 }
 
+function levenshtein(a = '', b = '') {
+  const m = a.length;
+  const n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+const CONDITION_ALIASES = [
+  { canonical: 'migraine', variants: ['migraine', 'migrane', 'migran', 'migrain', 'mygraine', 'headache', 'headaches', 'sar dard', 'sir dard', 'cluster headache'] },
+  { canonical: 'sciatica', variants: ['sciatica', 'siatica', 'sciatika', 'syatica', 'leg nerve pain', 'nerve pain'] },
+  { canonical: 'herniated disc', variants: ['herniated disc', 'herniated', 'slip disc', 'slipped disc', 'bulging disc', 'disc bulge'] },
+  { canonical: 'lower back pain', variants: ['lower back', 'low back', 'lumbar', 'kamar dard', 'backpain', 'back pain', 'back ache'] },
+  { canonical: 'neck pain', variants: ['neck pain', 'nek pain', 'cervical', 'gardan', 'stiff neck', 'neck stiffness'] },
+  { canonical: 'whiplash', variants: ['whiplash', 'wiplash', 'car accident', 'rear end', 'auto accident'] },
+  { canonical: 'shoulder pain', variants: ['shoulder', 'sholder', 'rotator cuff', 'frozen shoulder'] },
+  { canonical: 'knee pain', variants: ['knee', 'nee pain', 'ghutna', 'meniscus'] },
+  { canonical: 'carpal tunnel', variants: ['carpal tunnel', 'wrist pain', 'numbness hand'] },
+  { canonical: 'scoliosis', variants: ['scoliosis', 'skoliosis', 'curved spine'] },
+];
+
+function fuzzyMatchTerm(text = '', term = '') {
+  const cleanText = String(text).toLowerCase();
+  const cleanTerm = String(term).toLowerCase().trim();
+  if (!cleanTerm) return false;
+  if (cleanText.includes(cleanTerm)) return true;
+  if (cleanTerm.includes(' ')) return false;
+  const words = cleanText.split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+  const maxDist = cleanTerm.length >= 7 ? 2 : 1;
+  return words.some((w) => Math.abs(w.length - cleanTerm.length) <= maxDist && levenshtein(w, cleanTerm) <= maxDist);
+}
+
+function matchConditionWithTypos(text = '') {
+  for (const entry of CONDITION_ALIASES) {
+    if (entry.variants.some((v) => fuzzyMatchTerm(text, v))) {
+      return entry.canonical;
+    }
+  }
+  return '';
+}
+
+function matchTrainingKnowledge(text = '', knowledgeList = []) {
+  if (!Array.isArray(knowledgeList) || knowledgeList.length === 0) return null;
+  for (const item of knowledgeList) {
+    const terms = [
+      item.topic,
+      item.relatedCondition,
+      ...String(item.keywords || '').split(','),
+    ]
+      .map((t) => String(t || '').trim())
+      .filter(Boolean);
+    if (terms.some((t) => fuzzyMatchTerm(text, t))) {
+      return item;
+    }
+  }
+  return null;
+}
+
 function extractSearchHints(text = '', preferredLocation = 'all', fullUserText = '', prevModelText = '') {
   const lower = String(text).toLowerCase();
   const contextLower = String(fullUserText || text).toLowerCase();
   const zipMatch = String(fullUserText || text).match(/\b(\d{5})\b/);
   const boroughTerms = ['manhattan', 'brooklyn', 'queens', 'bronx', 'staten island', 'westchester', 'midtown', 'tribeca', 'williamsburg', 'upper east side', 'astoria'];
   const foundLoc =
-    boroughTerms.find((b) => lower.includes(b)) ||
-    boroughTerms.find((b) => contextLower.includes(b)) ||
+    boroughTerms.find((b) => fuzzyMatchTerm(lower, b)) ||
+    boroughTerms.find((b) => fuzzyMatchTerm(contextLower, b)) ||
     (preferredLocation !== 'all' ? preferredLocation.replace(/-/g, ' ') : '');
 
   const insuranceTerms = ['aetna', 'cigna', 'bluecross', 'unitedhealthcare', 'medicare', 'no-fault', 'pip', 'workers comp'];
   const foundIns =
-    insuranceTerms.find((ins) => lower.includes(ins)) ||
-    insuranceTerms.find((ins) => contextLower.includes(ins)) ||
+    insuranceTerms.find((ins) => fuzzyMatchTerm(lower, ins)) ||
+    insuranceTerms.find((ins) => fuzzyMatchTerm(contextLower, ins)) ||
     '';
 
-  const condTerms = ['sciatica', 'herniated disc', 'lower back', 'neck pain', 'whiplash', 'headache', 'shoulder', 'knee', 'carpal tunnel', 'scoliosis', 'back pain'];
-  const foundCond =
-    condTerms.find((c) => lower.includes(c)) ||
-    condTerms.find((c) => contextLower.includes(c)) ||
-    '';
+  const foundCond = matchConditionWithTypos(lower) || matchConditionWithTypos(contextLower);
 
   const explicitDoctorAsk = /\b(doctor|doctors|chiropractor|chiropractors|specialist|specialists|find|recommend|near|book|appointment|available|who treats|accepts|show me)\b/i.test(
     lower
@@ -273,6 +336,11 @@ router.post('/hybrid-chat', publicFormLimiter, async (req, res, next) => {
         ])
       : [null, [], [], [], [], []];
 
+    const matchedKnowledge = matchTrainingKnowledge(allUserText, settings?.aiTrainingKnowledge || []);
+    if (!hints.condition && matchedKnowledge?.relatedCondition) {
+      hints.condition = matchedKnowledge.relatedCondition;
+    }
+
     const collectedInternal = new Map();
     const collectedExternal = new Map();
     const collectedLocations = new Set();
@@ -302,6 +370,10 @@ router.post('/hybrid-chat', publicFormLimiter, async (req, res, next) => {
       if (!message) {
         if (blogPost) {
           message = `Summary of "${blogPost.title}": ${blogPost.intro || blogPost.excerpt || ''}`;
+        } else if (!hints.wantsDoctors && matchedKnowledge?.guidance) {
+          message = `${matchedKnowledge.guidance} Would you like me to find matching chiropractors${
+            hints.location ? ` in ${hints.location}` : ''
+          } for ${matchedKnowledge.relatedCondition || matchedKnowledge.topic || 'this'}?`;
         } else if (!hints.wantsDoctors && hints.condition) {
           message = `I understand you are dealing with ${hints.condition}. Chiropractic evaluations often look at spinal alignment, nerve compression, and joint mobility to address the root cause safely. How long have you been experiencing these symptoms, and would you like me to find matching chiropractors${hints.location ? ` in ${hints.location}` : ''} for you?`;
         } else if (!hints.wantsDoctors) {
@@ -364,7 +436,10 @@ router.post('/hybrid-chat', publicFormLimiter, async (req, res, next) => {
 ${settings?.aiSystemPrompt ? `ADMIN CUSTOM INSTRUCTIONS:\n${settings.aiSystemPrompt}\n` : ''}
 CRITICAL RULES:
 1. NEVER fabricate doctors, addresses, ratings, phone numbers, credentials, or availability.
-2. LISTEN FIRST (Conversational Triage):
+2. UNDERSTAND SPELLING MISTAKES, PHONETICS & CASUAL LANGUAGE:
+   - Patients often misspell medical terms or type casually/phonetically (e.g., "migrane" -> migraine/headaches, "siatica" -> sciatica, "nek pain" -> neck pain, "kamar dard" -> lower back pain, "wiplash" -> whiplash).
+   - Always infer the intended condition or question naturally without correcting the user rudely, and check the Admin Custom Knowledge Base below for tailored guidance.
+3. LISTEN FIRST (Conversational Triage):
    - When the user describes symptoms, pain, an injury, or a health concern WITHOUT explicitly asking to see/find/book a doctor yet:
      * DO NOT call "searchInternalDoctors" or "searchExternalDoctors" yet, and set "showDoctors": false.
      * Empathetically acknowledge their problem, briefly explain educational possibilities or how chiropractic care helps (never diagnose), and ask 1-2 brief clarifying questions if helpful (e.g. duration, severity, or preferred NYC borough).
@@ -389,6 +464,7 @@ CRITICAL RULES:
 }
 
 Website Context:
+- Admin Custom Knowledge Base: ${JSON.stringify(settings?.aiTrainingKnowledge || [])}
 - Locations: ${JSON.stringify(locations)}
 - Specialties: ${JSON.stringify(specialties)}
 - Conditions: ${JSON.stringify(conditions.slice(0, 20))}

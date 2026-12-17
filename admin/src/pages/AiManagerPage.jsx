@@ -101,6 +101,106 @@ export default function AiManagerPage() {
                 ))}
               </div>
             </div>
+
+            <div className="field full" style={{ marginTop: '0.5rem', paddingTop: '1rem', borderTop: '1px solid #e6e2da' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <div>
+                  <label style={{ display: 'block', marginBottom: 2 }}>Custom AI Knowledge &amp; Training Data (Typo &amp; Synonym Aware)</label>
+                  <span style={{ fontSize: '0.78rem', color: '#645f59' }}>
+                    Teach the chatbot how to understand specific symptoms, misspellings (e.g. &quot;migrane, sar dard&quot;), and what guidance to reply with.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      aiTrainingKnowledge: [
+                        ...(settings.aiTrainingKnowledge || []),
+                        { topic: '', keywords: '', relatedCondition: '', guidance: '' },
+                      ],
+                    })
+                  }
+                >
+                  <Plus size={13} /> Add Training Entry
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gap: 12 }}>
+                {(settings.aiTrainingKnowledge || []).map((entry, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      border: '1px solid #e6e2da',
+                      borderRadius: 10,
+                      padding: '0.85rem',
+                      background: '#faf8f4',
+                      display: 'grid',
+                      gap: 8,
+                    }}
+                  >
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, alignItems: 'center' }}>
+                      <input
+                        placeholder="Topic (e.g. Migraine & Headaches)"
+                        value={entry.topic || ''}
+                        onChange={(e) => {
+                          const next = [...(settings.aiTrainingKnowledge || [])];
+                          next[idx] = { ...next[idx], topic: e.target.value };
+                          setSettings({ ...settings, aiTrainingKnowledge: next });
+                        }}
+                      />
+                      <input
+                        placeholder="Related Condition (e.g. migraine, headache)"
+                        value={entry.relatedCondition || ''}
+                        onChange={(e) => {
+                          const next = [...(settings.aiTrainingKnowledge || [])];
+                          next[idx] = { ...next[idx], relatedCondition: e.target.value };
+                          setSettings({ ...settings, aiTrainingKnowledge: next });
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        title="Remove entry"
+                        onClick={() =>
+                          setSettings({
+                            ...settings,
+                            aiTrainingKnowledge: (settings.aiTrainingKnowledge || []).filter((_, i) => i !== idx),
+                          })
+                        }
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                    <input
+                      placeholder="Keywords, Synonyms & Misspellings (comma-separated, e.g. migrane, migran, sar dard, cluster headache)"
+                      value={entry.keywords || ''}
+                      onChange={(e) => {
+                        const next = [...(settings.aiTrainingKnowledge || [])];
+                        next[idx] = { ...next[idx], keywords: e.target.value };
+                        setSettings({ ...settings, aiTrainingKnowledge: next });
+                      }}
+                    />
+                    <textarea
+                      rows={2}
+                      placeholder="AI Guidance / Answer (how the bot should explain and respond before offering doctors)"
+                      value={entry.guidance || ''}
+                      onChange={(e) => {
+                        const next = [...(settings.aiTrainingKnowledge || [])];
+                        next[idx] = { ...next[idx], guidance: e.target.value };
+                        setSettings({ ...settings, aiTrainingKnowledge: next });
+                      }}
+                    />
+                  </div>
+                ))}
+                {!(settings.aiTrainingKnowledge || []).length && (
+                  <p style={{ fontSize: '0.82rem', color: '#645f59', margin: 0 }}>
+                    No custom training entries yet. Click &quot;Add Training Entry&quot; to teach the chatbot custom symptoms, typos, or clinic answers.
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
 
           <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem' }}>

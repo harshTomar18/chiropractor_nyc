@@ -61,6 +61,17 @@ const websiteSettingsSchema = new mongoose.Schema(
         'Workers comp doctor near Midtown Manhattan',
       ],
     },
+    aiTrainingKnowledge: {
+      type: [
+        {
+          topic: { type: String, trim: true, default: '' },
+          keywords: { type: String, trim: true, default: '' },
+          relatedCondition: { type: String, trim: true, default: '' },
+          guidance: { type: String, trim: true, default: '' },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );
