@@ -94,6 +94,7 @@ export default function App({ initialData = null }) {
           <Route path="/doctors/:id" element={<DoctorDetailPage />} />
           <Route path="/locations" element={<LocationsPage />} />
           <Route path="/conditions" element={<SpecialtiesPage />} />
+          <Route path="/conditions/:slug" element={<ServicePage />} />
           <Route path="/locations/:slug" element={<LocationPage />} />
           <Route path="/insurance" element={<InsurancePage />} />
           <Route path="/about-us" element={<AboutPage />} />

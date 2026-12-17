@@ -79,9 +79,7 @@ export default function Navbar() {
               <div className="site-nav__menu">
                 {(conditionsList.length ? conditionsList : specialties).map((item, idx) => {
                   const isCondition = Boolean(conditionsList.length);
-                  const to = isCondition
-                    ? `/doctors?conditions=${encodeURIComponent(item.name)}`
-                    : `/services/${item.slug}`;
+                  const to = `/services/${item.slug}`;
                   const code = item.code || String(idx + 1).padStart(2, '0');
                   const subtext = item.description || item.tagline || 'Find NYC doctors treating this condition';
                   return (
@@ -179,11 +177,7 @@ export default function Navbar() {
               {(conditionsList.length ? conditionsList : SPECIALTIES).map((item) => (
                 <Link
                   key={item._id || item.slug || item.name}
-                  to={
-                    conditionsList.length
-                      ? `/doctors?conditions=${encodeURIComponent(item.name)}`
-                      : `/services/${item.slug}`
-                  }
+                  to={`/services/${item.slug}`}
                 >
                   {item.name}
                 </Link>

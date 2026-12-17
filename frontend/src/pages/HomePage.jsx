@@ -54,7 +54,21 @@ export default function HomePage() {
   const siteData = useSiteData();
 
   const doctors = siteData?.doctors || [];
-  const specialties = siteData?.specialties || [];
+  const rawConditions = siteData?.conditions?.length ? siteData.conditions : [];
+  const specialties = rawConditions.length
+    ? rawConditions.slice(0, 6).map((c, idx) => ({
+        slug: c.slug,
+        name: c.name,
+        code: String(idx + 1).padStart(2, '0'),
+        category: 'Condition Care',
+        tagline: 'Targeted NYC Chiropractic & Spine Care',
+        description:
+          c.description ||
+          `Evidence-based chiropractic evaluation, root-cause diagnostics, and non-surgical care for ${c.name}.`,
+        conditions: [c.name, 'Biomechanical Diagnostics', 'Non-Surgical Relief'],
+        image: '/images/about-spine-3d.jpg',
+      }))
+    : siteData?.specialties || [];
   const locations = siteData?.locations || [];
 
   const secMap = useMemo(() => {

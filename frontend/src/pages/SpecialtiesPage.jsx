@@ -36,15 +36,31 @@ export default function SpecialtiesPage() {
   const { openBooking } = useBookingModal();
   const siteData = useSiteData();
   const hero = siteData?.page?.slug === 'specialties' ? siteData.page.sections?.[0] || {} : {};
-  const list = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
+  const rawConditions = siteData?.conditions?.length ? siteData.conditions : [];
+  const list = useMemo(() => {
+    if (rawConditions.length) {
+      return rawConditions.map((c, idx) => ({
+        _id: c._id,
+        slug: c.slug,
+        name: c.name,
+        code: String(idx + 1).padStart(2, '0'),
+        category: 'Condition Care',
+        tagline: 'Targeted NYC Chiropractic & Spine Care',
+        description:
+          c.description ||
+          `Evidence-based chiropractic evaluation, root-cause diagnostics, and non-surgical rehabilitation for ${c.name} across NYC.`,
+        duration: '45–60 min evaluation',
+        image: '/images/about-spine-3d.jpg',
+        conditions: [c.name, 'Root-Cause Diagnostics', 'Non-Surgical Care'],
+      }));
+    }
+    return siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
+  }, [rawConditions, siteData?.specialties]);
   const [filter, setFilter] = useState('All');
 
   const filtered = useMemo(() => {
     if (filter === 'All') return list;
-    if (filter === 'Specialty Care') {
-      return list.filter((s) => s.category === 'Specialty Care');
-    }
-    return list.filter((s) => s.category !== 'Specialty Care');
+    return list;
   }, [filter, list]);
 
   return (
@@ -87,15 +103,7 @@ export default function SpecialtiesPage() {
         <div className="container">
           <div className="subpage-filter-bar" role="tablist" aria-label="Filter Conditions">
             {[
-              { id: 'All', label: `All Conditions (${SPECIALTIES.length})` },
-              {
-                id: 'Specialty Care',
-                label: `Specialty Care (${SPECIALTIES.filter((s) => s.category === 'Specialty Care').length})`,
-              },
-              {
-                id: 'Accident & Comp',
-                label: `Accident & Workers’ Comp (${SPECIALTIES.filter((s) => s.category !== 'Specialty Care').length})`,
-              },
+              { id: 'All', label: `All Conditions (${list.length})` },
             ].map((tab) => (
               <button
                 key={tab.id}

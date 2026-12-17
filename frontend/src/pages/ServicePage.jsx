@@ -47,8 +47,30 @@ export default function ServicePage() {
   const siteData = useSiteData();
   const { slug } = useParams();
   const allSpecs = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
+  const allConditions = siteData?.conditions?.length ? siteData.conditions : [];
   const allDocs = siteData?.doctors?.length ? siteData.doctors : DOCTORS;
-  const service = allSpecs.find((s) => s.slug === slug) || allSpecs[0];
+  const matchedSpec = allSpecs.find((s) => s.slug === slug);
+  const matchedCond = allConditions.find((c) => c.slug === slug);
+  const service = matchedCond
+    ? {
+        slug: matchedCond.slug,
+        name: matchedCond.name,
+        code: '01',
+        category: 'Condition Care',
+        duration: '45–60 min evaluation',
+        description:
+          matchedCond.description ||
+          `Evidence-based chiropractic evaluation, targeted spinal decompression, and personalized rehabilitation for ${matchedCond.name} across New York City.`,
+        conditions: [matchedCond.name, 'Targeted Diagnostics', 'Posture & Alignment', 'Non-Surgical Relief'],
+        protocols: [
+          'Comprehensive Orthopedic & Neurological Exam',
+          'Root-Cause Biomechanical & Imaging Review',
+          'Targeted Chiropractic Adjustment & Decompression',
+          'Progressive Corrective Rehabilitation Plan',
+        ],
+        image: '/images/about-spine-3d.jpg',
+      }
+    : matchedSpec || allSpecs[0];
   const [openFaq, setOpenFaq] = useState(0);
 
   usePageSEO({
@@ -65,7 +87,13 @@ export default function ServicePage() {
     ogImage: service.seo?.ogImage,
   });
 
-  const exactMatches = allDocs.filter((d) => d.specialtySlug === service.slug);
+  const exactMatches = allDocs.filter(
+    (d) =>
+      d.specialtySlug === service.slug ||
+      (d.conditionsTreated || []).some(
+        (c) => c.toLowerCase() === String(service.name || '').toLowerCase()
+      )
+  );
   const matchingDoctors =
     exactMatches.length > 0 ? exactMatches : allDocs.slice(0, 2);
 
@@ -97,11 +125,11 @@ export default function ServicePage() {
       <section className="subpage-hero surface-ivory">
         <div className="container subpage-hero-grid">
           <div>
-            <Link to="/specialties" className="subpage-back">
-              <ArrowLeft size={16} /> All Specialties
+            <Link to="/conditions" className="subpage-back">
+              <ArrowLeft size={16} /> All Conditions
             </Link>
             <span className="eyebrow eyebrow--dark">
-              {service.heroEyebrow || `Specialty ${service.code} · ${service.category || 'Specialty Care'}`}
+              {service.heroEyebrow || `Condition ${service.code} · ${service.category || 'Condition Care'}`}
             </span>
             <h1 className="subpage-title">
               {service.heroHeading || service.name}{' '}

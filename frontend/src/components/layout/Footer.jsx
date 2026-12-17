@@ -66,19 +66,13 @@ export default function Footer() {
           <ul>
             {(conditionsList.length ? conditionsList : specialties).slice(0, 6).map((item) => (
               <li key={item._id || item.slug || item.name}>
-                <Link
-                  to={
-                    conditionsList.length
-                      ? `/doctors?conditions=${encodeURIComponent(item.name)}`
-                      : `/services/${item.slug}`
-                  }
-                >
+                <Link to={`/services/${item.slug}`}>
                   {item.name}
                 </Link>
               </li>
             ))}
             <li>
-              <Link to="/doctors" className="site-footer__all-link">
+              <Link to="/conditions" className="site-footer__all-link">
                 All {(conditionsList.length ? conditionsList : specialties).length} Conditions &rarr;
               </Link>
             </li>
