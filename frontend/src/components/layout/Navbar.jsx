@@ -94,39 +94,9 @@ export default function Navbar() {
             )}
           </div>
 
-          <div
-            className="site-nav__dropdown"
-            onMouseEnter={() => handleEnter('locations')}
-            onMouseLeave={handleLeave}
-          >
-            <button
-              type="button"
-              className="site-nav__link"
-              aria-expanded={openDropdown === 'locations'}
-              onClick={() =>
-                setOpenDropdown(openDropdown === 'locations' ? null : 'locations')
-              }
-            >
-              Locations <ChevronDown size={14} />
-            </button>
-            {openDropdown === 'locations' && (
-              <div className="site-nav__menu site-nav__menu--narrow">
-                {locations.map((loc) => (
-                  <Link
-                    key={loc.slug}
-                    to={`/locations/${loc.slug}`}
-                    className="site-nav__menu-item"
-                    onClick={() => setOpenDropdown(null)}
-                  >
-                    <div>
-                      <strong>{loc.name}</strong>
-                      <span>{loc.borough}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
+          <Link to="/locations" className="site-nav__link">
+            Locations
+          </Link>
 
           <Link to="/doctors" className="site-nav__link">
             Doctors
