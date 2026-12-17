@@ -54,7 +54,7 @@ export default function LoginPage() {
           <img
             src="/chiropractornyc.co-logo.png"
             alt="Chiropractor NYC"
-            style={{ height: '42px', width: 'auto', display: 'block', objectFit: 'contain' }}
+            style={{ height: '58px', width: 'auto', display: 'block', objectFit: 'contain' }}
           />
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
             <Lock size={16} color="#1e4d3b" />

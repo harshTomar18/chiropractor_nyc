@@ -16,13 +16,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  background: rgba(250, 248, 244, 0.96);
+ 
   padding: 0.45rem 0.85rem;
   border-radius: 10px;
 }
 
 .site-footer__logo-img {
-  height: 42px;
+  height: 60px;
   width: auto;
   display: block;
   object-fit: contain;

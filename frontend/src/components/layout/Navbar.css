@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   z-index: 100;
-  padding-block: 1rem;
+  padding-block: 0.65rem;
   background-color: rgba(247, 246, 242, 0.78);
   backdrop-filter: blur(14px);
   transition: background-color var(--transition-med), border-color var(--transition-med),
@@ -39,7 +39,7 @@
 }
 
 .site-nav__logo-img {
-  height: 40px;
+  height: 54px;
   width: auto;
   display: block;
   object-fit: contain;
