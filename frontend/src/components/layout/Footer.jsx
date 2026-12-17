@@ -30,16 +30,11 @@ export default function Footer() {
       <div className="container site-footer__grid">
         <div className="site-footer__brand">
           <Link to="/" className="site-footer__logo-link" aria-label="Chiropractor NYC Home">
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <rect x="1" y="1" width="26" height="26" rx="7" stroke="#D9A05B" strokeWidth="1.5" />
-              <path d="M14 6V22" stroke="#D9A05B" strokeWidth="1.6" strokeLinecap="round" />
-              <circle cx="14" cy="9.5" r="2" fill="#FAF8F4" />
-              <circle cx="14" cy="14" r="2.2" fill="#D9A05B" />
-              <circle cx="14" cy="18.5" r="2" fill="#FAF8F4" />
-            </svg>
-            <span className="site-footer__wordmark">
-              Chiropractor <span>NYC</span>
-            </span>
+            <img
+              src="/chiropractornyc.co-logo.png"
+              alt="Chiropractor NYC"
+              className="site-footer__logo-img"
+            />
           </Link>
 
           <p className="site-footer__tagline">

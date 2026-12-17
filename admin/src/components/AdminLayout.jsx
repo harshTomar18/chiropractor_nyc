@@ -84,7 +84,13 @@ export default function AdminLayout() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <strong>Chiropractor NYC</strong>
+          <div style={{ background: '#FAF8F4', padding: '0.4rem 0.65rem', borderRadius: '8px', display: 'inline-flex', marginBottom: '0.35rem' }}>
+            <img
+              src="/chiropractornyc.co-logo.png"
+              alt="Chiropractor NYC"
+              style={{ height: '32px', width: 'auto', display: 'block', objectFit: 'contain' }}
+            />
+          </div>
           <span>Enterprise CMS</span>
         </div>
 

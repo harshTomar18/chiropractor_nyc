@@ -74,7 +74,13 @@ export default function RouteProgressLoader() {
           aria-label="Loading Chiropractor NYC"
         >
           <div className="nyc-splash-loader__inner">
-            <SpineEmblem size={64} />
+            <img
+              src="/Fab-Icon-chiropractornyc.co.png"
+              alt="Chiropractor NYC"
+              width="68"
+              height="68"
+              style={{ borderRadius: '50%', objectFit: 'contain' }}
+            />
             <div className="nyc-splash-loader__brand">
               <span className="nyc-splash-loader__eyebrow">New York City</span>
               <strong className="nyc-splash-loader__title">Chiropractor NYC</strong>

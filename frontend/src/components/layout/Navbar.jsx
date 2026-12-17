@@ -51,23 +51,11 @@ export default function Navbar() {
     <header className={`site-nav ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="container site-nav__inner">
         <Link to="/" className="site-nav__brand" aria-label="Chiropractor NYC Home">
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 28 28"
-            fill="none"
-            aria-hidden="true"
-            className="site-nav__logo"
-          >
-            <rect x="1" y="1" width="26" height="26" rx="7" stroke="#1E4D3B" strokeWidth="1.6" />
-            <path d="M14 6V22" stroke="#1E4D3B" strokeWidth="1.6" strokeLinecap="round" />
-            <circle cx="14" cy="9.5" r="2" fill="#1A1816" />
-            <circle cx="14" cy="14" r="2.2" fill="#B87D3B" />
-            <circle cx="14" cy="18.5" r="2" fill="#1A1816" />
-          </svg>
-          <span className="site-nav__wordmark">
-            Chiropractor <span>NYC</span>
-          </span>
+          <img
+            src="/chiropractornyc.co-logo.png"
+            alt="Chiropractor NYC"
+            className="site-nav__logo-img"
+          />
         </Link>
 
         <nav className="site-nav__links" aria-label="Primary Navigation">

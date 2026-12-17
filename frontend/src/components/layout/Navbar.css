@@ -38,6 +38,13 @@
   color: var(--text-dark);
 }
 
+.site-nav__logo-img {
+  height: 40px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
 .site-nav__wordmark span {
   color: var(--accent-deep);
 }

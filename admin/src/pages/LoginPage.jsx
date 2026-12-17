@@ -50,9 +50,16 @@ export default function LoginPage() {
         className="card"
         style={{ width: 'min(420px, 100%)', padding: '2rem' }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
-          <Lock size={20} color="#1e4d3b" />
-          <h1 style={{ fontSize: '1.35rem' }}>Chiropractor NYC CMS</h1>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.45rem', marginBottom: '0.65rem' }}>
+          <img
+            src="/chiropractornyc.co-logo.png"
+            alt="Chiropractor NYC"
+            style={{ height: '42px', width: 'auto', display: 'block', objectFit: 'contain' }}
+          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <Lock size={16} color="#1e4d3b" />
+            <h1 style={{ fontSize: '1.15rem' }}>Admin CMS</h1>
+          </div>
         </div>
         <p style={{ color: '#645f59', fontSize: '0.88rem', marginBottom: '1.5rem' }}>
           {forgotMode
