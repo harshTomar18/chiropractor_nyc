@@ -19,7 +19,7 @@ body {
   background-color: var(--bg-ivory);
   color: var(--text-dark);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 img,
