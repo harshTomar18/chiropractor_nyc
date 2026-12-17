@@ -88,7 +88,7 @@ export default function AdminLayout() {
             <img
               src="/chiropractornyc.co-logo.png"
               alt="Chiropractor NYC"
-              style={{ height: '60px', width: 'auto', display: 'block', objectFit: 'contain' }}
+              style={{ height: '78px', width: 'auto', display: 'block', objectFit: 'contain' }}
             />
           </div>
           <span>Enterprise CMS</span>
