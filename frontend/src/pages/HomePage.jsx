@@ -127,9 +127,11 @@ export default function HomePage() {
             <div className="hero__image-frame">
               <img
                 src={
-                  heroSec.images?.[0]?.url && heroSec.images[0].url !== '/herosection.png'
+                  heroSec.images?.[0]?.url &&
+                  heroSec.images[0].url !== '/herosection.png' &&
+                  heroSec.images[0].url !== '/images/hero-spine-sculpture.jpg'
                     ? heroSec.images[0].url
-                    : '/images/hero-spine-sculpture.jpg'
+                    : '/newherosection.png'
                 }
                 alt={heroSec.images?.[0]?.alt || 'Chiropractor NYC precision spine and musculoskeletal care'}
                 className="hero__image"
