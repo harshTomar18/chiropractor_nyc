@@ -21,6 +21,8 @@ export async function searchInternalDoctors({
   condition = '',
   specialty = '',
   insurance = '',
+  minRating = 0,
+  topRatedFirst = true,
   limit = 5,
 } = {}) {
   const [doctors, locations] = await Promise.all([
@@ -96,21 +98,30 @@ export async function searchInternalDoctors({
       }
     }
 
+    const effectiveRating = Number(doc.googleRating || doc.rating || 0);
+    const isTopRated = effectiveRating >= 4.8 && effectiveRating <= 5.0;
+    if (topRatedFirst && isTopRated) {
+      score += 12;
+    }
+
     return {
       doc: {
         ...doc,
+        rating: effectiveRating || doc.rating || null,
         borough: doc.borough || linkedLoc?.borough || doc.location || '',
         isRegistered: true,
         source: 'internal_mongodb',
       },
       score,
+      effectiveRating,
+      reviewCount: Number(doc.googleReviewCount || 0),
       locationMatched,
       conditionMatched,
       insuranceMatched,
     };
   });
 
-  // Strict filtering when a specific location/ZIP or insurance is requested
+  // Strict filtering when a specific location/ZIP, insurance, or minRating is requested
   const filtered = scored.filter((item) => {
     if ((locQuery && locQuery !== 'all') || zipQuery) {
       if (!item.locationMatched) return false;
@@ -121,10 +132,19 @@ export async function searchInternalDoctors({
     if (condTokens.length > 0 && !item.conditionMatched && item.score < 4) {
       return false;
     }
+    if (minRating > 0 && item.effectiveRating < minRating) {
+      return false;
+    }
     return true;
   });
 
-  const sorted = filtered.sort((a, b) => b.score - a.score).slice(0, limit);
+  const sorted = filtered
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.effectiveRating !== a.effectiveRating) return b.effectiveRating - a.effectiveRating;
+      return b.reviewCount - a.reviewCount;
+    })
+    .slice(0, limit);
   return sorted.map((x) => x.doc);
 }
 

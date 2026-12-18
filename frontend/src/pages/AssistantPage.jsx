@@ -313,18 +313,36 @@ export default function AssistantPage() {
                 {(msg.internalDoctors?.length > 0 || msg.doctors?.length > 0) && (
                   <div className="chat-hybrid-group">
                     <div className="chat-hybrid-group__head">
-                      <span className="chat-hybrid-group__title">Our Registered Chiropractors</span>
+                      <span className="chat-hybrid-group__title">Top-Rated Chiropractors</span>
                       <span className="chat-badge chat-badge--registered">
-                        <ShieldCheck size={12} aria-hidden="true" /> Registered
+                        <Star size={11} fill="currentColor" aria-hidden="true" /> 4.8–5.0 ★
                       </span>
+                      <Link
+                        to={`/doctors?${new URLSearchParams({
+                          specialty: 'chiropractor',
+                          minRating: '4.8',
+                          ...(msg.searchParams?.location ? { location: msg.searchParams.location } : {}),
+                          ...(msg.searchParams?.condition ? { conditions: msg.searchParams.condition } : {}),
+                        }).toString()}`}
+                        className="chat-see-all-btn"
+                      >
+                        See All <ArrowUpRight size={12} />
+                      </Link>
                     </div>
                     <div className="chat-bubble__doctors">
-                      {(msg.internalDoctors || msg.doctors).map((doc) => (
+                      {(msg.internalDoctors || msg.doctors).map((doc) => {
+                        const docRating = doc.googleRating || doc.rating;
+                        return (
                         <div key={doc.id} className="chat-doc-card">
                           <div className="chat-doc-card__info">
                             <strong>{doc.name}</strong>
                             <span>
                               {doc.specialty} · <MapPin size={12} /> {doc.location}
+                              {docRating ? (
+                                <>
+                                  {' '}· <Star size={11} fill="#d9a05b" color="#d9a05b" /> {docRating}
+                                </>
+                              ) : null}
                             </span>
                           </div>
                           <div className="chat-doc-card__actions">
@@ -349,7 +367,8 @@ export default function AssistantPage() {
                             </button>
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

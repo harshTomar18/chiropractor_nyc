@@ -9,12 +9,12 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Star,
 } from 'lucide-react';
 import { DOCTORS, LOCATIONS, SPECIALTIES } from '../data/healthcareData';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
-import ConditionMultiSelect from '../components/common/ConditionMultiSelect';
 import './SubPages.css';
 
 function DoctorPortrait({ doc, className }) {
@@ -51,14 +51,17 @@ export default function DoctorsPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const initialSpec = searchParams.get('specialty') || 'chiropractor';
+  const initialLoc = searchParams.get('location') || 'all';
+  const initialMinRating = searchParams.get('minRating') || 'all';
   const initialConditions = useMemo(() => {
     const raw = searchParams.get('conditions') || '';
     return raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : [];
   }, [searchParams]);
 
   const [query, setQuery] = useState('');
-  const [locationFilter, setLocationFilter] = useState('all');
+  const [locationFilter, setLocationFilter] = useState(initialLoc);
   const [specialtyFilter, setSpecialtyFilter] = useState(initialSpec);
+  const [ratingFilter, setRatingFilter] = useState(initialMinRating);
   const [conditionFilter, setConditionFilter] = useState(initialConditions);
 
   useEffect(() => {
@@ -68,6 +71,14 @@ export default function DoctorsPage() {
   useEffect(() => {
     setSpecialtyFilter(initialSpec);
   }, [initialSpec]);
+
+  useEffect(() => {
+    setLocationFilter(initialLoc);
+  }, [initialLoc]);
+
+  useEffect(() => {
+    setRatingFilter(initialMinRating);
+  }, [initialMinRating]);
 
   const selectedDoctor = useMemo(
     () => (id ? allDoctors.find((d) => d.id === id) : null),
@@ -129,9 +140,12 @@ export default function DoctorsPage() {
           const words = lower.split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && w !== 'pain' && w !== 'syndrome' && w !== 'strain');
           return words.length > 0 && words.some((w) => docCondText.includes(w));
         });
-      return matchQ && matchL && matchS && matchC;
-    });
-  }, [query, locationFilter, specialtyFilter, conditionFilter, allDoctors]);
+      const effectiveRating = Number(doc.googleRating || doc.rating || 0);
+      const minRatingNum = ratingFilter === 'all' ? 0 : Number(ratingFilter);
+      const matchR = !minRatingNum || effectiveRating >= minRatingNum;
+      return matchQ && matchL && matchS && matchC && matchR;
+    }).sort((a, b) => Number(b.googleRating || b.rating || 0) - Number(a.googleRating || a.rating || 0));
+  }, [query, locationFilter, specialtyFilter, ratingFilter, conditionFilter, allDoctors, allLocations]);
 
   if (selectedDoctor) {
     return (
@@ -276,6 +290,17 @@ export default function DoctorsPage() {
                 </option>
               ))}
             </select>
+
+            <select
+              className="doc-filter-bar__select"
+              value={ratingFilter}
+              onChange={(e) => setRatingFilter(e.target.value)}
+              aria-label="Filter by rating"
+            >
+              <option value="all">All Ratings</option>
+              <option value="4.8">Top Rated (4.8 – 5.0 ★)</option>
+              <option value="4.5">4.5+ ★</option>
+            </select>
           </div>
 
           <div className="pro-doctors-grid">
@@ -308,6 +333,13 @@ export default function DoctorsPage() {
                   <span>
                     <MapPin size={14} aria-hidden="true" /> {doc.location}
                   </span>
+                  {(doc.googleRating || doc.rating) && (
+                    <span>
+                      <Star size={14} fill="#d9a05b" color="#d9a05b" aria-hidden="true" />{' '}
+                      {doc.googleRating || doc.rating}
+                      {doc.googleReviewCount ? ` (${doc.googleReviewCount})` : ''}
+                    </span>
+                  )}
                 </div>
 
                 <div className="pro-doc-card__actions">
@@ -344,6 +376,8 @@ export default function DoctorsPage() {
                     setQuery('');
                     setLocationFilter('all');
                     setSpecialtyFilter('all');
+                    setRatingFilter('all');
+                    setConditionFilter([]);
                   }}
                 >
                   Reset Filters
