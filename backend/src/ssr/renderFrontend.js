@@ -155,8 +155,24 @@ export async function renderFrontendSsr(req, res, next) {
           fallbackDesc = spec.description;
         }
       } else if (reqPath.startsWith('/doctors/')) {
-        const dSlug = reqPath.replace('/doctors/', '').toLowerCase();
-        const doc = doctors.find((d) => d.id === dSlug);
+        let dSlug = reqPath.replace('/doctors/', '').toLowerCase();
+        try {
+          dSlug = decodeURIComponent(dSlug);
+        } catch {
+          // keep raw
+        }
+        const normDocKey = (v = '') =>
+          String(v || '')
+            .toLowerCase()
+            .trim()
+            .replace(/^dr\.?\s+/i, '')
+            .replace(/^dr-/, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+        const dKey = normDocKey(dSlug);
+        const doc =
+          doctors.find((d) => d.id === dSlug) ||
+          doctors.find((d) => normDocKey(d.id) === dKey || normDocKey(d.name) === dKey);
         if (!doc) statusCode = 404;
         else {
           routeSeo = doc.seo || {};

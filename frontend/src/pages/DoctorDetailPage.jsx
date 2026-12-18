@@ -112,10 +112,29 @@ export default function DoctorDetailPage() {
   const allBlogs = siteData?.blogs || [];
   const settings = siteData?.settings || {};
 
-  const doctor = useMemo(
-    () => allDoctors.find((d) => d.id === id) || null,
-    [id, allDoctors]
-  );
+  const doctor = useMemo(() => {
+    if (!id) return null;
+    let decoded = id;
+    try {
+      decoded = decodeURIComponent(id);
+    } catch {
+      decoded = id;
+    }
+    const slugifyKey = (val = '') =>
+      String(val || '')
+        .toLowerCase()
+        .trim()
+        .replace(/^dr\.?\s+/i, '')
+        .replace(/^dr-/, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    const targetKey = slugifyKey(decoded);
+    return (
+      allDoctors.find((d) => d.id === id || d.id === decoded) ||
+      allDoctors.find((d) => slugifyKey(d.id) === targetKey || slugifyKey(d.name) === targetKey) ||
+      null
+    );
+  }, [id, allDoctors]);
 
   const matchedLocation = useMemo(
     () =>

@@ -251,6 +251,30 @@ async function runWebsiteRagChat({ history = [], preferredLocation = 'all', blog
       ])
     : [null, [], [], [], [], [], 0];
 
+function normalizeSourceUrl(url = '') {
+  const raw = String(url || '').trim();
+  if (!raw) return '/';
+  if (raw.startsWith('/doctors/')) {
+    const slug = raw
+      .slice('/doctors/'.length)
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9-_]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return slug ? `/doctors/${slug}` : '/doctors';
+  }
+  if (raw.startsWith('/locations/')) {
+    const slug = raw
+      .slice('/locations/'.length)
+      .toLowerCase()
+      .trim()
+      .replace(/^chiropractor-in-/i, '');
+    return slug ? `/chiropractor-in-${slug}` : '/locations';
+  }
+  return raw;
+}
+
   if (settings?.aiEnabled === false) {
     return {
       ok: true,
@@ -394,8 +418,8 @@ async function runWebsiteRagChat({ history = [], preferredLocation = 'all', blog
       internalDoctors: internalDoctors.slice(0, 4),
       externalDoctors: [],
       recommendedLocationSlugs: Array.from(collectedLocations).slice(0, 2),
-      recommendedLinks: retrieval.sources.slice(0, 3).map((s) => ({ label: s.title, to: s.url })),
-      sources: retrieval.sources,
+      recommendedLinks: retrieval.sources.slice(0, 3).map((s) => ({ label: s.title, to: normalizeSourceUrl(s.url) })),
+      sources: retrieval.sources.map((s) => ({ ...s, url: normalizeSourceUrl(s.url) })),
       unanswered,
       searchParams: {
         location: hints.location || '',
@@ -580,7 +604,7 @@ Preferred Location Filter: ${preferredLocation}
       ? resolvedLocSlugs
       : Array.from(collectedLocations).slice(0, 2),
     recommendedLinks: resolvedLinks,
-    sources: isUnanswered ? [] : retrieval.sources,
+    sources: isUnanswered ? [] : retrieval.sources.map((s) => ({ ...s, url: normalizeSourceUrl(s.url) })),
     unanswered: isUnanswered,
     searchParams: {
       location: hints.location || '',

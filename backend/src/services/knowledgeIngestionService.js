@@ -123,7 +123,13 @@ function buildPageDoc(page) {
 }
 
 function buildDoctorDoc(doc) {
-  const doctorId = doc.id || doc.slug || String(doc._id);
+  const rawId = doc.id || doc.slug || doc.name || String(doc._id);
+  const doctorId = String(rawId)
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-_]+/g, '-')
+    .replace(/^-+|-+$/g, '');
   const url = `/doctors/${doctorId}`;
   const imageAlts = doc.image ? [`${doc.name} profile portrait`] : [];
   const parts = [
