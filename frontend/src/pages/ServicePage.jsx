@@ -349,9 +349,6 @@ export default function ServicePage() {
                   <span>
                     <MapPin size={14} /> {doc.location}
                   </span>
-                  <span>
-                    <Calendar size={14} /> {doc.nextAvailable}
-                  </span>
                 </div>
                 <div className="pro-doc-card__actions">
                   <Link

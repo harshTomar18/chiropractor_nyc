@@ -255,8 +255,7 @@ export default function AssistantPage() {
                           <div className="chat-doc-card__info">
                             <strong>{doc.name}</strong>
                             <span>
-                              {doc.specialty} · <MapPin size={12} /> {doc.location} ·{' '}
-                              <Calendar size={12} /> {doc.nextAvailable}
+                              {doc.specialty} · <MapPin size={12} /> {doc.location}
                             </span>
                           </div>
                           <div className="chat-doc-card__actions">

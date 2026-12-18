@@ -180,8 +180,7 @@ export default function AnatomyAIPanel({
                     <div>
                       <strong>{doc.name}</strong>
                       <span className="anatomy-ai-doc-meta">
-                        <MapPin size={12} /> {doc.location} · <Calendar size={12} />{' '}
-                        {doc.nextAvailable}
+                        <MapPin size={12} /> {doc.location}
                       </span>
                     </div>
                     <Link

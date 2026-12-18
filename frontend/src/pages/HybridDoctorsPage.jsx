@@ -228,9 +228,6 @@ export default function HybridDoctorsPage() {
                           <span>
                             <MapPin size={14} aria-hidden="true" /> {doc.location}
                           </span>
-                          <span>
-                            <Calendar size={14} aria-hidden="true" /> {doc.nextAvailable || 'Same-Day Available'}
-                          </span>
                         </div>
 
                         <div className="pro-doc-card__actions">

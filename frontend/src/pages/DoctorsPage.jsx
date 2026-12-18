@@ -154,9 +154,6 @@ export default function DoctorsPage() {
                 <MapPin size={16} /> {selectedDoctor.location}
               </span>
               <span>
-                <Calendar size={16} /> Next Available: {selectedDoctor.nextAvailable}
-              </span>
-              <span>
                 <Award size={16} /> {selectedDoctor.experience} Experience
               </span>
             </div>
@@ -310,9 +307,6 @@ export default function DoctorsPage() {
                 <div className="pro-doc-card__meta">
                   <span>
                     <MapPin size={14} aria-hidden="true" /> {doc.location}
-                  </span>
-                  <span>
-                    <Calendar size={14} aria-hidden="true" /> {doc.nextAvailable}
                   </span>
                 </div>
 

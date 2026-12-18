@@ -271,7 +271,7 @@ export default function DoctorDetailPage() {
                 </p>
               )}
 
-              {(ratingValue || experienceText || availabilityText || languages.length > 0) && (
+              {(ratingValue || experienceText || languages.length > 0) && (
                 <div className="doc-detail-stats">
                   {ratingValue && (
                     <div className="doc-detail-stat">
@@ -288,15 +288,6 @@ export default function DoctorDetailPage() {
                       <div>
                         <span className="doc-detail-stat__label">Experience</span>
                         <strong>{experienceText}</strong>
-                      </div>
-                    </div>
-                  )}
-                  {availabilityText && (
-                    <div className="doc-detail-stat">
-                      <Calendar size={16} aria-hidden="true" />
-                      <div>
-                        <span className="doc-detail-stat__label">Availability</span>
-                        <strong>{availabilityText}</strong>
                       </div>
                     </div>
                   )}

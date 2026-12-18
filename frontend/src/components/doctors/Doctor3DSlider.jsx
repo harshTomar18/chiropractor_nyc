@@ -254,9 +254,6 @@ export default function Doctor3DSlider({ doctors, sliderRef, showControls = true
               <span>
                 <MapPin size={14} aria-hidden="true" /> {doc.location}
               </span>
-              <span>
-                <Calendar size={14} aria-hidden="true" /> {doc.nextAvailable}
-              </span>
             </div>
 
             <div className="doc-3d-card__actions">

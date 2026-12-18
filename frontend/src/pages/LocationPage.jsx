@@ -377,9 +377,6 @@ export default function LocationPage() {
                   <span>
                     <MapPin size={14} /> {location.name}
                   </span>
-                  <span>
-                    <Calendar size={14} /> {doc.nextAvailable}
-                  </span>
                 </div>
                 <div className="pro-doc-card__actions">
                   <Link
