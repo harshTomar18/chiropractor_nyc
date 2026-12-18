@@ -7,6 +7,7 @@ import { publicFormLimiter } from '../middleware/rateLimit.js';
 import { isValidGooglePlaceId } from '../services/externalDoctorService.js';
 import { recordAudit } from '../utils/audit.js';
 import { sendEmail } from '../utils/mailer.js';
+import { escapeRegex } from '../utils/sanitize.js';
 
 const escapeHtml = (str) =>
   String(str ?? '')
@@ -234,12 +235,13 @@ adminAppointmentsRouter.get('/', requirePermission('appointments', 'read'), asyn
     if (doctorType && doctorType !== 'all') filter.doctorType = doctorType;
     if (date) filter.preferredDate = date;
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { externalDoctorName: { $regex: search, $options: 'i' } },
-        { doctorName: { $regex: search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } },
+        { phone: { $regex: safeSearch, $options: 'i' } },
+        { externalDoctorName: { $regex: safeSearch, $options: 'i' } },
+        { doctorName: { $regex: safeSearch, $options: 'i' } },
       ];
     }
     const appointments = await Appointment.find(filter).sort({ createdAt: -1 }).limit(200).lean();

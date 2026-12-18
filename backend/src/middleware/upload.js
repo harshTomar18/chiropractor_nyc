@@ -15,6 +15,8 @@ const ALLOWED_MIME = new Set([
   'image/svg+xml',
 ]);
 
+const ALLOWED_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.svg']);
+
 export const uploadMiddleware = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -22,8 +24,9 @@ export const uploadMiddleware = multer({
     files: 10,
   },
   fileFilter: (_req, file, cb) => {
-    if (!ALLOWED_MIME.has(file.mimetype)) {
-      cb(new Error('Unsupported file type. Only JPG, PNG, WebP, and SVG are allowed.'));
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (!ALLOWED_MIME.has(file.mimetype) || (ext && !ALLOWED_EXT.has(ext))) {
+      cb(new Error('Unsupported file type. Only JPG, PNG, WebP, and SVG images are allowed.'));
       return;
     }
     cb(null, true);
@@ -32,16 +35,28 @@ export const uploadMiddleware = multer({
 
 export async function processAndSaveMedia(file) {
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
-  const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
+  const rawExt = path.extname(file.originalname || '').toLowerCase();
+  const ext = ALLOWED_EXT.has(rawExt) ? rawExt : '.jpg';
   const baseName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
 
   if (file.mimetype === 'image/svg+xml') {
     const rawSvg = file.buffer.toString('utf8');
     const safeSvg = sanitizeHtml(rawSvg, {
-      allowedTags: sanitizeHtml.defaults.allowedTags.concat([
+      allowedTags: [
         'svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'g', 'defs', 'linearGradient', 'stop',
-      ]),
-      allowedAttributes: false,
+      ],
+      allowedAttributes: {
+        '*': ['id', 'class', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'opacity'],
+        svg: ['xmlns', 'viewBox', 'width', 'height'],
+        path: ['d'],
+        circle: ['cx', 'cy', 'r'],
+        rect: ['x', 'y', 'width', 'height', 'rx', 'ry'],
+        line: ['x1', 'y1', 'x2', 'y2'],
+        polyline: ['points'],
+        polygon: ['points'],
+        linearGradient: ['id', 'x1', 'y1', 'x2', 'y2'],
+        stop: ['offset', 'stop-color', 'stop-opacity'],
+      },
       disallowedTagsMode: 'discard',
     });
     const filename = `${baseName}.svg`;
@@ -57,14 +72,18 @@ export async function processAndSaveMedia(file) {
     };
   }
 
+  // Verify genuine raster image bytes before writing to disk
+  const image = sharp(file.buffer);
+  const metadata = await image.metadata();
+  if (!metadata?.format || !['jpeg', 'png', 'webp', 'gif'].includes(metadata.format)) {
+    throw new Error('Invalid image file contents.');
+  }
+
   const origFilename = `${baseName}${ext}`;
   const webpFilename = `${baseName}.webp`;
   const thumbFilename = `${baseName}-thumb.webp`;
 
   await fs.writeFile(path.join(UPLOAD_DIR, origFilename), file.buffer);
-
-  const image = sharp(file.buffer);
-  const metadata = await image.metadata();
 
   await sharp(file.buffer)
     .webp({ quality: 84 })

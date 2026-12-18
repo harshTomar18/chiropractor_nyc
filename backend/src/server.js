@@ -7,6 +7,7 @@ import morgan from 'morgan';
 import path from 'path';
 import { connectDB, getDBStatus } from './config/db.js';
 import { apiLimiter } from './middleware/rateLimit.js';
+import { securitySanitizeMiddleware } from './middleware/security.js';
 import { UPLOAD_DIR } from './middleware/upload.js';
 import Redirect from './models/Redirect.js';
 import adminDashboardRouter from './routes/adminDashboard.js';
@@ -57,11 +58,16 @@ const ALLOWED_ORIGINS = Array.from(
 );
 
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
 
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     contentSecurityPolicy: false,
+    frameguard: { action: 'deny' },
+    noSniff: true,
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    hsts: process.env.NODE_ENV === 'production' ? { maxAge: 31536000, includeSubDomains: true } : false,
   })
 );
 app.use(
@@ -72,6 +78,7 @@ app.use(
 );
 app.use(cookieParser());
 app.use(express.json({ limit: '4mb' }));
+app.use(securitySanitizeMiddleware);
 app.use(morgan('dev'));
 
 // Serve uploaded media files

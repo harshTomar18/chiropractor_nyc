@@ -3,6 +3,7 @@ import Doctor from '../models/Doctor.js';
 import DoctorCallClick from '../models/DoctorCallClick.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
 import { recordAudit } from '../utils/audit.js';
+import { escapeRegex } from '../utils/sanitize.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -14,10 +15,11 @@ router.get('/', requirePermission('doctors', 'read'), async (req, res, next) => 
     if (specialty && specialty !== 'all') filter.specialtySlug = specialty;
     if (location && location !== 'all') filter.locationSlug = location;
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { specialty: { $regex: search, $options: 'i' } },
-        { credentials: { $regex: search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { specialty: { $regex: safeSearch, $options: 'i' } },
+        { credentials: { $regex: safeSearch, $options: 'i' } },
       ];
     }
     const doctors = await Doctor.find(filter).sort({ order: 1, name: 1 }).lean();

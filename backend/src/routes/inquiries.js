@@ -5,6 +5,7 @@ import { requireAuth, requirePermission } from '../middleware/auth.js';
 import { publicFormLimiter } from '../middleware/rateLimit.js';
 import { recordAudit } from '../utils/audit.js';
 import { sendEmail } from '../utils/mailer.js';
+import { escapeRegex } from '../utils/sanitize.js';
 
 const escapeHtml = (str) =>
   String(str ?? '')
@@ -108,10 +109,11 @@ adminInquiriesRouter.get('/', requirePermission('inquiries', 'read'), async (req
     const filter = {};
     if (status && status !== 'all') filter.status = status;
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { message: { $regex: search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } },
+        { message: { $regex: safeSearch, $options: 'i' } },
       ];
     }
     const inquiries = await ContactInquiry.find(filter).sort({ createdAt: -1 }).limit(200).lean();
