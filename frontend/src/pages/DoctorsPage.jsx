@@ -16,6 +16,7 @@ import { DOCTORS, LOCATIONS, SPECIALTIES } from '../data/healthcareData';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
+import GoogleGIcon from '../components/common/GoogleGIcon';
 import './SubPages.css';
 
 function DoctorPortrait({ doc, className }) {
@@ -253,7 +254,11 @@ export default function DoctorsPage() {
 
       <section className="subpage-body surface-sage">
         <div className="container">
-          <div className="doc-filter-bar" role="search" aria-label="Filter NYC Specialists">
+          <div
+            className={`doc-filter-bar${(query || locationFilter !== 'all' || specialtyFilter !== 'all' || ratingFilter !== 'all' || conditionFilter.length > 0) ? ' doc-filter-bar--with-clear' : ''}`}
+            role="search"
+            aria-label="Filter NYC Specialists"
+          >
             <div className="doc-filter-bar__search">
               <Search size={17} aria-hidden="true" />
               <input
@@ -296,8 +301,8 @@ export default function DoctorsPage() {
             {(query || locationFilter !== 'all' || specialtyFilter !== 'all' || ratingFilter !== 'all' || conditionFilter.length > 0) && (
               <button
                 type="button"
-                className="btn btn-outline-dark"
-                style={{ padding: '0.55rem 0.95rem', fontSize: '0.82rem', whiteSpace: 'nowrap' }}
+                className="btn btn-outline-dark doc-filter-bar__clear"
+                style={{ padding: '0.45rem 0.85rem', fontSize: '0.78rem', whiteSpace: 'nowrap', justifySelf: 'start' }}
                 onClick={() => {
                   setQuery('');
                   setLocationFilter('all');
@@ -347,7 +352,8 @@ export default function DoctorsPage() {
                     <MapPin size={14} aria-hidden="true" /> {doc.location}
                   </span>
                   {(doc.googleRating || doc.rating) && (
-                    <span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <GoogleGIcon size={13} />
                       <Star size={14} fill="#d9a05b" color="#d9a05b" aria-hidden="true" />{' '}
                       {doc.googleRating || doc.rating}
                       {doc.googleReviewCount ? ` (${doc.googleReviewCount})` : ''}

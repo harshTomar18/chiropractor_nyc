@@ -17,6 +17,7 @@ import {
   Star,
 } from 'lucide-react';
 import ExternalInquiryModal from '../components/booking/ExternalInquiryModal';
+import GoogleGIcon from '../components/common/GoogleGIcon';
 import { BLOG_POSTS, LOCATIONS } from '../data/healthcareData';
 import { hybridChatWithGemini } from '../services/geminiTriage';
 import { useBookingModal } from '../context/BookingContext';
@@ -346,7 +347,7 @@ export default function AssistantPage() {
                               {doc.specialty} · <MapPin size={12} /> {doc.location}
                               {docRating ? (
                                 <>
-                                  {' '}· <Star size={11} fill="#d9a05b" color="#d9a05b" /> {docRating}
+                                  {' '}· <GoogleGIcon size={11} /> <Star size={11} fill="#d9a05b" color="#d9a05b" /> {docRating}
                                 </>
                               ) : null}
                             </span>
@@ -416,7 +417,7 @@ export default function AssistantPage() {
                                 <MapPin size={12} /> {ext.address}
                                 {ext.rating ? (
                                   <>
-                                    {' '}· <Star size={12} fill="#d9a05b" color="#d9a05b" /> {ext.rating} ({ext.reviewCount})
+                                    {' '}· <GoogleGIcon size={12} /> <Star size={12} fill="#d9a05b" color="#d9a05b" /> {ext.rating} ({ext.reviewCount})
                                   </>
                                 ) : null}
                               </span>

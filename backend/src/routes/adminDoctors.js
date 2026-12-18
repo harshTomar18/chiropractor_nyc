@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import Doctor from '../models/Doctor.js';
 import DoctorCallClick from '../models/DoctorCallClick.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
@@ -414,42 +415,183 @@ router.post('/google-reviews', requirePermission('doctors', 'update'), async (re
   }
 });
 
+function slugifyValue(val = '') {
+  return String(val || '')
+    .toLowerCase()
+    .trim()
+    .replace(/^dr\.?\s+/i, 'dr-')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function splitListField(val) {
+  if (Array.isArray(val)) return val.map((v) => String(v || '').trim()).filter(Boolean);
+  return String(val || '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
+function getRowField(row, ...keys) {
+  for (const key of keys) {
+    if (row[key] !== undefined && row[key] !== null && String(row[key]).trim() !== '') {
+      return String(row[key]).trim();
+    }
+  }
+  const normalizedMap = Object.fromEntries(
+    Object.entries(row).map(([k, v]) => [k.toLowerCase().replace(/[\s*_]+/g, ''), v])
+  );
+  for (const key of keys) {
+    const norm = key.toLowerCase().replace(/[\s*_]+/g, '');
+    const val = normalizedMap[norm];
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      return String(val).trim();
+    }
+  }
+  return '';
+}
+
 router.post('/import/csv', requirePermission('doctors', 'create'), async (req, res, next) => {
   try {
     const { rows } = req.body || {};
     if (!Array.isArray(rows) || !rows.length) {
-      return res.status(400).json({ ok: false, error: 'CSV rows array is required.' });
+      return res.status(400).json({ ok: false, error: 'Rows array is required.' });
     }
     let imported = 0;
+    let skipped = 0;
+
     for (const row of rows) {
-      if (!row.id || !row.name) continue;
+      const name = getRowField(row, 'name', 'Name*', 'Name');
+      if (!name) {
+        skipped += 1;
+        continue;
+      }
+
+      const pageAddress = getRowField(row, 'pageAddress', 'Page address', 'slug');
+      const rawId =
+        getRowField(row, 'id') ||
+        (pageAddress ? pageAddress.split('/').filter(Boolean).pop() : '') ||
+        slugifyValue(name);
+      const id = slugifyValue(rawId);
+      if (!id) {
+        skipped += 1;
+        continue;
+      }
+
+      const credentials = getRowField(row, 'credentials', 'Credentials');
+      const clinicName = getRowField(row, 'clinicName', 'Clinic name*', 'Clinic name');
+      const streetAddress = getRowField(row, 'streetAddress', 'Street address');
+      const city = getRowField(row, 'city', 'City*', 'City');
+      const state = getRowField(row, 'state', 'State');
+      const zipCode = getRowField(row, 'zipCode', 'ZIP code', 'Zip');
+      const locationsCol = getRowField(row, 'locations', 'Locations', 'location');
+      const location = city || locationsCol || 'New York';
+      const locationSlug = slugifyValue(getRowField(row, 'locationSlug') || location) || 'new-york';
+      const borough = locationsCol || city || '';
+
+      const clinicInfo =
+        getRowField(row, 'clinicInfo') ||
+        [clinicName, streetAddress, city, state, zipCode].filter(Boolean).join(', ');
+
+      const specialty = getRowField(row, 'specialty', 'Specialty') || 'Chiropractor';
+      const specialtySlug = slugifyValue(getRowField(row, 'specialtySlug') || specialty) || 'chiropractor';
+      const role = getRowField(row, 'role', 'Role') || clinicName || 'Chiropractor';
+
+      const phone = getRowField(row, 'contactPhone', 'Phone');
+      const email = getRowField(row, 'contactEmail', 'Email');
+      const expRaw = getRowField(row, 'experienceYears', 'Years of experience');
+      const expNum = Number(String(expRaw).replace(/[^\d.]/g, '')) || 0;
+
+      const educationRaw = getRowField(row, 'education', 'Education');
+      const education = educationRaw === '#NAME?' ? '' : educationRaw;
+
+      const conditionsTreated = splitListField(getRowField(row, 'conditionsTreated', 'Conditions treated'));
+      const acceptedInsurance = splitListField(getRowField(row, 'acceptedInsurance', 'Insurance'));
+      const services = splitListField(getRowField(row, 'services', 'Services'));
+      const clinicalInterests = splitListField(getRowField(row, 'procedures', 'Clinical interests'));
+      const bio = getRowField(row, 'bio', 'About');
+      const workingHours = getRowField(row, 'workingHours', 'Opening hours');
+      const nextAvailable = getRowField(row, 'nextAvailable', 'Availability note') || 'Same-Day Available';
+      const googlePlaceId = getRowField(row, 'googlePlaceId', 'Google Place ID');
+      const latRaw = getRowField(row, 'lat', 'Latitude');
+      const lngRaw = getRowField(row, 'lng', 'Longitude');
+      const lat = latRaw !== '' && !Number.isNaN(Number(latRaw)) ? Number(latRaw) : null;
+      const lng = lngRaw !== '' && !Number.isNaN(Number(lngRaw)) ? Number(lngRaw) : null;
+
+      const showOnHome = getRowField(row, 'featured', 'Show on home page').toLowerCase();
+      const featured = ['true', 'yes', '1'].includes(showOnHome);
+
+      const statusVal = getRowField(row, 'isActive', 'Status').toLowerCase();
+      const isActive = statusVal
+        ? !['false', 'no', '0', 'draft', 'inactive', 'unpublished'].includes(statusVal)
+        : true;
+
+      const seoTitle = getRowField(row, 'seoTitle', 'SEO title');
+      const seoDescription = getRowField(row, 'seoDescription', 'SEO description');
+
+      const nameWords = name
+        .replace(/^dr\.?\s+/i, '')
+        .split(/\s+/)
+        .filter(Boolean);
+      const initials =
+        getRowField(row, 'initials') ||
+        nameWords
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || '')
+          .join('');
+
+      const updateFields = {
+        id,
+        name,
+        initials,
+        role,
+        specialty,
+        specialtySlug,
+        location,
+        locationSlug,
+        borough,
+        credentials,
+        bio,
+        education,
+        experienceYears: expNum,
+        clinicInfo,
+        workingHours,
+        contactPhone: phone,
+        contactEmail: email,
+        acceptedInsurance,
+        conditionsTreated,
+        procedures: clinicalInterests,
+        services,
+        nextAvailable,
+        googlePlaceId,
+        isActive,
+        featured,
+      };
+
+      if (lat !== null || lng !== null) {
+        updateFields.coordinates = { lat, lng };
+      }
+      if (seoTitle || seoDescription) {
+        updateFields.seo = {
+          ...(seoTitle ? { metaTitle: seoTitle } : {}),
+          ...(seoDescription ? { metaDescription: seoDescription } : {}),
+        };
+      }
+
       await Doctor.findOneAndUpdate(
-        { id: row.id.toLowerCase().trim() },
-        {
-          $set: {
-            id: row.id.toLowerCase().trim(),
-            name: row.name,
-            role: row.role || 'Specialist',
-            specialty: row.specialty || 'Chiropractor',
-            specialtySlug: row.specialtySlug || 'chiropractor',
-            location: row.location || 'Midtown Manhattan',
-            locationSlug: row.locationSlug || 'midtown-manhattan',
-            credentials: row.credentials || '',
-            experienceYears: Number(row.experienceYears) || 10,
-            isActive: row.isActive !== 'false',
-            featured: row.featured === 'true',
-          },
-        },
+        { id },
+        { $set: updateFields },
         { upsert: true, runValidators: true }
       );
       imported += 1;
     }
+
     await recordAudit(req, {
       action: 'CSV_IMPORT',
       module: 'doctors',
-      summary: `Imported/updated ${imported} doctors via CSV`,
+      summary: `Imported/updated ${imported} doctors via Excel/CSV (${skipped} skipped)`,
     });
-    return res.json({ ok: true, imported });
+    return res.json({ ok: true, imported, skipped });
   } catch (err) {
     return next(err);
   }
@@ -484,6 +626,29 @@ router.put('/:id', requirePermission('doctors', 'update'), async (req, res, next
       summary: `Updated doctor "${doctor.name}"`,
     });
     return res.json({ ok: true, doctor });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/bulk-delete', requirePermission('doctors', 'delete'), async (req, res, next) => {
+  try {
+    const { ids } = req.body || {};
+    if (!Array.isArray(ids) || !ids.length) {
+      return res.status(400).json({ ok: false, error: 'Please select at least one doctor to delete.' });
+    }
+    const validIds = ids.filter((id) => mongoose.Types.ObjectId.isValid(String(id)));
+    if (!validIds.length) {
+      return res.status(400).json({ ok: false, error: 'No valid doctor IDs provided.' });
+    }
+
+    const result = await Doctor.deleteMany({ _id: { $in: validIds } });
+    await recordAudit(req, {
+      action: 'BULK_DELETE',
+      module: 'doctors',
+      summary: `Bulk deleted ${result.deletedCount || 0} doctors`,
+    });
+    return res.json({ ok: true, deletedCount: result.deletedCount || 0 });
   } catch (err) {
     return next(err);
   }

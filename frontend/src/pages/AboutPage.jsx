@@ -13,6 +13,7 @@ import {
 import { DOCTORS, LOCATIONS, NETWORK_STATS } from '../data/healthcareData';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
+import GoogleGIcon from '../components/common/GoogleGIcon';
 import './SubPages.css';
 
 const PILLARS = [
@@ -204,7 +205,8 @@ export default function AboutPage() {
                     <MapPin size={14} aria-hidden="true" /> {doc.location}
                   </span>
                   {(doc.googleRating || doc.rating) && (
-                    <span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <GoogleGIcon size={13} />
                       <Star size={14} fill="#d9a05b" color="#d9a05b" aria-hidden="true" />{' '}
                       {doc.googleRating || doc.rating}
                       {doc.googleReviewCount ? ` (${doc.googleReviewCount})` : ''}

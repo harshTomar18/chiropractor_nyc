@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, Plus, Save, Trash2, Upload } from 'lucide-react';
+import * as XLSX from 'xlsx';
 import ConditionMultiSelect from '../components/ConditionMultiSelect';
 import GoogleAddressAutocomplete from '../components/GoogleAddressAutocomplete';
 import GoogleReviewsConnector from '../components/GoogleReviewsConnector';
@@ -62,9 +63,15 @@ export default function DoctorsPage() {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null);
   const [activeTab, setActiveTab] = useState('profile');
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const load = () => {
-    api.get('/api/admin/doctors', { params: { search } }).then((res) => setDoctors(res.data.doctors || []));
+    api.get('/api/admin/doctors', { params: { search } }).then((res) => {
+      const nextDoctors = res.data.doctors || [];
+      setDoctors(nextDoctors);
+      setSelectedIds((prev) => prev.filter((id) => nextDoctors.some((d) => d._id === id)));
+    });
   };
 
   useEffect(() => {
@@ -152,18 +159,61 @@ export default function DoctorsPage() {
     }
   };
 
-  const handleCsvImport = async (file) => {
+  const handleCsvImport = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) return;
-    const text = await file.text();
-    const [headerLine, ...lines] = text.split(/\r?\n/).filter(Boolean);
-    const headers = headerLine.split(',').map((h) => h.replace(/^"|"$/g, '').trim());
-    const rows = lines.map((line) => {
-      const cols = line.split(',').map((c) => c.replace(/^"|"$/g, '').trim());
-      return Object.fromEntries(headers.map((h, i) => [h, cols[i] ?? '']));
-    });
-    const { data } = await api.post('/api/admin/doctors/import/csv', { rows });
-    push(`Imported ${data.imported} doctors.`);
-    load();
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: 'array' });
+      const firstSheet = workbook.SheetNames[0];
+      if (!firstSheet) {
+        push('No sheet found in uploaded file.', 'error');
+        return;
+      }
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: '' });
+      if (!rows.length) {
+        push('Uploaded file has no data rows.', 'error');
+        return;
+      }
+      const { data } = await api.post('/api/admin/doctors/import/csv', { rows });
+      push(`Imported ${data.imported} doctors${data.skipped ? ` (${data.skipped} skipped)` : ''}.`);
+      load();
+    } catch (err) {
+      push(err.response?.data?.error || 'Failed to import file.', 'error');
+    }
+  };
+
+  const allSelected = doctors.length > 0 && doctors.every((d) => selectedIds.includes(d._id));
+
+  const toggleSelectAll = () => {
+    if (allSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(doctors.map((d) => d._id));
+    }
+  };
+
+  const toggleSelectOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleBulkDelete = async () => {
+    if (!selectedIds.length || bulkDeleting) return;
+    if (!window.confirm(`Delete ${selectedIds.length} selected doctor(s)? This cannot be undone.`)) return;
+    setBulkDeleting(true);
+    try {
+      const { data } = await api.post('/api/admin/doctors/bulk-delete', { ids: selectedIds });
+      push(`Deleted ${data.deletedCount || selectedIds.length} doctor(s).`);
+      setSelectedIds([]);
+      load();
+    } catch (err) {
+      push(err.response?.data?.error || 'Bulk delete failed.', 'error');
+    } finally {
+      setBulkDeleting(false);
+    }
   };
 
   return (
@@ -178,8 +228,13 @@ export default function DoctorsPage() {
             <Download size={14} /> Export CSV
           </a>
           <label className="btn btn-outline" style={{ cursor: 'pointer' }}>
-            <Upload size={14} /> Import CSV
-            <input type="file" accept=".csv" style={{ display: 'none' }} onChange={(e) => handleCsvImport(e.target.files?.[0])} />
+            <Upload size={14} /> Import Excel / CSV
+            <input
+              type="file"
+              accept=".xlsx,.xls,.csv,.tsv"
+              style={{ display: 'none' }}
+              onChange={handleCsvImport}
+            />
           </label>
           <button type="button" className="btn btn-primary" onClick={() => openEditor(EMPTY_DOC)}>
             <Plus size={15} /> Add Doctor
@@ -188,13 +243,41 @@ export default function DoctorsPage() {
       </div>
 
       <div className="card">
-        <div className="toolbar">
+        <div className="toolbar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}>
           <input placeholder="Search doctors..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 260 }} />
+          {selectedIds.length > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <span className="badge badge-amber">{selectedIds.length} selected</span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setSelectedIds([])}
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                disabled={bulkDeleting}
+                onClick={handleBulkDelete}
+              >
+                <Trash2 size={13} /> {bulkDeleting ? 'Deleting...' : `Delete Selected (${selectedIds.length})`}
+              </button>
+            </div>
+          )}
         </div>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
+                <th style={{ width: 38 }}>
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={toggleSelectAll}
+                    aria-label="Select all doctors"
+                  />
+                </th>
                 <th>Name</th>
                 <th>Specialty</th>
                 <th>Location</th>
@@ -206,6 +289,14 @@ export default function DoctorsPage() {
             <tbody>
               {doctors.map((d) => (
                 <tr key={d._id}>
+                  <td>
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(d._id)}
+                      onChange={() => toggleSelectOne(d._id)}
+                      aria-label={`Select ${d.name}`}
+                    />
+                  </td>
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       {d.image ? (

@@ -100,6 +100,22 @@ export default function Navbar() {
         </Link>
 
         <nav className="site-nav__links" aria-label="Primary Navigation">
+          <Link to="/doctors" className="site-nav__link">
+            Find Doctors
+          </Link>
+
+          <Link to="/assistant" className="site-nav__link">
+            AI Assistant
+          </Link>
+
+          <Link to="/about-us" className="site-nav__link">
+            About Us
+          </Link>
+
+          <Link to="/locations" className="site-nav__link">
+            Locations
+          </Link>
+
           <div
             className="site-nav__dropdown"
             onMouseEnter={() => handleEnter('specialties')}
@@ -135,24 +151,8 @@ export default function Navbar() {
             )}
           </div>
 
-          <Link to="/locations" className="site-nav__link">
-            Locations
-          </Link>
-
-          <Link to="/doctors" className="site-nav__link">
-            Doctors
-          </Link>
-
-          <Link to="/about-us" className="site-nav__link">
-            About Us
-          </Link>
-
           <Link to="/blogs" className="site-nav__link">
             Blogs
-          </Link>
-
-          <Link to="/assistant" className="site-nav__link">
-            AI Assistant
           </Link>
 
           <Link to="/contact" className="site-nav__link">
@@ -161,14 +161,10 @@ export default function Navbar() {
         </nav>
 
         <div className="site-nav__actions">
-          <button
-  type="button"
-  className="btn btn-dark site-nav__cta"
-  onClick={() => navigate("/doctors")}
->
-  Find Chiropractor
-  <ArrowUpRight size={15} />
-</button>
+          <Link to="/doctors" className="btn btn-dark site-nav__cta">
+            Find Chiropractor
+            <ArrowUpRight size={15} />
+          </Link>
           <button
             type="button"
             className="site-nav__mobile-toggle"
@@ -191,15 +187,15 @@ export default function Navbar() {
           <div className="container site-nav__drawer-inner">
             <div className="site-nav__drawer-group">
               <span className="eyebrow eyebrow--dark">Explore</span>
-              <Link to="/assistant">AI Symptom Assistant</Link>
-              <Link to="/specialties">All Specialties</Link>
-              <Link to="/locations">All Locations</Link>
-              <Link to="/doctors">Find a Specialist</Link>
+              <Link to="/doctors">Find Doctors</Link>
+              <Link to="/assistant">AI Assistant</Link>
               <Link to="/about-us">About Us</Link>
-              <Link to="/blogs">Blogs &amp; Guides</Link>
+              <Link to="/locations">Locations</Link>
+              <Link to="/specialties">Specialties</Link>
+              <Link to="/blogs">Blogs</Link>
+              <Link to="/contact">Contact Us</Link>
               <Link to="/insurance">Insurance &amp; Workers’ Comp</Link>
               <Link to="/for-doctors">For Doctors</Link>
-              <Link to="/contact">Contact Us</Link>
             </div>
             <div className="site-nav__drawer-group">
               <span className="eyebrow eyebrow--dark">Specialties</span>

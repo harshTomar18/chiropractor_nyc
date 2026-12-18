@@ -727,6 +727,7 @@
 .doc-filter-bar {
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr;
+  align-items: center;
   gap: 0.7rem;
   padding: 0.65rem;
   background: var(--bg-ivory-elevated);
@@ -734,6 +735,10 @@
   border-radius: var(--radius-lg);
   margin-bottom: 1.35rem;
   box-shadow: 0 10px 26px rgba(12, 27, 36, 0.04);
+}
+
+.doc-filter-bar--with-clear {
+  grid-template-columns: 1.5fr 1fr 1fr auto;
 }
 
 .doc-filter-bar__search {

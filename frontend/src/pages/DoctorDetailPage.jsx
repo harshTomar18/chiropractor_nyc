@@ -26,6 +26,7 @@ import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import './DoctorDetailPage.css';
+import GoogleGIcon from '../components/common/GoogleGIcon';
 
 function PortraitFrame({ doc }) {
   const [failed, setFailed] = useState(false);
@@ -74,6 +75,23 @@ function ReviewAvatar({ src, author }) {
   return (
     <span className="doc-review-item__avatar-fallback" aria-hidden="true">
       {initials || 'P'}
+    </span>
+  );
+}
+
+function GoogleStarRow({ rating = 5, size = 16 }) {
+  const filledCount = Math.max(1, Math.min(5, Math.round(Number(rating) || 5)));
+  return (
+    <span className="google-stars-row" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star
+          key={n}
+          size={size}
+          fill={n <= filledCount ? '#FBBC04' : '#E2E8F0'}
+          color={n <= filledCount ? '#FBBC04' : '#CBD5E1'}
+          aria-hidden="true"
+        />
+      ))}
     </span>
   );
 }
@@ -275,9 +293,9 @@ export default function DoctorDetailPage() {
                 <div className="doc-detail-stats">
                   {ratingValue && (
                     <div className="doc-detail-stat">
-                      <Star size={16} aria-hidden="true" />
+                      <GoogleGIcon size={16} />
                       <div>
-                        <span className="doc-detail-stat__label">Rating</span>
+                        <span className="doc-detail-stat__label">Google Rating</span>
                         <strong>{ratingValue}</strong>
                       </div>
                     </div>
@@ -505,29 +523,40 @@ export default function DoctorDetailPage() {
               )}
 
               {patientReviews.length > 0 && (
-                <article className="doc-detail-card">
-                  <div className="doc-reviews-header">
-                    <div>
-                      <span className="eyebrow eyebrow--dark">Patient Feedback</span>
-                      <h2 className="doc-detail-card__h2">
-                        Verified Patient Reviews
-                        {doctor.googleReviewCount > 0 && (
-                          <span className="doc-google-count"> · {doctor.googleReviewCount} Google Reviews</span>
-                        )}
-                      </h2>
+                <article className="doc-detail-card google-reviews-section">
+                  <div className="google-reviews-summary">
+                    <div className="google-reviews-summary__left">
+                      <div className="google-reviews-summary__brand">
+                        <GoogleGIcon size={20} />
+                        <span>Google Reviews</span>
+                      </div>
+                      <div className="google-reviews-summary__score">
+                        <strong>{Number(doctor.rating || 5).toFixed(1)}</strong>
+                        <span>/ 5</span>
+                      </div>
+                      <GoogleStarRow rating={doctor.rating || 5} size={18} />
+                      <p className="google-reviews-summary__count">
+                        Based on {doctor.googleReviewCount || patientReviews.length} Google reviews
+                      </p>
                     </div>
-                    {doctor.googleMapsUrl && (
-                      <a
-                        href={doctor.googleMapsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn btn-outline-dark"
-                        style={{ padding: '0.45rem 0.85rem', fontSize: '0.78rem' }}
-                      >
-                        View on Google <ArrowUpRight size={14} />
-                      </a>
-                    )}
+                    <div className="google-reviews-summary__right">
+                      <p className="google-reviews-summary__note">
+                        Google does not provide a star-by-star breakdown for this listing through the Places API.
+                      </p>
+                      {doctor.googleMapsUrl && (
+                        <a
+                          href={doctor.googleMapsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-outline-dark"
+                          style={{ padding: '0.45rem 0.85rem', fontSize: '0.78rem', alignSelf: 'flex-start' }}
+                        >
+                          View on Google <ArrowUpRight size={14} />
+                        </a>
+                      )}
+                    </div>
                   </div>
+
                   <div className="doc-detail-reviews">
                     {patientReviews.map((rev, idx) => {
                       const commentText = String(rev.comment || '').trim();
@@ -539,25 +568,27 @@ export default function DoctorDetailPage() {
                           : commentText;
 
                       return (
-                        <blockquote key={idx} className="doc-review-item">
-                          <div className="doc-review-item__head">
-                            <div className="doc-review-item__author">
+                        <blockquote key={idx} className="google-review-card">
+                          <div className="google-review-card__top">
+                            <div className="google-review-card__author">
                               <ReviewAvatar src={rev.profilePhotoUrl} author={rev.author} />
                               <div>
                                 <strong>{rev.author || 'Verified Patient'}</strong>
-                                {rev.source === 'google' && (
-                                  <span className="doc-review-item__google">Google Review</span>
+                                {rev.date && (
+                                  <span className="google-review-card__date">{rev.date}</span>
                                 )}
                               </div>
                             </div>
-                            <span className="doc-review-item__stars">
-                              <Star size={13} fill="currentColor" aria-hidden="true" />
-                              {rev.rating || 5}.0
-                            </span>
+                            <GoogleGIcon size={18} />
                           </div>
+
+                          <div className="google-review-card__stars">
+                            <GoogleStarRow rating={rev.rating || 5} size={15} />
+                          </div>
+
                           {commentText && (
-                            <p>
-                              &ldquo;{displayComment}&rdquo;
+                            <p className="google-review-card__text">
+                              {displayComment}
                               {isLong && (
                                 <button
                                   type="button"
@@ -574,7 +605,6 @@ export default function DoctorDetailPage() {
                               )}
                             </p>
                           )}
-                          {rev.date && <span className="doc-review-item__date">{rev.date}</span>}
                         </blockquote>
                       );
                     })}

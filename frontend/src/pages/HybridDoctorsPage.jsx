@@ -15,6 +15,7 @@ import {
   Star,
 } from 'lucide-react';
 import ExternalInquiryModal from '../components/booking/ExternalInquiryModal';
+import GoogleGIcon from '../components/common/GoogleGIcon';
 import { InlineLoader } from '../components/common/SiteLoader';
 import { useBookingModal } from '../context/BookingContext';
 import { usePageSEO } from '../hooks/usePageSEO';
@@ -285,6 +286,7 @@ export default function HybridDoctorsPage() {
                             <p className="pro-doc-card__role">
                               {ext.rating ? (
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                  <GoogleGIcon size={13} />
                                   <Star size={13} fill="#d9a05b" color="#d9a05b" />
                                   <strong>{ext.rating}</strong> ({ext.reviewCount} reviews)
                                 </span>
