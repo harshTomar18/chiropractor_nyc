@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import BlogPost from '../models/BlogPost.js';
 import Doctor from '../models/Doctor.js';
+import DoctorCallClick from '../models/DoctorCallClick.js';
 import FAQ from '../models/FAQ.js';
 import Location from '../models/Location.js';
 import MasterData from '../models/MasterData.js';
@@ -251,6 +252,36 @@ router.get('/place-photo', async (req, res) => {
     return res.send(buf);
   } catch {
     return res.status(404).end();
+  }
+});
+
+router.post('/doctor-call-click', async (req, res, next) => {
+  try {
+    const { doctorId = '', doctorName = '', contactPhone = '', sourcePage = '/' } = req.body || {};
+    if (!doctorId) {
+      return res.status(400).json({ ok: false, error: 'doctorId is required.' });
+    }
+    const [updatedDoc, clickLog] = await Promise.all([
+      Doctor.findOneAndUpdate(
+        { id: String(doctorId).trim() },
+        { $inc: { callClicks: 1 } },
+        { new: true }
+      ).lean(),
+      DoctorCallClick.create({
+        doctorId: String(doctorId).trim(),
+        doctorName: String(doctorName || '').trim(),
+        contactPhone: String(contactPhone || '').trim(),
+        sourcePage: String(sourcePage || '/').trim(),
+        userAgent: String(req.get('user-agent') || '').slice(0, 300),
+      }),
+    ]);
+    return res.json({
+      ok: true,
+      clickId: String(clickLog._id),
+      callClicks: updatedDoc?.callClicks || 1,
+    });
+  } catch (err) {
+    return next(err);
   }
 });
 

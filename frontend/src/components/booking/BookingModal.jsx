@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, MapPin, Stethoscope, X } from 'lucide-react';
+import { CheckCircle2, MapPin, Phone, Stethoscope, X } from 'lucide-react';
 import { DOCTORS, LOCATIONS, SPECIALTIES } from '../../data/healthcareData';
+import { useSiteData } from '../../context/SiteDataContext';
 import { createAppointment } from '../../services/api';
 import './BookingModal.css';
 
@@ -8,17 +9,29 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function BookingModal({
   initialDoctor = '',
+  initialDoctorName = '',
   initialLocation = '',
   initialSpecialty = '',
+  callMode = false,
+  initialContactPhone = '',
+  callClickId = '',
   onClose,
 }) {
-  const matchedDoc = DOCTORS.find((d) => d.id === initialDoctor);
-  const matchedLoc = LOCATIONS.find(
+  const siteData = useSiteData();
+  const allDocs = siteData?.doctors?.length ? siteData.doctors : DOCTORS;
+  const allLocs = siteData?.locations?.length ? siteData.locations : LOCATIONS;
+  const allSpecs = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
+
+  const matchedDoc = allDocs.find((d) => d.id === initialDoctor);
+  const matchedLoc = allLocs.find(
     (l) => l.slug === (initialLocation || matchedDoc?.locationSlug)
   );
-  const matchedSpec = SPECIALTIES.find(
+  const matchedSpec = allSpecs.find(
     (s) => s.slug === (initialSpecialty || matchedDoc?.specialtySlug)
   );
+  const displayDoctorName = matchedDoc?.name || initialDoctorName || '';
+  const dialPhone = (initialContactPhone || matchedDoc?.contactPhone || '').trim();
+  const dialDigits = dialPhone.replace(/[^\d+]/g, '');
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -102,8 +115,8 @@ export default function BookingModal({
         zipCode: zipCode.replace(/\D/g, ''),
         accidentDate,
         hasAttorney: hasAttorney.toLowerCase(),
-        doctorId: matchedDoc?.id || '',
-        doctorName: matchedDoc?.name || '',
+        doctorId: matchedDoc?.id || initialDoctor || '',
+        doctorName: displayDoctorName,
         locationSlug: matchedLoc?.slug || '',
         locationName: matchedLoc?.name || '',
         specialtySlug: matchedSpec?.slug || '',
@@ -111,8 +124,14 @@ export default function BookingModal({
         conditions,
         message: message.trim(),
         source: 'modal',
+        ...(callClickId ? { callClickId } : {}),
       });
       setSubmitted(true);
+      if (callMode && dialDigits && typeof window !== 'undefined') {
+        setTimeout(() => {
+          window.location.href = `tel:${dialDigits}`;
+        }, 350);
+      }
     } catch (err) {
       setSubmitError(err.message || 'Unable to save appointment. Please try again.');
     } finally {
@@ -136,9 +155,17 @@ export default function BookingModal({
       >
         <div className="booking-modal__header">
           <div>
-            <span className="eyebrow eyebrow--dark">Appointment Request</span>
+            <span className="eyebrow eyebrow--dark">
+              {callMode ? 'Direct Doctor Call' : 'Appointment Request'}
+            </span>
             <h2 id="booking-modal-title" className="booking-modal__title">
-              {submitted ? 'Request Confirmed' : 'Book Your Evaluation'}
+              {submitted
+                ? callMode
+                  ? 'Ready to Call'
+                  : 'Request Confirmed'
+                : callMode
+                  ? `Call ${displayDoctorName || 'Doctor'}`
+                  : 'Book Your Evaluation'}
             </h2>
           </div>
           <button
@@ -151,14 +178,14 @@ export default function BookingModal({
           </button>
         </div>
 
-        {(matchedDoc || matchedLoc || matchedSpec) && !submitted && (
+        {(displayDoctorName || matchedLoc || matchedSpec) && !submitted && (
           <div className="booking-modal__context">
-            {matchedDoc && (
+            {displayDoctorName && (
               <span>
-                <Stethoscope size={13} /> {matchedDoc.name}
+                <Stethoscope size={13} /> {displayDoctorName}
               </span>
             )}
-            {matchedSpec && !matchedDoc && (
+            {matchedSpec && !displayDoctorName && (
               <span>
                 <Stethoscope size={13} /> {matchedSpec.name}
               </span>
@@ -176,14 +203,29 @@ export default function BookingModal({
             <CheckCircle2 size={38} className="booking-modal__confirm-icon" />
             <p className="booking-modal__confirm-text">
               Thank you, <strong>{name}</strong>. Your request
-              {matchedDoc ? ` with ${matchedDoc.name}` : ''}
+              {displayDoctorName ? ` with ${displayDoctorName}` : ''}
               {matchedLoc ? ` (${matchedLoc.name})` : ''} has been received for ZIP{' '}
               <strong>{zipCode}</strong>.
             </p>
-            <p className="booking-modal__confirm-sub">
-              Our care coordinator will contact you at <strong>{phone}</strong> and{' '}
-              <strong>{email}</strong> shortly.
-            </p>
+            {callMode && dialPhone ? (
+              <div style={{ margin: '0.75rem 0', padding: '0.85rem 1rem', borderRadius: 12, background: '#eef5f1', border: '1px solid #c7ddd1' }}>
+                <p style={{ margin: '0 0 0.5rem', fontSize: '0.85rem', color: '#1e4d3b', fontWeight: 600 }}>
+                  Direct Office Number: {dialPhone}
+                </p>
+                <a
+                  href={`tel:${dialDigits}`}
+                  className="btn btn-dark"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
+                >
+                  <Phone size={15} /> Call Now ({dialPhone})
+                </a>
+              </div>
+            ) : (
+              <p className="booking-modal__confirm-sub">
+                Our care coordinator will contact you at <strong>{phone}</strong> and{' '}
+                <strong>{email}</strong> shortly.
+              </p>
+            )}
             <div className="booking-modal__actions">
               <button type="button" className="btn btn-dark" onClick={onClose}>
                 Done

@@ -25,6 +25,7 @@ const doctorSchema = new mongoose.Schema(
     workingHours: { type: String, trim: true, default: '' },
     contactPhone: { type: String, trim: true, default: '' },
     contactEmail: { type: String, trim: true, default: '' },
+    callClicks: { type: Number, default: 0 },
     acceptedInsurance: { type: [String], default: [] },
     conditionsTreated: { type: [String], default: [] },
     procedures: { type: [String], default: [] },

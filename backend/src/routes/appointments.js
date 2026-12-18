@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import Appointment from '../models/Appointment.js';
+import DoctorCallClick from '../models/DoctorCallClick.js';
 import { getDBStatus } from '../config/db.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
 import { publicFormLimiter } from '../middleware/rateLimit.js';
@@ -111,6 +112,15 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
     }
 
     const appointment = await Appointment.create(payload);
+
+    if (payload.callClickId) {
+      DoctorCallClick.findByIdAndUpdate(payload.callClickId, {
+        formSubmitted: true,
+        patientName: appointment.name || '',
+        patientPhone: appointment.phone || '',
+        patientEmail: appointment.email || '',
+      }).catch(() => {});
+    }
 
     const providerLabel = isExternal
       ? appointment.externalDoctorName

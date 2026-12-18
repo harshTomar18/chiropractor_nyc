@@ -109,6 +109,15 @@ export function clearAiConversation(conversationId) {
   });
 }
 
+export function trackDoctorCallClick({ doctorId, doctorName = '', contactPhone = '' }) {
+  const sourcePage =
+    typeof window !== 'undefined' ? `${window.location.pathname || ''}${window.location.search || ''}` : '/';
+  return request('/api/public/doctor-call-click', {
+    method: 'POST',
+    body: JSON.stringify({ doctorId, doctorName, contactPhone, sourcePage }),
+  });
+}
+
 export function fetchHybridDoctors(params = {}) {
   const qs = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {

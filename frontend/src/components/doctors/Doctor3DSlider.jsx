@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   MapPin,
+  Phone,
   ShieldCheck,
   ArrowUpRight,
 } from 'lucide-react';
@@ -16,7 +17,7 @@ import './Doctor3DSlider.css';
 const GLIDE_SPEED = 0.22;
 
 export default function Doctor3DSlider({ doctors, sliderRef, showControls = true }) {
-  const { openBooking } = useBookingModal();
+  const { openBooking, openCallBooking } = useBookingModal();
   const total = doctors.length;
 
   const posRef = useRef(0);
@@ -264,6 +265,19 @@ export default function Doctor3DSlider({ doctors, sliderRef, showControls = true
               >
                 View Profile
               </Link>
+              <button
+                type="button"
+                className="btn btn-outline-dark"
+                style={{ paddingInline: '0.7rem', flexShrink: 0 }}
+                title={`Call ${doc.name}`}
+                aria-label={`Call ${doc.name}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openCallBooking(doc);
+                }}
+              >
+                <Phone size={15} />
+              </button>
               <button
                 type="button"
                 className="btn btn-dark doc-3d-card__btn"

@@ -198,6 +198,7 @@ export default function DoctorsPage() {
                 <th>Name</th>
                 <th>Specialty</th>
                 <th>Location</th>
+                <th>Call Clicks</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -226,6 +227,11 @@ export default function DoctorsPage() {
                   </td>
                   <td>{d.specialty}</td>
                   <td>{d.location}</td>
+                  <td>
+                    <span className="badge badge-green" title="Total Call Icon clicks for this doctor">
+                      {d.callClicks || 0} calls
+                    </span>
+                  </td>
                   <td>
                     <span className={`badge ${d.isActive ? 'badge-green' : 'badge-gray'}`}>
                       {d.isActive ? 'Active' : 'Inactive'}

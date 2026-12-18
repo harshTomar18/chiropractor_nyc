@@ -80,7 +80,7 @@ function ReviewAvatar({ src, author }) {
 
 export default function DoctorDetailPage() {
   const { id } = useParams();
-  const { openBooking } = useBookingModal();
+  const { openBooking, openCallBooking } = useBookingModal();
   const siteData = useSiteData();
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const [expandedReviews, setExpandedReviews] = useState({});
@@ -636,9 +636,21 @@ export default function DoctorDetailPage() {
                   {contactPhone && (
                     <p className="doc-detail-clinic__row">
                       <Phone size={16} aria-hidden="true" />
-                      <a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`} style={{ color: 'inherit' }}>
-                        {contactPhone}
-                      </a>
+                      <button
+                        type="button"
+                        onClick={() => openCallBooking(doctor)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          color: 'inherit',
+                          cursor: 'pointer',
+                          textDecoration: 'underline',
+                          font: 'inherit',
+                        }}
+                      >
+                        Call {contactPhone}
+                      </button>
                     </p>
                   )}
 

@@ -6,6 +6,7 @@ import {
   Award,
   Calendar,
   MapPin,
+  Phone,
   Search,
   ShieldCheck,
   Sparkles,
@@ -42,7 +43,7 @@ function DoctorPortrait({ doc, className }) {
 }
 
 export default function DoctorsPage() {
-  const { openBooking } = useBookingModal();
+  const { openBooking, openCallBooking } = useBookingModal();
   const siteData = useSiteData();
   const allDoctors = siteData?.doctors?.length ? siteData.doctors : DOCTORS;
   const allLocations = siteData?.locations?.length ? siteData.locations : LOCATIONS;
@@ -355,6 +356,16 @@ export default function DoctorsPage() {
                   >
                     View Profile
                   </Link>
+                  <button
+                    type="button"
+                    className="btn btn-outline-dark"
+                    style={{ paddingInline: '0.75rem', flexShrink: 0 }}
+                    title={`Call ${doc.name}`}
+                    aria-label={`Call ${doc.name}`}
+                    onClick={() => openCallBooking(doc)}
+                  >
+                    <Phone size={15} />
+                  </button>
                   <button
                     type="button"
                     className="btn btn-dark pro-doc-card__btn"
