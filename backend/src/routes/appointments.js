@@ -238,7 +238,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       <div style="font-family:Arial,Helvetica,sans-serif;background:#f3f6fa;padding:28px 16px;">
         <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(13,34,48,0.06);">
           <div style="padding:18px 24px;background:#ffffff;">
-            <img src="${siteBaseUrl}/chiropractornyc.co-logo.png" alt="Chiropractor NYC" style="height:36px;width:auto;display:block;" />
+            <img src="${siteBaseUrl}/uploads/findinjurycare-logo.png" alt="FindInjuryCare.com" style="height:40px;width:auto;display:block;" />
           </div>
           <div style="background:#0d477a;padding:20px 24px;color:#ffffff;">
             <h1 style="margin:0;font-size:21px;font-weight:700;line-height:1.25;">New appointment request</h1>
@@ -262,7 +262,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
             </div>
           </div>
           <div style="padding:16px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#6b7280;">
-            Sent by <strong style="color:#0b66c3;">Chiropractor NYC</strong>. This email contains personal details. Please use them only to answer this request.
+            Sent by <strong style="color:#0b66c3;">Find Injury Care</strong>. This email contains personal details. Please use them only to answer this request.
           </div>
         </div>
       </div>
@@ -280,7 +280,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       `Request: ${requestTypeLabel}`,
       `Received: ${receivedNyTime}`,
       '',
-      'Sent by Chiropractor NYC. This email contains personal details. Please use them only to answer this request.',
+      'Sent by Find Injury Care. This email contains personal details. Please use them only to answer this request.',
     ].join('\n');
 
     await Promise.all([
