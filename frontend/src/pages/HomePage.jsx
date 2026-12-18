@@ -172,7 +172,19 @@ export default function HomePage() {
               </h2>
             </div>
             <div className="doctors-section__header-actions">
-              <Link to={doctorsSec.buttons?.[0]?.url || '/doctors'} className="btn btn-dark">
+              <Link
+                to={doctorsSec.buttons?.[0]?.url || '/doctors'}
+                className="btn btn-dark"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  const targetUrl = doctorsSec.buttons?.[0]?.url || '/doctors';
+                  triggerGlassShatter({
+                    event: e,
+                    onNavigate: () => navigate(targetUrl),
+                  });
+                }}
+              >
                 {doctorsSec.buttons?.[0]?.text || 'View Full Directory'}
                 <ArrowUpRight size={15} />
               </Link>
