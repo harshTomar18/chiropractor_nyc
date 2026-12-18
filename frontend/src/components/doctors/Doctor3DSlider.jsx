@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Award,
   Calendar,
@@ -17,6 +17,7 @@ import './Doctor3DSlider.css';
 const GLIDE_SPEED = 0.22;
 
 export default function Doctor3DSlider({ doctors, sliderRef, showControls = true }) {
+  const navigate = useNavigate();
   const { openBooking, openCallBooking } = useBookingModal();
   const total = doctors.length;
 
@@ -216,7 +217,8 @@ export default function Doctor3DSlider({ doctors, sliderRef, showControls = true
               cardRefs.current[index] = el;
             }}
             className="doc-3d-card"
-            onClick={() => focusCard(index)}
+            style={{ cursor: 'pointer' }}
+            onClick={() => navigate(`/doctors/${doc.id}`)}
           >
             <div className="doc-3d-card__top-bar">
               <span className="doc-3d-card__spec">{doc.specialty}</span>
@@ -258,17 +260,9 @@ export default function Doctor3DSlider({ doctors, sliderRef, showControls = true
             </div>
 
             <div className="doc-3d-card__actions">
-              <Link
-                to={`/doctors/${doc.id}`}
-                className="btn btn-outline-dark doc-3d-card__btn"
-                onClick={(e) => e.stopPropagation()}
-              >
-                View Profile
-              </Link>
               <button
                 type="button"
-                className="btn btn-outline-dark"
-                style={{ paddingInline: '0.7rem', flexShrink: 0 }}
+                className="btn btn-outline-dark doc-3d-card__btn"
                 title={`Call ${doc.name}`}
                 aria-label={`Call ${doc.name}`}
                 onClick={(e) => {
@@ -276,7 +270,7 @@ export default function Doctor3DSlider({ doctors, sliderRef, showControls = true
                   openCallBooking(doc);
                 }}
               >
-                <Phone size={15} />
+                <Phone size={14} /> Call Doctor
               </button>
               <button
                 type="button"

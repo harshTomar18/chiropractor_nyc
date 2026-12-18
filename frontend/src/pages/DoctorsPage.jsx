@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -43,6 +43,7 @@ function DoctorPortrait({ doc, className }) {
 }
 
 export default function DoctorsPage() {
+  const navigate = useNavigate();
   const { openBooking, openCallBooking } = useBookingModal();
   const siteData = useSiteData();
   const allDoctors = siteData?.doctors?.length ? siteData.doctors : DOCTORS;
@@ -312,7 +313,12 @@ export default function DoctorsPage() {
 
           <div className="pro-doctors-grid">
             {filtered.map((doc) => (
-              <article key={doc.id} className="pro-doc-card">
+              <article
+                key={doc.id}
+                className="pro-doc-card"
+                style={{ cursor: 'pointer' }}
+                onClick={() => navigate(`/doctors/${doc.id}`)}
+              >
                 <div className="pro-doc-card__top-bar">
                   <span className="subpage-tag">{doc.specialty}</span>
                   <span className="pro-doc-card__status">
@@ -350,32 +356,29 @@ export default function DoctorsPage() {
                 </div>
 
                 <div className="pro-doc-card__actions">
-                  <Link
-                    to={`/doctors/${doc.id}`}
-                    className="btn btn-outline-dark pro-doc-card__btn"
-                  >
-                    View Profile
-                  </Link>
                   <button
                     type="button"
-                    className="btn btn-outline-dark"
-                    style={{ paddingInline: '0.75rem', flexShrink: 0 }}
+                    className="btn btn-outline-dark pro-doc-card__btn"
                     title={`Call ${doc.name}`}
                     aria-label={`Call ${doc.name}`}
-                    onClick={() => openCallBooking(doc)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openCallBooking(doc);
+                    }}
                   >
-                    <Phone size={15} />
+                    <Phone size={14} /> Call Doctor
                   </button>
                   <button
                     type="button"
                     className="btn btn-dark pro-doc-card__btn"
-                    onClick={() =>
+                    onClick={(e) => {
+                      e.stopPropagation();
                       openBooking({
                         doctor: doc.id,
                         location: doc.locationSlug,
                         specialty: doc.specialtySlug,
-                      })
-                    }
+                      });
+                    }}
                   >
                     Book Visit <ArrowUpRight size={14} />
                   </button>
