@@ -34,14 +34,16 @@ function publishedFilter() {
 
 function buildHeadTags({ seo = {}, fallbackTitle, fallbackDesc, fallbackCanonical, settings, schemaExtra = [] }) {
   const siteOrigin = (process.env.SITE_URL || settings?.siteUrl || 'https://chiropractornyc.co').replace(/\/$/, '');
-  const title = seo.metaTitle || fallbackTitle || settings?.defaultSeo?.metaTitle || 'Chiropractor NYC';
+  const stripTagline = (str = '') =>
+    String(str).replace(/\s*[—–-]\s*Precision Spine(?:\s*Care)?(?:,\s*Pain Management)?\s*&\s*Injury Care/gi, '').trim();
+  const title = stripTagline(seo.metaTitle || fallbackTitle || settings?.defaultSeo?.metaTitle || 'Chiropractor NYC') || 'Chiropractor NYC';
   const desc = seo.metaDescription || fallbackDesc || settings?.defaultSeo?.metaDescription || '';
   const rawCanonical = seo.canonicalUrl?.trim() || fallbackCanonical;
   const canonicalUrl = rawCanonical
     .replace(/https?:\/\/(www\.)?chiropractor-nyc\.co/gi, 'https://chiropractornyc.co')
     .replace(/\/locations\/(?:chiropractor-in-)?([^/?#]+)/i, '/chiropractor-in-$1');
   const robots = `${seo.robotsIndex === false ? 'noindex' : 'index'}, ${seo.robotsFollow === false ? 'nofollow' : 'follow'}`;
-  const ogTitle = seo.ogTitle || title;
+  const ogTitle = stripTagline(seo.ogTitle || title) || 'Chiropractor NYC';
   const ogDesc = seo.ogDescription || desc;
   const rawOgImage = seo.ogImage || settings?.defaultSeo?.ogImage || '/chiropractornyc.co-logo.png';
   const ogImage = /^https?:\/\//i.test(rawOgImage)
@@ -88,7 +90,7 @@ function buildHeadTags({ seo = {}, fallbackTitle, fallbackDesc, fallbackCanonica
     `<meta property="og:url" content="${escapeHtml(ogUrl)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta name="twitter:card" content="${escapeHtml(twitterCard)}" />`,
-    `<meta name="twitter:title" content="${escapeHtml(seo.twitterTitle || ogTitle)}" />`,
+    `<meta name="twitter:title" content="${escapeHtml(stripTagline(seo.twitterTitle || ogTitle) || ogTitle)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(seo.twitterDescription || ogDesc)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`,
     ...schemas.map(

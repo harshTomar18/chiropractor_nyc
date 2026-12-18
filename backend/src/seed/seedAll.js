@@ -355,7 +355,7 @@ async function runSeed() {
         ],
       },
       defaultSeo: {
-        metaTitle: 'Chiropractor NYC — Precision Spine & Injury Care',
+        metaTitle: 'Chiropractor NYC',
         metaDescription:
           'Discover trusted NYC spine specialists, explore your condition with AI clinical triage, and book personalized chiropractic and orthopedic care.',
         medicalClinicSchema: true,

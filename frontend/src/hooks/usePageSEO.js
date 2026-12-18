@@ -40,10 +40,15 @@ export function usePageSEO({
         : `${base}${ogImage.startsWith('/') ? '' : '/'}${ogImage}`
       : `${base}/chiropractornyc.co-logo.png`;
 
-    if (title) {
-      document.title = title;
-      upsertMeta('property', 'og:title', ogTitle || title);
-      upsertMeta('name', 'twitter:title', ogTitle || title);
+    const cleanTitle = (str = '') =>
+      String(str).replace(/\s*[—–-]\s*Precision Spine(?:\s*Care)?(?:,\s*Pain Management)?\s*&\s*Injury Care/gi, '').trim();
+    const resolvedTitle = cleanTitle(title);
+    const resolvedOgTitle = cleanTitle(ogTitle || title) || resolvedTitle;
+
+    if (resolvedTitle) {
+      document.title = resolvedTitle;
+      upsertMeta('property', 'og:title', resolvedOgTitle);
+      upsertMeta('name', 'twitter:title', resolvedOgTitle);
     }
 
     if (description) {
