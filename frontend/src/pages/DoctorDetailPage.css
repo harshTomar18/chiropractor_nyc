@@ -263,9 +263,11 @@
   color: var(--accent-deep);
 }
 
-/* Static Clinic Card */
+/* Sticky Clinic Card (stays pinned while left content scrolls) */
 .doc-detail-sidebar {
-  position: static;
+  position: sticky;
+  top: 5.25rem;
+  align-self: start;
 }
 
 .doc-detail-clinic-card {
