@@ -7,7 +7,7 @@
   right: 0;
   height: 3px;
   z-index: 9999;
-  background: rgba(30, 77, 59, 0.1);
+  background: rgba(17, 91, 126, 0.12);
   overflow: hidden;
   pointer-events: none;
 }
@@ -16,7 +16,7 @@
   width: 45%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #1e4d3b 0%, #3b8d6e 55%, #d9a05b 100%);
+  background: linear-gradient(90deg, #115b7e 0%, #128fa8 55%, #f28522 100%);
   animation: nycTopSlide 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
@@ -36,7 +36,7 @@
   z-index: 9998;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 42%, #faf8f4 0%, #efe9de 100%);
+  background: radial-gradient(circle at 50% 42%, #f7fafc 0%, #e2eef4 100%);
   transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
@@ -65,28 +65,28 @@
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #1e4d3b;
+  color: #115b7e;
 }
 
 .nyc-splash-loader__title {
   font-family: var(--font-heading, Georgia, serif);
   font-size: 1.45rem;
   letter-spacing: -0.02em;
-  color: #1a1816;
+  color: #0f2330;
 }
 
 .nyc-splash-loader__track {
   width: 140px;
   height: 3px;
   border-radius: 999px;
-  background: rgba(26, 24, 22, 0.1);
+  background: rgba(15, 35, 48, 0.1);
   overflow: hidden;
 }
 
 .nyc-splash-loader__fill {
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, #1e4d3b, #d9a05b);
+  background: linear-gradient(90deg, #115b7e, #128fa8, #f28522);
   transform-origin: left;
   animation: nycSplashFill 0.55s ease-out forwards;
 }

@@ -1,35 +1,35 @@
 :root {
-  /* Core Palette — Quiet Luxury (Silk Ivory, Espresso Charcoal, Forest Pine & Burnished Gold) */
-  --bg-dark-primary: #1A1816;
-  --bg-dark-secondary: #24211E;
-  --bg-dark-surface: #2E2A26;
+  /* Core Palette — Matched to Chiropractor NYC Logo (#115B7E Navy, #128FA8 Teal, #F28522 Orange) */
+  --bg-dark-primary: #0D2230;
+  --bg-dark-secondary: #132E40;
+  --bg-dark-surface: #1A3B50;
 
   /* Light Editorial Surfaces */
-  --bg-ivory: #FAF8F4;
+  --bg-ivory: #F7FAFC;
   --bg-ivory-elevated: #FFFFFF;
-  --bg-ivory-muted: #EAE4D9;
-  --bg-sage-mist: #F2EDE4;
+  --bg-ivory-muted: #E2EEF4;
+  --bg-sage-mist: #EDF4F8;
 
   /* Accents */
-  --accent-primary: #D9A05B;
-  --accent-secondary: #E2BE8E;
-  --accent-deep: #1E4D3B;
-  --accent-deep-hover: #15382B;
-  --accent-bronze: #B87D3B;
-  --accent-glow: rgba(217, 160, 91, 0.25);
-  --accent-subtle: rgba(30, 77, 59, 0.08);
+  --accent-primary: #F28522;
+  --accent-secondary: #F7A455;
+  --accent-deep: #115B7E;
+  --accent-deep-hover: #0B435E;
+  --accent-bronze: #128FA8;
+  --accent-glow: rgba(242, 133, 34, 0.24);
+  --accent-subtle: rgba(17, 91, 126, 0.08);
 
   /* Typography Colors */
-  --text-light: #FAF8F4;
-  --text-muted: #B8B0A4;
-  --text-dark: #1A1816;
-  --text-dark-muted: #5C564E;
+  --text-light: #F7FAFC;
+  --text-muted: #A9BECB;
+  --text-dark: #0F2330;
+  --text-dark-muted: #4C6372;
 
   /* Borders */
-  --border-dark: rgba(255, 250, 240, 0.12);
-  --border-dark-strong: rgba(255, 250, 240, 0.24);
-  --border-light: rgba(26, 24, 22, 0.10);
-  --border-light-strong: rgba(26, 24, 22, 0.20);
+  --border-dark: rgba(247, 250, 252, 0.14);
+  --border-dark-strong: rgba(247, 250, 252, 0.26);
+  --border-light: rgba(15, 35, 48, 0.10);
+  --border-light-strong: rgba(15, 35, 48, 0.20);
 
   /* Fonts */
   --font-heading: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
