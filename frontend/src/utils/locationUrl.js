@@ -4,5 +4,5 @@ export function normalizeLocationSlug(slug = '') {
 
 export function locationPath(slug = '') {
   const clean = normalizeLocationSlug(slug);
-  return clean ? `/locations/chiropractor-in-${clean}` : '/locations';
+  return clean ? `/chiropractor-in-${clean}` : '/locations';
 }

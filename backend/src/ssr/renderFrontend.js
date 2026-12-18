@@ -39,7 +39,7 @@ function buildHeadTags({ seo = {}, fallbackTitle, fallbackDesc, fallbackCanonica
   const rawCanonical = seo.canonicalUrl?.trim() || fallbackCanonical;
   const canonicalUrl = rawCanonical
     .replace(/https?:\/\/(www\.)?chiropractor-nyc\.co/gi, 'https://chiropractornyc.co')
-    .replace(/\/locations\/(?!chiropractor-in-)([^/?#]+)/i, '/locations/chiropractor-in-$1');
+    .replace(/\/locations\/(?:chiropractor-in-)?([^/?#]+)/i, '/chiropractor-in-$1');
   const robots = `${seo.robotsIndex === false ? 'noindex' : 'index'}, ${seo.robotsFollow === false ? 'nofollow' : 'follow'}`;
   const ogTitle = seo.ogTitle || title;
   const ogDesc = seo.ogDescription || desc;
@@ -161,8 +161,10 @@ export async function renderFrontendSsr(req, res, next) {
           fallbackTitle = `${doc.name} — ${doc.specialty} | Chiropractor NYC`;
           fallbackDesc = doc.bio;
         }
-      } else if (reqPath.startsWith('/locations/')) {
-        const rawLSlug = reqPath.replace('/locations/', '').toLowerCase();
+      } else if (reqPath.startsWith('/chiropractor-in-') || reqPath.startsWith('/locations/')) {
+        const rawLSlug = reqPath.startsWith('/chiropractor-in-')
+          ? reqPath.slice(1).toLowerCase()
+          : reqPath.replace('/locations/', '').toLowerCase();
         const lSlug = rawLSlug.replace(/^chiropractor-in-/, '');
         const loc = locations.find((l) => l.slug === rawLSlug || l.slug === lSlug);
         if (!loc) statusCode = 404;

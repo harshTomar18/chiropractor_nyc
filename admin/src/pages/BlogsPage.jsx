@@ -51,7 +51,7 @@ export default function BlogsPage() {
     ]).then(([sRes, lRes, dRes, pRes, bRes]) => {
       const opts = [
         ...(sRes.data.specialties || []).map((s) => ({ group: 'Service', label: s.name, url: `/services/${s.slug}` })),
-        ...(lRes.data.locations || []).map((l) => ({ group: 'Location', label: `${l.name} Clinic`, url: `/locations/chiropractor-in-${String(l.slug || '').replace(/^chiropractor-in-/i, '')}` })),
+        ...(lRes.data.locations || []).map((l) => ({ group: 'Location', label: `${l.name} Clinic`, url: `/chiropractor-in-${String(l.slug || '').replace(/^chiropractor-in-/i, '')}` })),
         ...(dRes.data.doctors || []).map((d) => ({ group: 'Doctor', label: d.name, url: `/doctors/${d.id}` })),
         ...(pRes.data.pages || []).map((p) => ({ group: 'Page', label: p.title, url: `/${p.slug === 'home' ? '' : p.slug}` })),
         ...(bRes.data.blogs || []).map((b) => ({ group: 'Blog', label: b.title, url: `/blogs/${b.slug}` })),

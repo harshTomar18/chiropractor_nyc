@@ -72,10 +72,10 @@ router.get('/sitemap-locations.xml', async (req, res, next) => {
       .lean();
     const entries = locations.map((l) => {
       const cleanSlug = String(l.slug || '').replace(/^chiropractor-in-/i, '');
-      const defaultLoc = `${base}/locations/chiropractor-in-${cleanSlug}`;
+      const defaultLoc = `${base}/chiropractor-in-${cleanSlug}`;
       const rawLoc = l.seo?.canonicalUrl || defaultLoc;
       return {
-        loc: rawLoc.replace(/\/locations\/(?!chiropractor-in-)([^/?#]+)/i, '/locations/chiropractor-in-$1'),
+        loc: rawLoc.replace(/\/locations\/(?:chiropractor-in-)?([^/?#]+)/i, '/chiropractor-in-$1'),
         lastmod: l.updatedAt,
         priority: '0.8',
       };
@@ -182,7 +182,7 @@ router.get('/llms.txt', async (req, res, next) => {
       ...specialties.map((s) => `- [${s.name}](${base}/services/${s.slug}): ${s.tagline}`),
       '',
       '## NYC Locations',
-      ...locations.map((l) => `- [${l.name} (${l.borough})](${base}/locations/chiropractor-in-${String(l.slug || '').replace(/^chiropractor-in-/i, '')}): ${l.address}`),
+      ...locations.map((l) => `- [${l.name} (${l.borough})](${base}/chiropractor-in-${String(l.slug || '').replace(/^chiropractor-in-/i, '')}): ${l.address}`),
     ];
     if (settings?.llmsTxtCustom) {
       lines.push('', settings.llmsTxtCustom);

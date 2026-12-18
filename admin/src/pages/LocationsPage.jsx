@@ -169,7 +169,7 @@ export default function LocationsPage() {
               <tr key={l._id}>
                 <td>
                   <strong>{l.name}</strong>
-                  <div style={{ fontSize: '0.75rem', color: '#645f59' }}>/locations/chiropractor-in-{String(l.slug || '').replace(/^chiropractor-in-/i, '')}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#645f59' }}>/chiropractor-in-{String(l.slug || '').replace(/^chiropractor-in-/i, '')}</div>
                 </td>
                 <td>{l.borough}</td>
                 <td>{l.address}</td>
@@ -499,7 +499,7 @@ export default function LocationsPage() {
             {activeTab === 'seo' && (
               <SeoFieldsEditor
                 seo={editing.seo || {}}
-                slugPreview={`/locations/chiropractor-in-${String(editing.slug || 'slug').replace(/^chiropractor-in-/i, '')}`}
+                slugPreview={`/chiropractor-in-${String(editing.slug || 'slug').replace(/^chiropractor-in-/i, '')}`}
                 onChange={(seo) => setEditing({ ...editing, seo })}
               />
             )}

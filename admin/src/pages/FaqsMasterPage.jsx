@@ -247,7 +247,7 @@ export default function FaqsMasterPage() {
               <tbody>
                 {locations.map((l) => (
                   <tr key={l._id}>
-                    <td><strong>{l.name}</strong><div style={{ fontSize: '0.75rem', color: '#645f59' }}>/locations/chiropractor-in-{String(l.slug || '').replace(/^chiropractor-in-/i, '')}</div></td>
+                    <td><strong>{l.name}</strong><div style={{ fontSize: '0.75rem', color: '#645f59' }}>/chiropractor-in-{String(l.slug || '').replace(/^chiropractor-in-/i, '')}</div></td>
                     <td>{l.borough}</td>
                     <td>{l.address}</td>
                     <td style={{ fontSize: '0.75rem', color: '#645f59' }}>

@@ -193,7 +193,7 @@ function buildSpecialtyDoc(spec) {
 
 function buildLocationDoc(loc) {
   const cleanLocSlug = String(loc.slug || '').replace(/^chiropractor-in-/i, '');
-  const url = `/locations/chiropractor-in-${cleanLocSlug}`;
+  const url = `/chiropractor-in-${cleanLocSlug}`;
   const parts = [
     `Clinic Location: ${loc.name} (${loc.borough || 'NYC'})`,
     loc.address ? `Address: ${loc.address}` : '',

@@ -340,7 +340,7 @@ async function runSeed() {
       ],
       footerMenus: {
         services: SPECIALTIES.slice(0, 6).map((s) => ({ label: s.name, url: `/services/${s.slug}` })),
-        locations: LOCATIONS.slice(0, 6).map((l) => ({ label: l.name, url: `/locations/chiropractor-in-${l.slug}` })),
+        locations: LOCATIONS.slice(0, 6).map((l) => ({ label: l.name, url: `/chiropractor-in-${l.slug}` })),
         company: [
           { label: 'About Us', url: '/about-us' },
           { label: 'Doctors', url: '/doctors' },
@@ -501,7 +501,7 @@ async function runSeed() {
         seo: {
           metaTitle: `Chiropractor & Injury Doctors in ${l.name} (${l.borough}) | Chiropractor NYC`,
           metaDescription: `Visit Chiropractor NYC in ${l.name} at ${l.address}. Spine care, pain management, Workers' Comp & No-Fault doctors. Transit: ${l.transit}.`,
-          canonicalUrl: `https://chiropractornyc.co/locations/chiropractor-in-${l.slug}`,
+          canonicalUrl: `https://chiropractornyc.co/chiropractor-in-${l.slug}`,
           localBusinessSchema: true,
           faqSchema: true,
         },

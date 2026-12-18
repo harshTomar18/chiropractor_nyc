@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { BookingProvider } from './context/BookingContext';
 import { SiteDataProvider, useSiteData } from './context/SiteDataContext';
 import { usePageSEO } from './hooks/usePageSEO';
@@ -35,6 +35,7 @@ function RouteSeoSync() {
   const isDetailRoute =
     pathname.startsWith('/services/') ||
     pathname.startsWith('/locations/') ||
+    pathname.startsWith('/chiropractor-in-') ||
     pathname.startsWith('/doctors/') ||
     pathname.startsWith('/blogs/');
 
@@ -71,6 +72,14 @@ function ScrollManager() {
   return null;
 }
 
+function RootSlugRoute() {
+  const { slug = '' } = useParams();
+  if (slug.toLowerCase().startsWith('chiropractor-in-')) {
+    return <LocationPage />;
+  }
+  return <DynamicCmsPage />;
+}
+
 export default function App({ initialData = null }) {
   return (
     <SiteDataProvider initialData={initialData}>
@@ -105,7 +114,7 @@ export default function App({ initialData = null }) {
           <Route path="/request-an-appointment" element={<BookPage />} />
           <Route path="/privacy" element={<LegalPage type="privacy" />} />
           <Route path="/terms" element={<LegalPage type="terms" />} />
-          <Route path="/:slug" element={<DynamicCmsPage />} />
+          <Route path="/:slug" element={<RootSlugRoute />} />
           <Route path="*" element={<DynamicCmsPage />} />
         </Routes>
         <Footer />
