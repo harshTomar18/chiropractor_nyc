@@ -1,11 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowUpRight,
   Award,
   CheckCircle2,
   MapPin,
+  Phone,
   ShieldCheck,
+  Star,
   Stethoscope,
 } from 'lucide-react';
 import { DOCTORS, LOCATIONS, NETWORK_STATS } from '../data/healthcareData';
@@ -39,7 +41,8 @@ const STANDARDS = [
 ];
 
 export default function AboutPage() {
-  const { openBooking } = useBookingModal();
+  const navigate = useNavigate();
+  const { openBooking, openCallBooking } = useBookingModal();
   const siteData = useSiteData();
   const hero = siteData?.page?.slug === 'about-us' ? siteData.page.sections?.[0] || {} : {};
   const featuredDoctors = (siteData?.doctors?.length ? siteData.doctors : DOCTORS).slice(0, 3);
@@ -167,32 +170,74 @@ export default function AboutPage() {
 
           <div className="subpage-grid-3" style={{ marginTop: '1.75rem' }}>
             {featuredDoctors.map((doc) => (
-              <article key={doc.id} className="subpage-dark-card">
-                <span className="subpage-tag">{doc.specialty}</span>
-                <h3 className="subpage-card-title">{doc.name}</h3>
-                <p className="subpage-dark-card__role">{doc.role}</p>
-                <p className="subpage-dark-card__bio">{doc.bio}</p>
-                <div className="subpage-loc-meta">
-                  <span>
-                    <MapPin size={14} /> {doc.location}
+              <article
+                key={doc.id}
+                className="pro-doc-card"
+                style={{ cursor: 'pointer' }}
+                onClick={() => navigate(`/doctors/${doc.id}`)}
+              >
+                <div className="pro-doc-card__top-bar">
+                  <span className="subpage-tag">{doc.specialty}</span>
+                  <span className="pro-doc-card__status">
+                    <ShieldCheck size={13} aria-hidden="true" /> Accepting Patients
                   </span>
                 </div>
-                <div className="subpage-actions">
-                  <Link to={`/doctors/${doc.id}`} className="btn btn-outline-dark">
-                    Profile
-                  </Link>
+
+                <div className="pro-doc-card__identity">
+                  <div className="pro-doc-card__monogram">
+                    {doc.image ? (
+                      <img src={doc.image} alt={doc.name} loading="lazy" />
+                    ) : (
+                      <span>{doc.initials || doc.name?.slice(0, 2)}</span>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="pro-doc-card__name">{doc.name}</h3>
+                    <p className="pro-doc-card__role">{doc.role}</p>
+                  </div>
+                </div>
+
+                <p className="pro-doc-card__bio">{doc.bio}</p>
+
+                <div className="pro-doc-card__meta">
+                  <span>
+                    <MapPin size={14} aria-hidden="true" /> {doc.location}
+                  </span>
+                  {(doc.googleRating || doc.rating) && (
+                    <span>
+                      <Star size={14} fill="#d9a05b" color="#d9a05b" aria-hidden="true" />{' '}
+                      {doc.googleRating || doc.rating}
+                      {doc.googleReviewCount ? ` (${doc.googleReviewCount})` : ''}
+                    </span>
+                  )}
+                </div>
+
+                <div className="pro-doc-card__actions">
                   <button
                     type="button"
-                    className="btn btn-dark"
-                    onClick={() =>
+                    className="btn btn-outline-dark pro-doc-card__btn"
+                    title={`Call ${doc.name}`}
+                    aria-label={`Call ${doc.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openCallBooking(doc);
+                    }}
+                  >
+                    <Phone size={14} /> Call Doctor
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-dark pro-doc-card__btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       openBooking({
                         doctor: doc.id,
                         location: doc.locationSlug,
                         specialty: doc.specialtySlug,
-                      })
-                    }
+                      });
+                    }}
                   >
-                    Book Visit
+                    Book Visit <ArrowUpRight size={14} />
                   </button>
                 </div>
               </article>
