@@ -462,11 +462,21 @@ async function runSeed() {
         heroDescription: `Visit Chiropractor NYC in ${l.name} (${l.address}) for non-surgical spine care, pain management, and orthopedic rehabilitation.`,
         trustNote: `Workers' Compensation, No-Fault (PIP), and major PPO plans accepted at this location.`,
         providersHeading: `${l.name} Clinical Providers`,
-        providersDescription: `Board-certified specialists practicing at our ${l.name} clinic.`,
-        aboutEyebrow: 'About This Location',
-        aboutTitle: `Chiropractic, Spine & Injury Care in ${l.name}`,
+        heroEyebrow: l.zipRange ? `${l.borough} · ZIP ${l.zipRange}` : l.borough,
+        heroHeading: `Chiropractors in ${l.name}`,
+        heroDescription:
+          l.heroDescription ||
+          `Browse licensed chiropractors and spine specialists listed in ${l.name}. Compare credentials, accepted insurance, and patient reviews.`,
+        trustNote: 'Independent Provider Directory · Verified Listings',
+        nearbyAreas: l.nearbyAreas || [],
+        providersHeading: `Chiropractors Listed in ${l.name}`,
+        providersDescription: `Independent chiropractors and spine specialists listed in ${l.name}.`,
+        aboutEyebrow: 'Directory Coverage',
+        aboutTitle: `Chiropractic & Injury Care Directory in ${l.name}`,
         aboutImage: l.overviewImage || l.image || '',
-        aboutContent: `<p>Conveniently positioned in <strong>${l.borough}</strong> at <strong>${l.address}</strong>, our ${l.name} clinic delivers evidence-based musculoskeletal care for local residents, commuters, and injured workers.</p><p>Whether you are recovering from a slip-and-fall, auto collision, herniated disc, or chronic desk posture, our specialists provide 45-minute evaluations and coordinated rehabilitation without surgical downtime.</p>`,
+        aboutContent:
+          l.aboutContent ||
+          `<p>Browse independent chiropractors listed in <strong>${l.name}</strong> (${l.address}).</p>`,
         conditionsTreated: [
           'Herniated & Bulging Discs',
           'Sciatica & Nerve Impingement',
@@ -477,30 +487,30 @@ async function runSeed() {
         availableServices: SPECIALTIES.slice(0, 6).map((s) => s.name),
         faqs: [
           {
-            q: `Where is the ${l.name} clinic located and what is the nearest transit?`,
-            a: `Our ${l.name} clinic is located at ${l.address}. Convenient transit access includes ${l.transit}.`,
+            q: `Which areas and ZIP codes are covered in the ${l.name} directory?`,
+            a: `This directory covers ${l.address}${l.nearbyAreas?.length ? `, including ${l.nearbyAreas.slice(0, 5).join(', ')}` : ''}. Transit access includes ${l.transit}.`,
           },
           {
-            q: `Do you accept Workers’ Compensation and No-Fault insurance at ${l.name}?`,
-            a: `Yes. Our ${l.name} team handles NY Workers’ Compensation, motor vehicle No-Fault (PIP), and major PPO plans with pre-visit verification.`,
+            q: `Do chiropractors listed in ${l.name} accept Workers’ Compensation and No-Fault insurance?`,
+            a: `Many independent clinics listed in ${l.name} accept NY Workers’ Compensation, motor vehicle No-Fault (PIP), Medicare, Medicaid, and major PPO plans. Check each doctor’s profile for accepted insurance details.`,
           },
           {
-            q: `Can I book a same-day appointment in ${l.borough}?`,
-            a: `Yes. We reserve daily acute-injury and spine evaluation slots at ${l.name} (${l.hours}). Call ${l.phone} or book online.`,
+            q: `How do I request an appointment with a chiropractor in ${l.name}?`,
+            a: `Select any listed doctor in ${l.name} to view their profile, clinic hours, and phone number, or submit an appointment request directly from their card.`,
           },
           {
-            q: `What specialties are available at the ${l.name} location?`,
-            a: `Patients have access to Chiropractic, Pain Management, Physical Therapy, Orthopedic, Neurology, and Accident Injury care coordinated across our NYC network.`,
+            q: `What conditions do chiropractors in ${l.name} commonly evaluate?`,
+            a: `Listed providers evaluate back pain, neck pain, sciatica, herniated discs, headaches and migraines, sports injuries, and auto or workplace injuries.`,
           },
         ],
-        ctaHeading: `Visit ${l.name}`,
+        ctaHeading: `Find a Chiropractor in ${l.name}`,
         ctaDescription: l.address,
-        ctaText: `Book at ${l.name}`,
+        ctaText: `Browse ${l.name} Doctors`,
         order: i,
         isActive: true,
         seo: {
-          metaTitle: `Chiropractor & Injury Doctors in ${l.name} (${l.borough}) | Chiropractor NYC`,
-          metaDescription: `Visit Chiropractor NYC in ${l.name} at ${l.address}. Spine care, pain management, Workers' Comp & No-Fault doctors. Transit: ${l.transit}.`,
+          metaTitle: `Chiropractor in ${l.name} | Chiropractor NYC Directory`,
+          metaDescription: `Find licensed chiropractors in ${l.name} (${l.address}). Compare credentials, conditions treated, accepted insurance, and patient reviews.`,
           canonicalUrl: `https://chiropractornyc.co/chiropractor-in-${l.slug}`,
           localBusinessSchema: true,
           faqSchema: true,
