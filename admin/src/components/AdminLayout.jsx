@@ -85,12 +85,12 @@ export default function AdminLayout() {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <div className="admin-brand">
-          <div style={{ background: '#FAF8F4', padding: '0.4rem 0.65rem', borderRadius: '8px', display: 'inline-flex', marginBottom: '0.35rem' }}>
+        <div className="admin-brand" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.4rem' }}>
+          <div style={{ background: '#FAF8F4', padding: '0.5rem 0.75rem', borderRadius: '10px', display: 'flex', justifyContent: 'center', width: '100%' }}>
             <img
               src="/chiropractornyc.co-logo.png"
               alt="Chiropractor NYC"
-              style={{ height: '78px', width: 'auto', display: 'block', objectFit: 'contain' }}
+              style={{ height: '58px', width: 'auto', display: 'block', objectFit: 'contain' }}
             />
           </div>
           <span>Enterprise CMS</span>
