@@ -33,13 +33,18 @@ function publishedFilter() {
 }
 
 function buildHeadTags({ seo = {}, fallbackTitle, fallbackDesc, fallbackCanonical, settings, schemaExtra = [] }) {
+  const siteOrigin = (process.env.SITE_URL || settings?.siteUrl || 'https://chiropractornyc.co').replace(/\/$/, '');
   const title = seo.metaTitle || fallbackTitle || settings?.defaultSeo?.metaTitle || 'Chiropractor NYC';
   const desc = seo.metaDescription || fallbackDesc || settings?.defaultSeo?.metaDescription || '';
   const canonicalUrl = seo.canonicalUrl?.trim() || fallbackCanonical;
   const robots = `${seo.robotsIndex === false ? 'noindex' : 'index'}, ${seo.robotsFollow === false ? 'nofollow' : 'follow'}`;
   const ogTitle = seo.ogTitle || title;
   const ogDesc = seo.ogDescription || desc;
-  const ogImage = seo.ogImage || settings?.defaultSeo?.ogImage || '/herosection.png';
+  const rawOgImage = seo.ogImage || settings?.defaultSeo?.ogImage || '/chiropractornyc.co-logo.png';
+  const ogImage = /^https?:\/\//i.test(rawOgImage)
+    ? rawOgImage
+    : `${siteOrigin}${rawOgImage.startsWith('/') ? '' : '/'}${rawOgImage}`;
+  const logoUrl = `${siteOrigin}/chiropractornyc.co-logo.png`;
   const ogUrl = seo.ogUrl || canonicalUrl;
   const twitterCard = seo.twitterCard || 'summary_large_image';
 
@@ -57,7 +62,8 @@ function buildHeadTags({ seo = {}, fallbackTitle, fallbackDesc, fallbackCanonica
       '@type': 'MedicalClinic',
       name: settings?.siteName || 'Chiropractor NYC',
       url: canonicalUrl,
-      telephone: settings?.phone || '(212) 555-0142',
+      logo: logoUrl,
+      image: ogImage,
       description: desc,
     });
   }
@@ -75,6 +81,7 @@ function buildHeadTags({ seo = {}, fallbackTitle, fallbackDesc, fallbackCanonica
     `<meta name="twitter:card" content="${escapeHtml(twitterCard)}" />`,
     `<meta name="twitter:title" content="${escapeHtml(seo.twitterTitle || ogTitle)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(seo.twitterDescription || ogDesc)}" />`,
+    `<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`,
     ...schemas.map(
       (s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`
     ),

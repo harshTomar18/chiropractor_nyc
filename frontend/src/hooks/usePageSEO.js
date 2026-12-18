@@ -24,13 +24,18 @@ export function usePageSEO({
   ogTitle,
   ogDescription,
   ogImage,
-  siteUrl = 'https://chiropractor-nyc.co',
+  siteUrl = 'https://chiropractornyc.co',
 }) {
   useEffect(() => {
-    const base = siteUrl.replace(/\/$/, '');
+    const base = (typeof window !== 'undefined' && window.location.origin ? window.location.origin : siteUrl).replace(/\/$/, '');
     const resolvedCanonical =
       canonicalUrl?.trim() ||
       (canonicalPath ? `${base}${canonicalPath === '/' ? '/' : canonicalPath}` : '');
+    const resolvedOgImage = ogImage
+      ? /^https?:\/\//i.test(ogImage)
+        ? ogImage
+        : `${base}${ogImage.startsWith('/') ? '' : '/'}${ogImage}`
+      : `${base}/chiropractornyc.co-logo.png`;
 
     if (title) {
       document.title = title;
@@ -44,8 +49,10 @@ export function usePageSEO({
       upsertMeta('name', 'twitter:description', ogDescription || description);
     }
 
-    if (ogImage) {
-      upsertMeta('property', 'og:image', ogImage);
+    upsertMeta('property', 'og:image', resolvedOgImage);
+    upsertMeta('name', 'twitter:image', resolvedOgImage);
+    if (resolvedCanonical) {
+      upsertMeta('property', 'og:url', resolvedCanonical);
     }
 
     upsertMeta(
