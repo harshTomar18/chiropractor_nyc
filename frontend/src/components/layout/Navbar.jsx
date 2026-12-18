@@ -4,6 +4,7 @@ import { ChevronDown, Menu, X, ArrowUpRight } from 'lucide-react';
 import { SPECIALTIES, LOCATIONS } from '../../data/healthcareData';
 import { useBookingModal } from '../../context/BookingContext';
 import { useSiteData } from '../../context/SiteDataContext';
+import { locationPath } from '../../utils/locationUrl';
 import './Navbar.css';
 
 // Set to false to turn off the Liquid Glass navigation effect and revert to the flat bar
@@ -208,7 +209,7 @@ export default function Navbar() {
             <div className="site-nav__drawer-group">
               <span className="eyebrow eyebrow--dark">NYC Clinics</span>
               {LOCATIONS.map((loc) => (
-                <Link key={loc.slug} to={`/locations/${loc.slug}`}>
+                <Link key={loc.slug} to={locationPath(loc.slug)}>
                   {loc.name}
                 </Link>
               ))}

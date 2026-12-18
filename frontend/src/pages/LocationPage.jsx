@@ -18,6 +18,7 @@ import { DOCTORS, LOCATIONS, SPECIALTIES } from '../data/healthcareData';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
+import { locationPath, normalizeLocationSlug } from '../utils/locationUrl';
 import './SubPages.css';
 
 function DoctorThumb({ doc }) {
@@ -48,7 +49,9 @@ export default function LocationPage() {
   const { slug } = useParams();
   const allLocations = siteData?.locations?.length ? siteData.locations : LOCATIONS;
   const allDoctors = siteData?.doctors?.length ? siteData.doctors : DOCTORS;
-  const location = allLocations.find((l) => l.slug === slug) || allLocations[0];
+  const normalizedSlug = normalizeLocationSlug(slug);
+  const location =
+    allLocations.find((l) => normalizeLocationSlug(l.slug) === normalizedSlug) || allLocations[0];
   const [openFaq, setOpenFaq] = useState(0);
 
   usePageSEO({
@@ -59,7 +62,7 @@ export default function LocationPage() {
       location.seo?.metaDescription ||
       `Visit Chiropractor NYC in ${location.name} at ${location.address}. Spine care, pain management, Workers' Comp & No-Fault doctors. Transit: ${location.transit}.`,
     canonicalUrl: location.seo?.canonicalUrl,
-    canonicalPath: `/locations/${location.slug}`,
+    canonicalPath: locationPath(location.slug),
     robotsIndex: location.seo?.robotsIndex,
     robotsFollow: location.seo?.robotsFollow,
     ogTitle: location.seo?.ogTitle,
@@ -419,7 +422,7 @@ export default function LocationPage() {
             {LOCATIONS.map((l) => (
               <Link
                 key={l.slug}
-                to={`/locations/${l.slug}`}
+                to={locationPath(l.slug)}
                 className={`location-tab ${l.slug === location.slug ? 'is-active' : ''}`}
               >
                 {l.name}

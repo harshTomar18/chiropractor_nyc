@@ -27,6 +27,7 @@ import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import './DoctorDetailPage.css';
 import GoogleGIcon from '../components/common/GoogleGIcon';
+import { locationPath } from '../utils/locationUrl';
 
 function PortraitFrame({ doc }) {
   const [failed, setFailed] = useState(false);
@@ -726,7 +727,7 @@ export default function DoctorDetailPage() {
 
                     {matchedLocation && (
                       <Link
-                        to={`/locations/${matchedLocation.slug}`}
+                        to={locationPath(matchedLocation.slug)}
                         className="btn btn-outline-light"
                         style={{ width: '100%', justifyContent: 'center' }}
                       >

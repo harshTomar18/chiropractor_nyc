@@ -8,6 +8,7 @@ import {
   SPECIALTIES,
 } from '../data/healthcareData';
 import { generateAIContent, hybridChatWithAI, streamHybridChatWithAI } from './api';
+import { locationPath } from '../utils/locationUrl';
 
 const VALID_REGIONS = new Set([
   'head',
@@ -284,7 +285,7 @@ export async function chatWithGemini({ history, preferredLocation = 'all', blogP
           reply: `Our ${mentionedLoc.name} clinic (${mentionedLoc.borough}) is located at ${mentionedLoc.address}. Hours: ${mentionedLoc.hours || 'Mon–Fri 8:30 AM – 6:00 PM'}.`,
           doctors: [],
           clinics: [mentionedLoc],
-          links: [{ label: `${mentionedLoc.name} Clinic`, to: `/locations/${mentionedLoc.slug}` }],
+          links: [{ label: `${mentionedLoc.name} Clinic`, to: locationPath(mentionedLoc.slug) }],
         };
       }
       if (q.includes('blog') || q.includes('article') || q.includes('guide')) {
@@ -322,7 +323,7 @@ export async function chatWithGemini({ history, preferredLocation = 'all', blogP
       reply: replyText,
       doctors: rankedDocs,
       clinics: mentionedLoc ? [mentionedLoc] : [],
-      links: mentionedLoc ? [{ label: `${mentionedLoc.name} Clinic`, to: `/locations/${mentionedLoc.slug}` }] : [],
+      links: mentionedLoc ? [{ label: `${mentionedLoc.name} Clinic`, to: locationPath(mentionedLoc.slug) }] : [],
     };
   };
 

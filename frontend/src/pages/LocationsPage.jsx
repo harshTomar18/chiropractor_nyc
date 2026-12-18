@@ -13,6 +13,7 @@ import {
 import { LOCATIONS } from '../data/healthcareData';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
+import { locationPath } from '../utils/locationUrl';
 import './SubPages.css';
 
 export default function LocationsPage() {
@@ -139,7 +140,7 @@ export default function LocationsPage() {
                   </span>
                   <div className="pro-spec-card__actions">
                     <Link
-                      to={`/locations/${loc.slug}`}
+                      to={locationPath(loc.slug)}
                       className="btn btn-outline-dark pro-spec-card__btn"
                     >
                       Explore Area

@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { DOCTORS, LOCATIONS, SPECIALTIES } from '../data/healthcareData';
+import { locationPath } from '../utils/locationUrl';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
@@ -401,7 +402,7 @@ export default function ServicePage() {
           </div>
           <div className="subpage-filter-bar" style={{ marginBottom: 0 }}>
             {LOCATIONS.map((l) => (
-              <Link key={l.slug} to={`/locations/${l.slug}`} className="location-tab">
+              <Link key={l.slug} to={locationPath(l.slug)} className="location-tab">
                 {l.name}
               </Link>
             ))}

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import AISymptomSection from '../components/ai/AISymptomSection';
 import MagneticButton from '../components/common/MagneticButton';
+import { locationPath } from '../utils/locationUrl';
 import ClinicGoogleMap from '../components/common/ClinicGoogleMap';
 import Doctor3DSlider from '../components/doctors/Doctor3DSlider';
 import PainDiscoverySection from '../components/pain-discovery/PainDiscoverySection';
@@ -361,7 +362,7 @@ export default function HomePage() {
                 </ul>
                 <div className="location-card__actions">
                   <Link
-                    to={`/locations/${activeLocation.slug}`}
+                    to={locationPath(activeLocation.slug)}
                     className="btn btn-outline-dark"
                   >
                     Clinic Details

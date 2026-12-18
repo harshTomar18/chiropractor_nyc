@@ -217,7 +217,13 @@ adminSeoRouter.get('/audit', requirePermission('seo', 'read'), async (_req, res,
     const items = [
       ...pages.map((p) => ({ kind: 'page', id: p._id, label: p.title, slug: `/${p.slug === 'home' ? '' : p.slug}`, seo: p.seo || {} })),
       ...blogs.map((b) => ({ kind: 'blog', id: b._id, label: b.title, slug: `/blogs/${b.slug}`, seo: b.seo || {} })),
-      ...locations.map((l) => ({ kind: 'location', id: l._id, label: l.name, slug: `/locations/${l.slug}`, seo: l.seo || {} })),
+      ...locations.map((l) => ({
+        kind: 'location',
+        id: l._id,
+        label: l.name,
+        slug: `/locations/chiropractor-in-${String(l.slug || '').replace(/^chiropractor-in-/i, '')}`,
+        seo: l.seo || {},
+      })),
       ...specialties.map((s) => ({ kind: 'specialty', id: s._id, label: s.name, slug: `/services/${s.slug}`, seo: s.seo || {} })),
     ];
 

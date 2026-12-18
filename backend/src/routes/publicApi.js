@@ -122,8 +122,10 @@ router.get('/blogs/:slug', async (req, res, next) => {
 
 router.get('/locations/:slug', async (req, res, next) => {
   try {
+    const rawSlug = req.params.slug.toLowerCase();
+    const cleanSlug = rawSlug.replace(/^chiropractor-in-/, '');
     const location = await Location.findOne({
-      slug: req.params.slug.toLowerCase(),
+      slug: { $in: [rawSlug, cleanSlug] },
       isActive: true,
     }).lean();
     if (!location) return res.status(404).json({ ok: false, error: 'Location not found.' });

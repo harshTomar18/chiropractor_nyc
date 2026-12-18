@@ -3,6 +3,7 @@ import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { SPECIALTIES, LOCATIONS } from '../../data/healthcareData';
 import { useBookingModal } from '../../context/BookingContext';
 import { useSiteData } from '../../context/SiteDataContext';
+import { locationPath } from '../../utils/locationUrl';
 import './Footer.css';
 
 export default function Footer() {
@@ -70,7 +71,7 @@ export default function Footer() {
           <ul>
             {locations.slice(0, 6).map((loc) => (
               <li key={loc.slug}>
-                <Link to={`/locations/${loc.slug}`}>{loc.name}</Link>
+                <Link to={locationPath(loc.slug)}>{loc.name}</Link>
               </li>
             ))}
             <li>

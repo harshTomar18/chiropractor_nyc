@@ -31,10 +31,9 @@ export function usePageSEO({
     const rawCanonical =
       canonicalUrl?.trim() ||
       (canonicalPath ? `${base}${canonicalPath === '/' ? '/' : canonicalPath}` : '');
-    const resolvedCanonical = rawCanonical.replace(
-      /https?:\/\/(www\.)?chiropractor-nyc\.co/gi,
-      'https://chiropractornyc.co'
-    );
+    const resolvedCanonical = rawCanonical
+      .replace(/https?:\/\/(www\.)?chiropractor-nyc\.co/gi, 'https://chiropractornyc.co')
+      .replace(/\/locations\/(?!chiropractor-in-)([^/?#]+)/i, '/locations/chiropractor-in-$1');
     const resolvedOgImage = ogImage
       ? /^https?:\/\//i.test(ogImage)
         ? ogImage
