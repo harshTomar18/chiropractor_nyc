@@ -8,7 +8,6 @@ import './Footer.css';
 export default function Footer() {
   const { openBooking } = useBookingModal();
   const siteData = useSiteData();
-  const conditionsList = siteData?.conditions?.length ? siteData.conditions : [];
   const specialties = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
   const locations = siteData?.locations?.length ? siteData.locations : LOCATIONS;
   const settings = siteData?.settings;
@@ -51,29 +50,19 @@ export default function Footer() {
               <Mail size={14} aria-hidden="true" /> {email}
             </a>
           </div>
-
-          <button
-            type="button"
-            className="btn btn-primary site-footer__cta"
-            onClick={() => openBooking()}
-          >
-            Book Appointment <ArrowUpRight size={15} />
-          </button>
         </div>
 
         <div className="site-footer__col">
-          <h4>Conditions</h4>
+          <h4>Specialties</h4>
           <ul>
-            {(conditionsList.length ? conditionsList : specialties).slice(0, 6).map((item) => (
-              <li key={item._id || item.slug || item.name}>
-                <Link to={`/services/${item.slug}`}>
-                  {item.name}
-                </Link>
+            {specialties.slice(0, 6).map((spec) => (
+              <li key={spec.slug}>
+                <Link to={`/services/${spec.slug}`}>{spec.name}</Link>
               </li>
             ))}
             <li>
-              <Link to="/conditions" className="site-footer__all-link">
-                All {(conditionsList.length ? conditionsList : specialties).length} Conditions &rarr;
+              <Link to="/specialties" className="site-footer__all-link">
+                All {specialties.length} Specialties &rarr;
               </Link>
             </li>
           </ul>

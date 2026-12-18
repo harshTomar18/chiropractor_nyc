@@ -70,7 +70,7 @@ export default function AnatomyInfoPanel({
       </div>
 
       <div className="anatomy-panel__group">
-        <span className="anatomy-panel__label">Relevant Conditions</span>
+        <span className="anatomy-panel__label">Relevant Specialties</span>
         <div className="anatomy-panel__specialties">
           {specialties.map((spec) => (
             <span key={spec} className="anatomy-panel__spec-pill">

@@ -125,13 +125,9 @@ export default function LocationPage() {
               </span>
             </div>
             <div className="subpage-actions">
-              <button
-                type="button"
-                className="btn btn-dark"
-                onClick={() => openBooking({ location: location.slug })}
-              >
-                Book in {location.name} <ArrowUpRight size={16} />
-              </button>
+              <Link to="/doctors" className="btn btn-dark">
+                Find a Specialist <ArrowUpRight size={16} />
+              </Link>
               <Link
                 to={`/assistant?location=${location.slug}&q=${encodeURIComponent(`Tell me about specialists and care in ${location.name}`)}`}
                 className="btn btn-outline-dark"
@@ -206,7 +202,7 @@ export default function LocationPage() {
               <span className="seo-toc__label">{location.name} Guide</span>
               <ul className="seo-toc__links">
                 <li><a href="#loc-overview">Spine &amp; Injury Care in {location.name}</a></li>
-                <li><a href="#loc-specialties">Conditions Treated</a></li>
+                <li><a href="#loc-specialties">Specialties Available</a></li>
                 <li><a href="#loc-transit">Transit &amp; Scheduling</a></li>
                 <li><a href="#loc-faqs">Clinic FAQs</a></li>
               </ul>
@@ -215,13 +211,9 @@ export default function LocationPage() {
             <div className="seo-toc__cta">
               <h3>Visit {location.name}</h3>
               <p>{location.address}</p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => openBooking({ location: location.slug })}
-              >
-                Book Now <ArrowUpRight size={15} />
-              </button>
+              <Link to="/doctors" className="btn btn-primary">
+                Find Specialists <ArrowUpRight size={15} />
+              </Link>
             </div>
           </aside>
 
@@ -265,7 +257,7 @@ export default function LocationPage() {
             </article>
 
             <article id="loc-specialties" className="seo-block">
-              <h2>Conditions Treated Near {location.name}</h2>
+              <h2>Specialties Available Near {location.name}</h2>
               <p>
                 Explore the full range of clinical and accident-injury specialties
                 supported through our {location.name} care team:

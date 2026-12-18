@@ -76,9 +76,9 @@ export default function InsurancePage() {
               'Seamless benefit verification, state-compliant work-injury documentation, and direct carrier billing across all New York clinics.'}
           </p>
           <div className="subpage-actions">
-            <button type="button" className="btn btn-dark" onClick={() => openBooking()}>
-              Verify &amp; Book Visit <ArrowUpRight size={16} />
-            </button>
+            <Link to="/doctors" className="btn btn-dark">
+              Find a Specialist <ArrowUpRight size={16} />
+            </Link>
             <Link to="/contact" className="btn btn-outline-dark">
               Contact Billing Desk
             </Link>

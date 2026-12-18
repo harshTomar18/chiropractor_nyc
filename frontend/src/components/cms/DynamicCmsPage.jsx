@@ -95,14 +95,9 @@ export default function DynamicCmsPage() {
                 <div className="subpage-actions" style={{ marginTop: '1.5rem' }}>
                   {sec.buttons.map((b, bIdx) =>
                     b.action === 'booking_modal' ? (
-                      <button
-                        key={bIdx}
-                        type="button"
-                        className="btn btn-dark"
-                        onClick={() => openBooking()}
-                      >
-                        {b.text} <ArrowUpRight size={15} />
-                      </button>
+                      <Link key={bIdx} to="/doctors" className="btn btn-dark">
+                        Find a Specialist <ArrowUpRight size={15} />
+                      </Link>
                     ) : (
                       <Link key={bIdx} to={b.url || '/'} className="btn btn-dark">
                         {b.text} <ArrowUpRight size={15} />

@@ -65,15 +65,8 @@ export default function AboutPage() {
                 'We connect New Yorkers and injured workers with board-certified spine, orthopedic, neurology, pain management, and physical therapy specialists in calm, modern clinics.'}
             </p>
             <div className="subpage-actions">
-              <button
-                type="button"
-                className="btn btn-dark"
-                onClick={() => openBooking()}
-              >
-                Book Evaluation <ArrowUpRight size={16} />
-              </button>
-              <Link to="/doctors" className="btn btn-outline-dark">
-                Meet Our Doctors
+              <Link to="/doctors" className="btn btn-dark">
+                Meet Our Doctors <ArrowUpRight size={16} />
               </Link>
             </div>
             <div className="subpage-trust-bar">

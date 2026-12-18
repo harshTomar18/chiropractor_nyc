@@ -36,31 +36,15 @@ export default function SpecialtiesPage() {
   const { openBooking } = useBookingModal();
   const siteData = useSiteData();
   const hero = siteData?.page?.slug === 'specialties' ? siteData.page.sections?.[0] || {} : {};
-  const rawConditions = siteData?.conditions?.length ? siteData.conditions : [];
-  const list = useMemo(() => {
-    if (rawConditions.length) {
-      return rawConditions.map((c, idx) => ({
-        _id: c._id,
-        slug: c.slug,
-        name: c.name,
-        code: String(idx + 1).padStart(2, '0'),
-        category: 'Condition Care',
-        tagline: 'Targeted NYC Chiropractic & Spine Care',
-        description:
-          c.description ||
-          `Evidence-based chiropractic evaluation, root-cause diagnostics, and non-surgical rehabilitation for ${c.name} across NYC.`,
-        duration: '45–60 min evaluation',
-        image: c.image || `/images/conditions/${c.slug}.jpg`,
-        conditions: [c.name, 'Root-Cause Diagnostics', 'Non-Surgical Care'],
-      }));
-    }
-    return siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
-  }, [rawConditions, siteData?.specialties]);
+  const list = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
   const [filter, setFilter] = useState('All');
 
   const filtered = useMemo(() => {
     if (filter === 'All') return list;
-    return list;
+    if (filter === 'Specialty Care') {
+      return list.filter((s) => s.category === 'Specialty Care');
+    }
+    return list.filter((s) => s.category !== 'Specialty Care');
   }, [filter, list]);
 
   return (
@@ -71,11 +55,11 @@ export default function SpecialtiesPage() {
             <Link to="/" className="subpage-back">
               <ArrowLeft size={16} /> Back to Home
             </Link>
-            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'Clinical Conditions'}</span>
+            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'Clinical Specialties'}</span>
             <h1 className="subpage-title">
               {hero.heading || 'Chiropractor NYC &'}{' '}
               <span className="editorial-serif subpage-title-accent">
-                {hero.headingAccent || 'Injury Conditions'}
+                {hero.headingAccent || 'Injury Specialties'}
               </span>
             </h1>
             <p className="subpage-lead">
@@ -85,13 +69,9 @@ export default function SpecialtiesPage() {
           </div>
 
           <div className="doctors-hero-aside">
-            <button
-              type="button"
-              className="btn btn-dark"
-              onClick={() => openBooking()}
-            >
-              Book Evaluation <ArrowUpRight size={16} />
-            </button>
+            <Link to="/doctors" className="btn btn-dark">
+              Find a Specialist <ArrowUpRight size={16} />
+            </Link>
             <Link to="/assistant" className="btn btn-outline-dark">
               <Sparkles size={15} /> Ask AI Assistant
             </Link>
@@ -101,9 +81,17 @@ export default function SpecialtiesPage() {
 
       <section className="subpage-body surface-sage">
         <div className="container">
-          <div className="subpage-filter-bar" role="tablist" aria-label="Filter Conditions">
+          <div className="subpage-filter-bar" role="tablist" aria-label="Filter Specialties">
             {[
-              { id: 'All', label: `All Conditions (${list.length})` },
+              { id: 'All', label: `All Specialties (${SPECIALTIES.length})` },
+              {
+                id: 'Specialty Care',
+                label: `Specialty Care (${SPECIALTIES.filter((s) => s.category === 'Specialty Care').length})`,
+              },
+              {
+                id: 'Accident & Comp',
+                label: `Accident & Workers’ Comp (${SPECIALTIES.filter((s) => s.category !== 'Specialty Care').length})`,
+              },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -146,10 +134,6 @@ export default function SpecialtiesPage() {
                         alt={`${spec.name} 3D visual`}
                         className="pro-spec-card__img"
                         loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = '/images/about-spine-3d.jpg';
-                        }}
                       />
                     </div>
                   </div>
@@ -173,13 +157,6 @@ export default function SpecialtiesPage() {
                       >
                         View Details
                       </Link>
-                      <button
-                        type="button"
-                        className="btn btn-dark pro-spec-card__btn"
-                        onClick={() => openBooking({ specialty: spec.slug })}
-                      >
-                        Book Visit <ArrowUpRight size={14} />
-                      </button>
                     </div>
                   </div>
                 </article>

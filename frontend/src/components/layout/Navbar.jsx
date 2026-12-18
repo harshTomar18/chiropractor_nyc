@@ -9,7 +9,6 @@ import './Navbar.css';
 export default function Navbar() {
   const { openBooking } = useBookingModal();
   const siteData = useSiteData();
-  const conditionsList = siteData?.conditions?.length ? siteData.conditions : [];
   const specialties = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
   const locations = siteData?.locations?.length ? siteData.locations : LOCATIONS;
   const settings = siteData?.settings;
@@ -73,30 +72,24 @@ export default function Navbar() {
                 setOpenDropdown(openDropdown === 'specialties' ? null : 'specialties')
               }
             >
-              Conditions <ChevronDown size={14} />
+              Specialties <ChevronDown size={14} />
             </button>
             {openDropdown === 'specialties' && (
               <div className="site-nav__menu">
-                {(conditionsList.length ? conditionsList : specialties).map((item, idx) => {
-                  const isCondition = Boolean(conditionsList.length);
-                  const to = `/services/${item.slug}`;
-                  const code = item.code || String(idx + 1).padStart(2, '0');
-                  const subtext = item.description || item.tagline || 'Find NYC doctors treating this condition';
-                  return (
-                    <Link
-                      key={item._id || item.slug || item.name}
-                      to={to}
-                      className="site-nav__menu-item"
-                      onClick={() => setOpenDropdown(null)}
-                    >
-                      <span className="site-nav__menu-code">{code}</span>
-                      <div>
-                        <strong>{item.name}</strong>
-                        <span>{subtext}</span>
-                      </div>
-                    </Link>
-                  );
-                })}
+                {specialties.map((spec) => (
+                  <Link
+                    key={spec.slug}
+                    to={`/services/${spec.slug}`}
+                    className="site-nav__menu-item"
+                    onClick={() => setOpenDropdown(null)}
+                  >
+                    <span className="site-nav__menu-code">{spec.code}</span>
+                    <div>
+                      <strong>{spec.name}</strong>
+                      <span>{spec.tagline}</span>
+                    </div>
+                  </Link>
+                ))}
               </div>
             )}
           </div>
@@ -153,7 +146,7 @@ export default function Navbar() {
             <div className="site-nav__drawer-group">
               <span className="eyebrow eyebrow--dark">Explore</span>
               <Link to="/assistant">AI Symptom Assistant</Link>
-              <Link to="/specialties">All Conditions</Link>
+              <Link to="/specialties">All Specialties</Link>
               <Link to="/locations">All Locations</Link>
               <Link to="/doctors">Find a Specialist</Link>
               <Link to="/about-us">About Us</Link>
@@ -161,25 +154,12 @@ export default function Navbar() {
               <Link to="/insurance">Insurance &amp; Workers’ Comp</Link>
               <Link to="/for-doctors">For Doctors</Link>
               <Link to="/contact">Contact Us</Link>
-              <button
-                type="button"
-                className="site-nav__drawer-btn"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openBooking();
-                }}
-              >
-                Book Appointment
-              </button>
             </div>
             <div className="site-nav__drawer-group">
-              <span className="eyebrow eyebrow--dark">Conditions</span>
-              {(conditionsList.length ? conditionsList : SPECIALTIES).map((item) => (
-                <Link
-                  key={item._id || item.slug || item.name}
-                  to={`/services/${item.slug}`}
-                >
-                  {item.name}
+              <span className="eyebrow eyebrow--dark">Specialties</span>
+              {SPECIALTIES.map((spec) => (
+                <Link key={spec.slug} to={`/services/${spec.slug}`}>
+                  {spec.name}
                 </Link>
               ))}
             </div>

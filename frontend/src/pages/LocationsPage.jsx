@@ -68,13 +68,9 @@ export default function LocationsPage() {
               </span>
             </div>
             <div className="subpage-actions">
-              <button
-                type="button"
-                className="btn btn-dark"
-                onClick={() => openBooking()}
-              >
-                Book Nearest Clinic <ArrowUpRight size={16} />
-              </button>
+              <Link to="/doctors" className="btn btn-dark">
+                Find a Specialist <ArrowUpRight size={16} />
+              </Link>
               <Link to="/assistant" className="btn btn-outline-dark">
                 <Sparkles size={15} /> Find Nearest via AI
               </Link>

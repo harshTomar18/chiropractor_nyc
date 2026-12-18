@@ -235,13 +235,6 @@ export default function AssistantPage() {
                           >
                             Clinic Details
                           </Link>
-                          <button
-                            type="button"
-                            className="btn btn-dark chat-doc-btn"
-                            onClick={() => openBooking({ location: loc.slug })}
-                          >
-                            Book Here <ArrowUpRight size={13} />
-                          </button>
                         </div>
                       </div>
                     ))}

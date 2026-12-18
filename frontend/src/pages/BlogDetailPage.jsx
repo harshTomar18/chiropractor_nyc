@@ -173,13 +173,12 @@ export default function BlogDetailPage() {
                   45-minute evaluation at any of our NYC clinics.
                 </p>
               </div>
-              <button
-                type="button"
+              <Link
+                to="/doctors"
                 className="btn btn-dark"
-                onClick={() => openBooking()}
               >
-                Book Evaluation
-              </button>
+                Find a Specialist
+              </Link>
             </div>
           </article>
 

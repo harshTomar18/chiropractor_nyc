@@ -47,30 +47,8 @@ export default function ServicePage() {
   const siteData = useSiteData();
   const { slug } = useParams();
   const allSpecs = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
-  const allConditions = siteData?.conditions?.length ? siteData.conditions : [];
   const allDocs = siteData?.doctors?.length ? siteData.doctors : DOCTORS;
-  const matchedSpec = allSpecs.find((s) => s.slug === slug);
-  const matchedCond = allConditions.find((c) => c.slug === slug);
-  const service = matchedCond
-    ? {
-        slug: matchedCond.slug,
-        name: matchedCond.name,
-        code: '01',
-        category: 'Condition Care',
-        duration: '45–60 min evaluation',
-        description:
-          matchedCond.description ||
-          `Evidence-based chiropractic evaluation, targeted spinal decompression, and personalized rehabilitation for ${matchedCond.name} across New York City.`,
-        conditions: [matchedCond.name, 'Targeted Diagnostics', 'Posture & Alignment', 'Non-Surgical Relief'],
-        protocols: [
-          'Comprehensive Orthopedic & Neurological Exam',
-          'Root-Cause Biomechanical & Imaging Review',
-          'Targeted Chiropractic Adjustment & Decompression',
-          'Progressive Corrective Rehabilitation Plan',
-        ],
-        image: matchedCond.image || `/images/conditions/${matchedCond.slug}.jpg`,
-      }
-    : matchedSpec || allSpecs[0];
+  const service = allSpecs.find((s) => s.slug === slug) || allSpecs[0];
   const [openFaq, setOpenFaq] = useState(0);
 
   usePageSEO({
@@ -87,13 +65,7 @@ export default function ServicePage() {
     ogImage: service.seo?.ogImage,
   });
 
-  const exactMatches = allDocs.filter(
-    (d) =>
-      d.specialtySlug === service.slug ||
-      (d.conditionsTreated || []).some(
-        (c) => c.toLowerCase() === String(service.name || '').toLowerCase()
-      )
-  );
+  const exactMatches = allDocs.filter((d) => d.specialtySlug === service.slug);
   const matchingDoctors =
     exactMatches.length > 0 ? exactMatches : allDocs.slice(0, 2);
 
@@ -125,11 +97,11 @@ export default function ServicePage() {
       <section className="subpage-hero surface-ivory">
         <div className="container subpage-hero-grid">
           <div>
-            <Link to="/conditions" className="subpage-back">
-              <ArrowLeft size={16} /> All Conditions
+            <Link to="/specialties" className="subpage-back">
+              <ArrowLeft size={16} /> All Specialties
             </Link>
             <span className="eyebrow eyebrow--dark">
-              {service.heroEyebrow || `Condition ${service.code} · ${service.category || 'Condition Care'}`}
+              {service.heroEyebrow || `Specialty ${service.code} · ${service.category || 'Specialty Care'}`}
             </span>
             <h1 className="subpage-title">
               {service.heroHeading || service.name}{' '}
@@ -147,14 +119,9 @@ export default function ServicePage() {
               </span>
             </div>
             <div className="subpage-actions">
-              <button
-                type="button"
-                className="btn btn-dark"
-                onClick={() => openBooking({ specialty: service.slug })}
-              >
-                {service.ctaText || `Book ${service.name} Evaluation`}
-                <ArrowUpRight size={16} />
-              </button>
+              <Link to="/doctors" className="btn btn-dark">
+                Find a Specialist <ArrowUpRight size={16} />
+              </Link>
               <Link
                 to={`/assistant?q=${encodeURIComponent(`Tell me about ${service.name} evaluation and treatment`)}`}
                 className="btn btn-outline-dark"
@@ -169,10 +136,6 @@ export default function ServicePage() {
               src={heroImage}
               alt={`${service.name} 3D anatomical visualization`}
               className="subpage-hero-img-blend"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = '/images/about-spine-3d.jpg';
-              }}
             />
           </div>
         </div>
@@ -227,13 +190,9 @@ export default function ServicePage() {
               <p>
                 {service.ctaDescription || 'Same-day & next-day evaluations across 8 NYC Metro clinics.'}
               </p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => openBooking({ specialty: service.slug })}
-              >
-                Book Evaluation <ArrowUpRight size={15} />
-              </button>
+              <Link to="/doctors" className="btn btn-primary">
+                Find Specialists <ArrowUpRight size={15} />
+              </Link>
             </div>
           </aside>
 

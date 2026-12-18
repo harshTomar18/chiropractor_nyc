@@ -54,21 +54,7 @@ export default function HomePage() {
   const siteData = useSiteData();
 
   const doctors = siteData?.doctors || [];
-  const rawConditions = siteData?.conditions?.length ? siteData.conditions : [];
-  const specialties = rawConditions.length
-    ? rawConditions.slice(0, 6).map((c, idx) => ({
-        slug: c.slug,
-        name: c.name,
-        code: String(idx + 1).padStart(2, '0'),
-        category: 'Condition Care',
-        tagline: 'Targeted NYC Chiropractic & Spine Care',
-        description:
-          c.description ||
-          `Evidence-based chiropractic evaluation, root-cause diagnostics, and non-surgical care for ${c.name}.`,
-        conditions: [c.name, 'Biomechanical Diagnostics', 'Non-Surgical Relief'],
-        image: c.image || `/images/conditions/${c.slug}.jpg`,
-      }))
-    : siteData?.specialties || [];
+  const specialties = siteData?.specialties || [];
   const locations = siteData?.locations || [];
 
   const secMap = useMemo(() => {
@@ -213,14 +199,14 @@ export default function HomePage() {
         <div className="container">
           <div className="specialties__header reveal">
             <div>
-              <span className="eyebrow eyebrow--dark">{specsSec.eyebrow || 'Conditions We Treat'}</span>
+              <span className="eyebrow eyebrow--dark">{specsSec.eyebrow || 'Clinical Specialties'}</span>
               <h2 className="section-title section-title--dark">
                 {specsSec.heading || 'Precision Care Across Every Kinetic Chain.'}
               </h2>
             </div>
             <p className="section-lead section-lead--dark">
               {specsSec.description ||
-                'Each condition pathway is built around root-cause biomechanical diagnostics rather than temporary symptom masking.'}
+                'Each specialty is built around root-cause biomechanical diagnostics rather than temporary symptom masking.'}
             </p>
           </div>
 
@@ -259,10 +245,6 @@ export default function HomePage() {
                     alt={`${spec.name} 3D clinical visual`}
                     className="specialty-card__img"
                     loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = '/images/about-spine-3d.jpg';
-                    }}
                   />
                 </div>
               </article>
@@ -384,13 +366,6 @@ export default function HomePage() {
                   >
                     Clinic Details
                   </Link>
-                  <button
-                    type="button"
-                    className="btn btn-dark"
-                    onClick={() => openBooking({ location: activeLocation.slug })}
-                  >
-                    Book at {activeLocation.name}
-                  </button>
                 </div>
               </div>
             </div>
@@ -467,19 +442,11 @@ export default function HomePage() {
 
             <div className="final-cta__actions">
               <MagneticButton>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => openBooking()}
-                >
-                  Book Your Evaluation
+                <Link to="/doctors" className="btn btn-primary">
+                  Find Your Specialist
                   <ArrowUpRight size={16} />
-                </button>
+                </Link>
               </MagneticButton>
-              <Link to="/doctors" className="btn btn-outline-light">
-                Find Your Specialist
-                <ArrowUpRight size={15} />
-              </Link>
             </div>
           </div>
 
