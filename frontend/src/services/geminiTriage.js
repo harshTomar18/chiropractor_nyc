@@ -7,7 +7,7 @@ import {
   SITE_PAGES,
   SPECIALTIES,
 } from '../data/healthcareData';
-import { generateAIContent, hybridChatWithAI } from './api';
+import { generateAIContent, hybridChatWithAI, streamHybridChatWithAI } from './api';
 
 const VALID_REGIONS = new Set([
   'head',
@@ -485,18 +485,45 @@ Respond ONLY with valid JSON matching this schema:
  * Hybrid AI-Powered Doctor Discovery client wrapper.
  * Executes Gemini 2.5 Flash tool calling + MongoDB + Google Places on the backend.
  */
-export async function hybridChatWithGemini({ history, preferredLocation = 'all', blogPost = null, catalog = null }) {
+export async function hybridChatWithGemini({
+  history,
+  preferredLocation = 'all',
+  blogPost = null,
+  catalog = null,
+  conversationId = '',
+  onStatus,
+  onChunk,
+}) {
   try {
-    const res = await hybridChatWithAI({ history, preferredLocation, blogPost });
+    let res = null;
+    if (onChunk && typeof ReadableStream !== 'undefined') {
+      try {
+        res = await streamHybridChatWithAI({
+          history,
+          preferredLocation,
+          blogPost,
+          conversationId,
+          onStatus,
+          onChunk,
+        });
+      } catch {
+        res = null;
+      }
+    }
+    if (!res) {
+      res = await hybridChatWithAI({ history, preferredLocation, blogPost, conversationId });
+    }
     return {
+      conversationId: res.conversationId || conversationId,
       reply: res.message || res.reply || 'How can I help you today?',
       doctors: res.internalDoctors || [],
       internalDoctors: res.internalDoctors || [],
-      externalDoctors: res.externalDoctors || [],
+      externalDoctors: [],
       showDoctors: Boolean(res.showDoctors),
-      showExternalDoctors: Boolean(res.showExternalDoctors),
+      showExternalDoctors: false,
       recommendedLocationSlugs: res.recommendedLocationSlugs || [],
       links: res.recommendedLinks || [],
+      sources: res.sources || [],
       searchParams: res.searchParams || {},
       suggestedQuestions: res.suggestedQuestions || [],
       intent: res.intent || 'general_guidance',
@@ -505,11 +532,13 @@ export async function hybridChatWithGemini({ history, preferredLocation = 'all',
     const fallback = await chatWithGemini({ history, preferredLocation, blogPost, catalog });
     return {
       ...fallback,
+      conversationId,
       internalDoctors: fallback.doctors || [],
       externalDoctors: [],
       showDoctors: Boolean(fallback.doctors?.length),
       showExternalDoctors: false,
       recommendedLocationSlugs: [],
+      sources: [],
       suggestedQuestions: [],
     };
   }

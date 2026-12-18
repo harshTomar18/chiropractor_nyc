@@ -48,6 +48,9 @@ const websiteSettingsSchema = new mongoose.Schema(
     },
     robotsTxtCustom: { type: String, default: '' },
     llmsTxtCustom: { type: String, default: '' },
+    aiEnabled: { type: Boolean, default: true },
+    aiExcludedUrls: { type: [String], default: [] },
+    aiLastSyncedAt: { type: Date, default: null },
     aiWelcomeMessage: {
       type: String,
       default: 'Hi! Describe your pain, injury, or NYC neighborhood and I will guide you to the right specialist.',

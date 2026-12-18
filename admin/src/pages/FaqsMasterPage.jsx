@@ -151,7 +151,7 @@ export default function FaqsMasterPage() {
           onClick={() => setMasterTab('specialties')}
         >
           <Stethoscope size={14} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-          Condition Pages ({specialties.length})
+          Specialties / Services ({specialties.length})
         </button>
         <button
           type="button"

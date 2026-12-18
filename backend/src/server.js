@@ -24,7 +24,8 @@ import {
   adminUsersRouter,
 } from './routes/adminModules.js';
 import adminPagesRouter from './routes/adminPages.js';
-import aiRoutes, { adminAiLogsRouter } from './routes/ai.js';
+import aiRoutes, { adminAiKnowledgeRouter, adminAiLogsRouter } from './routes/ai.js';
+import { attachKnowledgeSyncHooks, startScheduledKnowledgeSync } from './services/autoSyncHooks.js';
 import { adminAppointmentsRouter, publicAppointmentsRouter } from './routes/appointments.js';
 import authRoutes from './routes/auth.js';
 import healthRoutes from './routes/health.js';
@@ -106,6 +107,7 @@ app.use('/api/admin/seo', adminSeoRouter);
 app.use('/api/admin/redirects', adminRedirectsRouter);
 app.use('/api/admin/settings', adminSettingsRouter);
 app.use('/api/admin/ai-logs', adminAiLogsRouter);
+app.use('/api/admin/ai', adminAiKnowledgeRouter);
 app.use('/api/admin/users', adminUsersRouter);
 
 // Server-side Redirect Middleware (runs before SSR / frontend routes)
@@ -154,7 +156,9 @@ app.use((err, _req, res, _next) => {
   res.status(status).json({ ok: false, error: message });
 });
 
+attachKnowledgeSyncHooks();
 connectDB();
+startScheduledKnowledgeSync();
 
 const server = app.listen(PORT, () => {
   console.log(`[Express] Server listening on http://localhost:${PORT}`);

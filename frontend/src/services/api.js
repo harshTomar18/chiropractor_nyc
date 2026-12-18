@@ -47,10 +47,65 @@ export function generateAIContent(payload, meta = null) {
   });
 }
 
-export function hybridChatWithAI({ history, preferredLocation = 'all', blogPost = null }) {
+export function hybridChatWithAI({ history, preferredLocation = 'all', blogPost = null, conversationId = '' }) {
   return request('/api/ai/hybrid-chat', {
     method: 'POST',
-    body: JSON.stringify({ history, preferredLocation, blogPost }),
+    body: JSON.stringify({ history, preferredLocation, blogPost, conversationId }),
+  });
+}
+
+export async function streamHybridChatWithAI({
+  history,
+  preferredLocation = 'all',
+  blogPost = null,
+  conversationId = '',
+  onStatus,
+  onChunk,
+}) {
+  const res = await fetch(`${API_BASE}/api/ai/hybrid-chat-stream`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ history, preferredLocation, blogPost, conversationId }),
+  });
+  if (!res.ok || !res.body) {
+    throw new Error(`Stream failed (${res.status})`);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let finalData = null;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split('\n\n');
+    buffer = events.pop() || '';
+
+    for (const evt of events) {
+      const lines = evt.split('\n');
+      const eventLine = lines.find((l) => l.startsWith('event:'));
+      const dataLine = lines.find((l) => l.startsWith('data:'));
+      if (!dataLine) continue;
+      const eventName = eventLine ? eventLine.slice(6).trim() : 'message';
+      const payload = JSON.parse(dataLine.slice(5).trim());
+      if (eventName === 'status' && onStatus) onStatus(payload.step);
+      if (eventName === 'chunk' && onChunk) onChunk(payload.text);
+      if (eventName === 'done') finalData = payload;
+      if (eventName === 'error') throw new Error(payload.error || 'Stream error');
+    }
+  }
+  return finalData;
+}
+
+export function fetchAiConversation(conversationId) {
+  return request(`/api/ai/conversation/${encodeURIComponent(conversationId)}`);
+}
+
+export function clearAiConversation(conversationId) {
+  return request(`/api/ai/conversation/${encodeURIComponent(conversationId)}`, {
+    method: 'DELETE',
   });
 }
 

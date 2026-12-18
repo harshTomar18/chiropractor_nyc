@@ -21,6 +21,7 @@ import { BLOG_POSTS, LOCATIONS } from '../data/healthcareData';
 import { hybridChatWithGemini } from '../services/geminiTriage';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
+import { clearAiConversation, fetchAiConversation } from '../services/api';
 import './AssistantPage.css';
 
 const STARTER_QUESTIONS = [
@@ -50,6 +51,10 @@ export default function AssistantPage() {
   const initialLocation = searchParams.get('location') || 'all';
 
   const [preferredLocation, setPreferredLocation] = useState(initialLocation);
+  const [conversationId, setConversationId] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return window.localStorage.getItem('chiro_ai_conv_id') || '';
+  });
   const [messages, setMessages] = useState(() => [
     {
       ...INITIAL_MESSAGE,
@@ -58,10 +63,36 @@ export default function AssistantPage() {
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
   const [externalInquiryTarget, setExternalInquiryTarget] = useState(null);
 
   const threadEndRef = useRef(null);
   const didRunInitialRef = useRef(false);
+
+  // Restore saved session conversation on load (if no deep-link query)
+  useEffect(() => {
+    if (initialQuery || initialBlogSlug || !conversationId) return;
+    fetchAiConversation(conversationId)
+      .then((res) => {
+        const saved = res?.conversation?.messages;
+        if (Array.isArray(saved) && saved.length > 0) {
+          setMessages([
+            {
+              ...INITIAL_MESSAGE,
+              text: settings?.aiWelcomeMessage || INITIAL_MESSAGE.text,
+            },
+            ...saved.map((m, idx) => ({
+              id: `restored-${idx}`,
+              role: m.role,
+              text: m.text,
+              sources: m.sources || [],
+            })),
+          ]);
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const sendMessage = async (textToSend, locOverride, blogPost = null) => {
     const trimmed = (textToSend ?? input).trim();
@@ -76,6 +107,7 @@ export default function AssistantPage() {
     const nextHistory = [...messages, userMsg];
     setMessages(nextHistory);
     setInput('');
+    setStreamingText('');
     setLoading(true);
 
     try {
@@ -83,6 +115,8 @@ export default function AssistantPage() {
         history: nextHistory.filter((m) => m.id !== 'welcome'),
         preferredLocation: locOverride ?? preferredLocation,
         blogPost,
+        conversationId,
+        onChunk: (partial) => setStreamingText(partial),
         catalog: {
           doctors: siteData?.doctors,
           locations: allLocations,
@@ -95,6 +129,13 @@ export default function AssistantPage() {
           customSystemPrompt: settings?.aiSystemPrompt,
         },
       });
+
+      if (response.conversationId && response.conversationId !== conversationId) {
+        setConversationId(response.conversationId);
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem('chiro_ai_conv_id', response.conversationId);
+        }
+      }
 
       const resolvedClinics = (response.recommendedLocationSlugs || [])
         .map((slug) => allLocations.find((l) => l.slug === slug))
@@ -110,11 +151,13 @@ export default function AssistantPage() {
           externalDoctors: response.externalDoctors || [],
           clinics: resolvedClinics.length ? resolvedClinics : response.clinics || [],
           links: response.links || [],
+          sources: response.sources || [],
           searchParams: response.searchParams || {},
           suggestedQuestions: response.suggestedQuestions || [],
         },
       ]);
     } finally {
+      setStreamingText('');
       setLoading(false);
     }
   };
@@ -142,7 +185,19 @@ export default function AssistantPage() {
   }, [messages, loading]);
 
   const handleReset = () => {
-    setMessages([INITIAL_MESSAGE]);
+    if (conversationId) {
+      clearAiConversation(conversationId).catch(() => {});
+      if (typeof window !== 'undefined') {
+        window.localStorage.removeItem('chiro_ai_conv_id');
+      }
+      setConversationId('');
+    }
+    setMessages([
+      {
+        ...INITIAL_MESSAGE,
+        text: settings?.aiWelcomeMessage || INITIAL_MESSAGE.text,
+      },
+    ]);
     setInput('');
   };
 
@@ -212,6 +267,20 @@ export default function AssistantPage() {
                       <Link key={lnk.to} to={lnk.to} className="chat-link-pill">
                         <span>{lnk.label}</span>
                         <ArrowUpRight size={13} aria-hidden="true" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {msg.sources?.length > 0 && (
+                  <div className="chat-bubble__links" aria-label="Website Sources">
+                    <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#645f59', alignSelf: 'center' }}>
+                      Sources:
+                    </span>
+                    {msg.sources.map((src) => (
+                      <Link key={src.url} to={src.url} className="chat-link-pill">
+                        <span>{src.title}</span>
+                        <ArrowUpRight size={12} aria-hidden="true" />
                       </Link>
                     ))}
                   </div>
@@ -386,9 +455,21 @@ export default function AssistantPage() {
             ))}
 
             {loading && (
-              <div className="chat-bubble is-bot is-loading">
-                <Loader2 size={16} className="spin" />
-                <span>Thinking and matching nearest NYC specialists...</span>
+              <div className={`chat-bubble is-bot ${streamingText ? '' : 'is-loading'}`}>
+                {streamingText ? (
+                  <>
+                    <div className="chat-bubble__author">
+                      <Sparkles size={13} aria-hidden="true" />
+                      <span>Chiropractor NYC AI</span>
+                    </div>
+                    <p>{streamingText}</p>
+                  </>
+                ) : (
+                  <>
+                    <Loader2 size={16} className="spin" />
+                    <span>Searching Chiropractor NYC website knowledge...</span>
+                  </>
+                )}
               </div>
             )}
             <div ref={threadEndRef} />
