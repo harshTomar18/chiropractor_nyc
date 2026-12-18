@@ -137,10 +137,10 @@ export default function LocationPage() {
             </div>
           </div>
 
-          {location.heroImage && (
+          {(location.heroImage || location.image) && (
             <div className="subpage-hero-visual subpage-hero-visual--xl">
               <img
-                src={location.heroImage}
+                src={location.heroImage || location.image}
                 alt={`${location.name} 3D visual`}
                 className="subpage-hero-img-blend"
               />
