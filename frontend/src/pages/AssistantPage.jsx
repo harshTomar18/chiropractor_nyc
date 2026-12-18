@@ -287,26 +287,32 @@ export default function AssistantPage() {
                 )}
 
                 {msg.clinics?.length > 0 && (
-                  <div className="chat-bubble__doctors">
-                    {msg.clinics.map((loc) => (
-                      <div key={loc.slug} className="chat-doc-card">
-                        <div className="chat-doc-card__info">
-                          <strong>{loc.name} Clinic ({loc.borough})</strong>
-                          <span>
-                            <MapPin size={12} /> {loc.address}
-                            {loc.hours ? ` · ${loc.hours}` : ''}
-                          </span>
-                        </div>
-                        <div className="chat-doc-card__actions">
-                          <Link
-                            to={`/locations/${loc.slug}`}
-                            className="btn btn-outline-dark chat-doc-btn"
-                          >
-                            Clinic Details
-                          </Link>
-                        </div>
-                      </div>
-                    ))}
+                  <div className="chat-bubble__links">
+                    {Array.from(
+                      new Map(
+                        msg.clinics.map((loc) => [
+                          (loc.borough || loc.name).toLowerCase(),
+                          loc.borough || loc.name,
+                        ])
+                      ).values()
+                    ).map((borough) => {
+                      const qs = new URLSearchParams({
+                        specialty: 'chiropractor',
+                        location: borough,
+                        ...(msg.searchParams?.condition ? { conditions: msg.searchParams.condition } : {}),
+                      }).toString();
+                      return (
+                        <Link
+                          key={borough}
+                          to={`/doctors?${qs}`}
+                          className="chat-link-pill"
+                        >
+                          <MapPin size={12} aria-hidden="true" />
+                          <span>Find Doctors in {borough}</span>
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
 
