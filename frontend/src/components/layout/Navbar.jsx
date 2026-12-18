@@ -33,6 +33,14 @@ export default function Navbar() {
     setOpenDropdown(null);
   }, [location.pathname, location.hash]);
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
   const handleEnter = (key) => {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
@@ -48,6 +56,7 @@ export default function Navbar() {
   };
 
   return (
+    <>
     <header className={`site-nav ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="container site-nav__inner">
         <Link to="/" className="site-nav__brand" aria-label="Chiropractor NYC Home">
@@ -139,6 +148,7 @@ export default function Navbar() {
           </button>
         </div>
       </div>
+    </header>
 
       {mobileOpen && (
         <div className="site-nav__drawer" role="dialog" aria-label="Mobile Navigation">
@@ -174,6 +184,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

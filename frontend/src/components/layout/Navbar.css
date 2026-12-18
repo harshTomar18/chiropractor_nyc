@@ -173,19 +173,21 @@
 
 .site-nav__drawer {
   position: fixed;
-  top: 66px;
+  top: 64px;
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--bg-ivory);
+  z-index: 199;
+  background: var(--bg-ivory, #faf8f4);
   border-top: 1px solid var(--border-light);
   overflow-y: auto;
-  padding-block: 2rem;
+  padding-block: 1.5rem 2.5rem;
 }
 
 .site-nav__drawer-inner {
   display: grid;
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.75rem;
 }
 
 .site-nav__drawer-group {

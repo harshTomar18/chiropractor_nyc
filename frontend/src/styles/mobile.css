@@ -19,12 +19,24 @@ body {
 
   /* Navbar & Drawer */
   .site-nav {
-    padding-block: 0.75rem;
+    min-height: 62px;
+    padding-block: 0.35rem;
+  }
+
+  .site-nav__logo-img {
+    height: 60px;
+    min-width: 78px;
+    margin-block: -6px;
   }
 
   .site-nav__drawer {
-    top: 60px;
-    padding-block: 1.25rem;
+    top: 62px;
+    padding-block: 1.25rem 2.5rem;
+  }
+
+  .site-footer__grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
   }
 
   /* Hero */
@@ -145,6 +157,7 @@ body {
   }
 
   .subpage-hero-grid,
+  .subpage-hero-grid--wide-visual,
   .subpage-two-col,
   .pro-spec-grid,
   .pro-doctors-grid,
@@ -153,6 +166,13 @@ body {
   .blogs-grid,
   .blog-detail-grid {
     grid-template-columns: 1fr !important;
+  }
+
+  .subpage-hero-visual,
+  .subpage-hero-visual--lg,
+  .subpage-hero-visual--xl {
+    height: auto;
+    max-height: 340px;
   }
 
   .seo-toc {
@@ -285,14 +305,17 @@ body {
     gap: 0.75rem;
   }
 
-  .pro-spec-card__actions .btn {
+  .pro-spec-card__actions .btn,
+  .pro-doc-card__actions .btn,
+  .doc-3d-card__actions .btn {
     width: 100%;
     justify-content: center;
   }
 
   /* Doctor Detail Stats & Reviews */
   .doc-detail-stats,
-  .doc-detail-reviews {
+  .doc-detail-reviews,
+  .doc-detail-steps {
     grid-template-columns: 1fr;
   }
 
@@ -335,6 +358,11 @@ body {
 @media (max-width: 375px) {
   :root {
     --gutter: 0.85rem;
+  }
+
+  .site-nav__logo-img {
+    height: 52px;
+    min-width: 68px;
   }
 
   .site-nav__brand {
