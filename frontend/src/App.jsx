@@ -48,7 +48,7 @@ function RouteSeoSync() {
     ogTitle: !isDetailRoute ? page?.seo?.ogTitle : '',
     ogDescription: !isDetailRoute ? page?.seo?.ogDescription : '',
     ogImage: !isDetailRoute ? page?.seo?.ogImage : '',
-    siteUrl: settings?.siteUrl || 'https://chiropractor-nyc.co',
+    siteUrl: settings?.siteUrl || 'https://chiropractornyc.co',
   });
 
   return null;

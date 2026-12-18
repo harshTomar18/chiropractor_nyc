@@ -6,7 +6,7 @@ export default function SeoFieldsEditor({ seo = {}, onChange, slugPreview = '/' 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div className="snippet-preview">
-        <div className="snippet-preview__url">https://chiropractor-nyc.co{slugPreview}</div>
+        <div className="snippet-preview__url">https://chiropractornyc.co{slugPreview}</div>
         <div className="snippet-preview__title">
           {seo.metaTitle || 'Page Meta Title Preview — Chiropractor NYC'}
         </div>
@@ -44,7 +44,7 @@ export default function SeoFieldsEditor({ seo = {}, onChange, slugPreview = '/' 
           <input
             value={seo.canonicalUrl || ''}
             onChange={(e) => update('canonicalUrl', e.target.value)}
-            placeholder="https://chiropractor-nyc.co/..."
+            placeholder="https://chiropractornyc.co/..."
           />
         </div>
 

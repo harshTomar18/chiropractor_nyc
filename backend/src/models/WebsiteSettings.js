@@ -22,7 +22,7 @@ const websiteSettingsSchema = new mongoose.Schema(
   {
     key: { type: String, default: 'global', unique: true },
     siteName: { type: String, default: 'Chiropractor NYC' },
-    siteUrl: { type: String, default: 'https://chiropractor-nyc.co' },
+    siteUrl: { type: String, default: 'https://chiropractornyc.co' },
     logoUrl: { type: String, default: '/favicon.svg' },
     faviconUrl: { type: String, default: '/favicon.svg' },
     phone: { type: String, default: '(212) 555-0142' },

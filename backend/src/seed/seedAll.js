@@ -324,7 +324,7 @@ async function runSeed() {
     {
       key: 'global',
       siteName: 'Chiropractor NYC',
-      siteUrl: process.env.SITE_URL || 'https://chiropractor-nyc.co',
+      siteUrl: process.env.SITE_URL || 'https://chiropractornyc.co',
       phone: '(212) 555-0142',
       email: 'care@chiropractor-nyc.co',
       address: '244 Fifth Avenue, Suite M115, New York, NY 10001',
@@ -421,7 +421,7 @@ async function runSeed() {
         seo: {
           metaTitle: `${s.name} in NYC | Chiropractor NYC`,
           metaDescription: `${s.description} Same-day appointments across Manhattan, Brooklyn, Queens, Bronx, Staten Island, and Westchester.`,
-          canonicalUrl: `https://chiropractor-nyc.co/services/${s.slug}`,
+          canonicalUrl: `https://chiropractornyc.co/services/${s.slug}`,
           medicalClinicSchema: true,
           faqSchema: true,
         },
@@ -443,7 +443,7 @@ async function runSeed() {
         seo: {
           metaTitle: `${d.name} — ${d.specialty} in ${d.location} | Chiropractor NYC`,
           metaDescription: d.bio,
-          canonicalUrl: `https://chiropractor-nyc.co/doctors/${d.id}`,
+          canonicalUrl: `https://chiropractornyc.co/doctors/${d.id}`,
         },
       },
       { upsert: true }
@@ -501,7 +501,7 @@ async function runSeed() {
         seo: {
           metaTitle: `Chiropractor & Injury Doctors in ${l.name} (${l.borough}) | Chiropractor NYC`,
           metaDescription: `Visit Chiropractor NYC in ${l.name} at ${l.address}. Spine care, pain management, Workers' Comp & No-Fault doctors. Transit: ${l.transit}.`,
-          canonicalUrl: `https://chiropractor-nyc.co/locations/${l.slug}`,
+          canonicalUrl: `https://chiropractornyc.co/locations/${l.slug}`,
           localBusinessSchema: true,
           faqSchema: true,
         },
@@ -521,7 +521,7 @@ async function runSeed() {
         seo: {
           metaTitle: `${b.title} | Chiropractor NYC Blog`,
           metaDescription: b.excerpt,
-          canonicalUrl: `https://chiropractor-nyc.co/blogs/${b.slug}`,
+          canonicalUrl: `https://chiropractornyc.co/blogs/${b.slug}`,
           articleSchema: true,
         },
       },
@@ -538,10 +538,10 @@ async function runSeed() {
       isSystemPage: true,
       sections: HOME_SECTIONS,
       seo: {
-        metaTitle: 'Chiropractor NYC — Precision Spine Care, Pain Management & Injury Care',
+        metaTitle: 'Chiropractor NYC —',
         metaDescription:
           'Discover trusted NYC spine specialists, get AI-guided clinical triage, and book personalized chiropractic, orthopedic, and sports medicine care.',
-        canonicalUrl: 'https://chiropractor-nyc.co/',
+        canonicalUrl: 'https://chiropractornyc.co/',
         medicalClinicSchema: true,
       },
     },
@@ -568,7 +568,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'About Us | Chiropractor NYC',
         metaDescription: 'Learn about our multidisciplinary NYC spine, orthopedic, and injury rehabilitation network.',
-        canonicalUrl: 'https://chiropractor-nyc.co/about-us',
+        canonicalUrl: 'https://chiropractornyc.co/about-us',
       },
     },
     {
@@ -592,7 +592,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'Contact Us | Chiropractor NYC',
         metaDescription: 'Contact our NYC care coordinators for appointments, insurance verification, and medical records.',
-        canonicalUrl: 'https://chiropractor-nyc.co/contact',
+        canonicalUrl: 'https://chiropractornyc.co/contact',
       },
     },
     {
@@ -616,7 +616,7 @@ async function runSeed() {
       seo: {
         metaTitle: "Insurance, No-Fault & Workers' Comp | Chiropractor NYC",
         metaDescription: 'Accepted PPO insurance plans, NY No-Fault PIP, and Workers Compensation coverage.',
-        canonicalUrl: 'https://chiropractor-nyc.co/insurance',
+        canonicalUrl: 'https://chiropractornyc.co/insurance',
       },
     },
     {
@@ -641,7 +641,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'Clinical Specialties | Chiropractor NYC',
         metaDescription: 'Explore Pain Management, Physical Therapy, Orthopedic, Neurology, and Chiropractic care in NYC.',
-        canonicalUrl: 'https://chiropractor-nyc.co/specialties',
+        canonicalUrl: 'https://chiropractornyc.co/specialties',
       },
     },
     {
@@ -667,7 +667,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'NYC Clinic Locations | Chiropractor NYC',
         metaDescription: 'Manhattan, Brooklyn, Queens, Bronx, Staten Island & Westchester clinic locations.',
-        canonicalUrl: 'https://chiropractor-nyc.co/locations',
+        canonicalUrl: 'https://chiropractornyc.co/locations',
       },
     },
     {
@@ -692,7 +692,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'Find a NYC Spine & Injury Doctor | Chiropractor NYC',
         metaDescription: 'Browse board-certified chiropractors, orthopedists, neurologists, and physical therapists in NYC.',
-        canonicalUrl: 'https://chiropractor-nyc.co/doctors',
+        canonicalUrl: 'https://chiropractornyc.co/doctors',
       },
     },
     {
@@ -716,7 +716,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'Spine & Injury Recovery Blog | Chiropractor NYC',
         metaDescription: 'Evidence-based articles on herniated discs, sciatica, no-fault injury recovery, and posture.',
-        canonicalUrl: 'https://chiropractor-nyc.co/blogs',
+        canonicalUrl: 'https://chiropractornyc.co/blogs',
       },
     },
     {
@@ -727,7 +727,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'AI Spine & Symptom Assistant | Chiropractor NYC',
         metaDescription: 'Describe your pain or injury for instant clinical guidance and specialist matching.',
-        canonicalUrl: 'https://chiropractor-nyc.co/assistant',
+        canonicalUrl: 'https://chiropractornyc.co/assistant',
       },
     },
     {
@@ -738,7 +738,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'For Referring Physicians & Attorneys | Chiropractor NYC',
         metaDescription: 'Collaborate with our multidisciplinary NYC musculoskeletal network.',
-        canonicalUrl: 'https://chiropractor-nyc.co/for-doctors',
+        canonicalUrl: 'https://chiropractornyc.co/for-doctors',
       },
     },
     {
@@ -749,7 +749,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'Book a 45-Minute Evaluation | Chiropractor NYC',
         metaDescription: 'Schedule your biomechanical, spine, or injury evaluation online.',
-        canonicalUrl: 'https://chiropractor-nyc.co/book',
+        canonicalUrl: 'https://chiropractornyc.co/book',
       },
     },
     {
@@ -760,7 +760,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'Privacy Policy | Chiropractor NYC',
         metaDescription: 'Patient privacy and HIPAA notice for Chiropractor NYC.',
-        canonicalUrl: 'https://chiropractor-nyc.co/privacy',
+        canonicalUrl: 'https://chiropractornyc.co/privacy',
       },
     },
     {
@@ -771,7 +771,7 @@ async function runSeed() {
       seo: {
         metaTitle: 'Terms of Service | Chiropractor NYC',
         metaDescription: 'Website terms of service for Chiropractor NYC.',
-        canonicalUrl: 'https://chiropractor-nyc.co/terms',
+        canonicalUrl: 'https://chiropractornyc.co/terms',
       },
     },
   ];

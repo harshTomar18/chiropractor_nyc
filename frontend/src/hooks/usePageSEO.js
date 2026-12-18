@@ -28,9 +28,13 @@ export function usePageSEO({
 }) {
   useEffect(() => {
     const base = (typeof window !== 'undefined' && window.location.origin ? window.location.origin : siteUrl).replace(/\/$/, '');
-    const resolvedCanonical =
+    const rawCanonical =
       canonicalUrl?.trim() ||
       (canonicalPath ? `${base}${canonicalPath === '/' ? '/' : canonicalPath}` : '');
+    const resolvedCanonical = rawCanonical.replace(
+      /https?:\/\/(www\.)?chiropractor-nyc\.co/gi,
+      'https://chiropractornyc.co'
+    );
     const resolvedOgImage = ogImage
       ? /^https?:\/\//i.test(ogImage)
         ? ogImage

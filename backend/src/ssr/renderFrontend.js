@@ -36,7 +36,8 @@ function buildHeadTags({ seo = {}, fallbackTitle, fallbackDesc, fallbackCanonica
   const siteOrigin = (process.env.SITE_URL || settings?.siteUrl || 'https://chiropractornyc.co').replace(/\/$/, '');
   const title = seo.metaTitle || fallbackTitle || settings?.defaultSeo?.metaTitle || 'Chiropractor NYC';
   const desc = seo.metaDescription || fallbackDesc || settings?.defaultSeo?.metaDescription || '';
-  const canonicalUrl = seo.canonicalUrl?.trim() || fallbackCanonical;
+  const rawCanonical = seo.canonicalUrl?.trim() || fallbackCanonical;
+  const canonicalUrl = rawCanonical.replace(/https?:\/\/(www\.)?chiropractor-nyc\.co/gi, 'https://chiropractornyc.co');
   const robots = `${seo.robotsIndex === false ? 'noindex' : 'index'}, ${seo.robotsFollow === false ? 'nofollow' : 'follow'}`;
   const ogTitle = seo.ogTitle || title;
   const ogDesc = seo.ogDescription || desc;
@@ -45,13 +46,19 @@ function buildHeadTags({ seo = {}, fallbackTitle, fallbackDesc, fallbackCanonica
     ? rawOgImage
     : `${siteOrigin}${rawOgImage.startsWith('/') ? '' : '/'}${rawOgImage}`;
   const logoUrl = `${siteOrigin}/chiropractornyc.co-logo.png`;
-  const ogUrl = seo.ogUrl || canonicalUrl;
+  const ogUrl = (seo.ogUrl || canonicalUrl).replace(/https?:\/\/(www\.)?chiropractor-nyc\.co/gi, 'https://chiropractornyc.co');
   const twitterCard = seo.twitterCard || 'summary_large_image';
 
   const schemas = [...schemaExtra];
   if (seo.customSchema) {
     try {
-      schemas.push(JSON.parse(seo.customSchema));
+      const parsedCustom = JSON.parse(
+        seo.customSchema.replace(/https?:\/\/(www\.)?chiropractor-nyc\.co/gi, 'https://chiropractornyc.co')
+      );
+      if (parsedCustom && typeof parsedCustom === 'object' && 'telephone' in parsedCustom) {
+        delete parsedCustom.telephone;
+      }
+      schemas.push(parsedCustom);
     } catch {
       // ignore invalid custom JSON-LD
     }
@@ -165,7 +172,6 @@ export async function renderFrontendSsr(req, res, next) {
             '@type': 'LocalBusiness',
             name: `Chiropractor NYC — ${loc.name}`,
             address: loc.address,
-            telephone: loc.phone,
           });
         }
       } else if (reqPath.startsWith('/blogs/')) {
