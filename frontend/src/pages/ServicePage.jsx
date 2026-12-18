@@ -324,7 +324,7 @@ export default function ServicePage() {
           </div>
 
           <div className="pro-doctors-grid" style={{ marginTop: '1.5rem' }}>
-            {matchingDoctors.map((doc) => (
+            {matchingDoctors.slice(0, 9).map((doc) => (
               <article key={doc.id} className="pro-doc-card">
                 <div className="pro-doc-card__top-bar">
                   <span className="subpage-tag">{doc.specialty}</span>
@@ -374,6 +374,14 @@ export default function ServicePage() {
               </article>
             ))}
           </div>
+
+          {matchingDoctors.length > 9 && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.75rem' }}>
+              <Link to="/doctors" className="btn btn-dark">
+                View All {matchingDoctors.length} Doctors <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -398,6 +406,14 @@ export default function ServicePage() {
               </Link>
             ))}
           </div>
+
+          {matchingDoctors.length > 9 && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.75rem' }}>
+              <Link to="/doctors" className="btn btn-dark">
+                View All {matchingDoctors.length} Doctors <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     </main>

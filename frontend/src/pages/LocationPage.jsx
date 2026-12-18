@@ -351,7 +351,7 @@ export default function LocationPage() {
           </div>
 
           <div className="pro-doctors-grid" style={{ marginTop: '1.5rem' }}>
-            {clinicDoctors.map((doc) => (
+            {clinicDoctors.slice(0, 9).map((doc) => (
               <article key={doc.id} className="pro-doc-card">
                 <div className="pro-doc-card__top-bar">
                   <span className="subpage-tag">{doc.specialty}</span>
@@ -401,6 +401,14 @@ export default function LocationPage() {
               </article>
             ))}
           </div>
+
+          {clinicDoctors.length > 9 && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.75rem' }}>
+              <Link to="/doctors" className="btn btn-dark">
+                View All {clinicDoctors.length} Doctors <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -418,6 +426,14 @@ export default function LocationPage() {
               </Link>
             ))}
           </div>
+
+          {clinicDoctors.length > 9 && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.75rem' }}>
+              <Link to="/doctors" className="btn btn-dark">
+                View All {clinicDoctors.length} Doctors <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     </main>
