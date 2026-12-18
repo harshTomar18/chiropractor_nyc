@@ -4,8 +4,10 @@ import { ChevronDown, Menu, X, ArrowUpRight } from 'lucide-react';
 import { SPECIALTIES, LOCATIONS } from '../../data/healthcareData';
 import { useBookingModal } from '../../context/BookingContext';
 import { useSiteData } from '../../context/SiteDataContext';
-import { triggerGlassShatter } from '../common/GlassShatterTransition';
 import './Navbar.css';
+
+// Set to false to turn off the Liquid Glass navigation effect and revert to the flat bar
+const ENABLE_LIQUID_GLASS = true;
 
 export default function Navbar() {
   const { openBooking } = useBookingModal();
@@ -58,7 +60,36 @@ export default function Navbar() {
 
   return (
     <>
-    <header className={`site-nav ${scrolled ? 'is-scrolled' : ''}`}>
+    {ENABLE_LIQUID_GLASS && (
+      <svg
+        aria-hidden="true"
+        width="0"
+        height="0"
+        style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }}
+      >
+        <defs>
+          <filter id="liquid-glass-refract" x="-5%" y="-20%" width="110%" height="140%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.012 0.035"
+              numOctaves="2"
+              seed="7"
+              result="noise"
+            />
+            <feGaussianBlur in="noise" stdDeviation="1.4" result="softNoise" />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="softNoise"
+              scale="7"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+    )}
+    <header className={`site-nav ${ENABLE_LIQUID_GLASS ? 'is-liquid-glass' : ''} ${scrolled ? 'is-scrolled' : ''}`}>
+      {ENABLE_LIQUID_GLASS && <div className="site-nav__glass-bg" aria-hidden="true" />}
       <div className="container site-nav__inner">
         <Link to="/" className="site-nav__brand" aria-label="Chiropractor NYC Home">
           <img
@@ -131,18 +162,13 @@ export default function Navbar() {
 
         <div className="site-nav__actions">
           <button
-            type="button"
-            className="btn btn-dark site-nav__cta"
-            onClick={(e) =>
-              triggerGlassShatter({
-                event: e,
-                onNavigate: () => navigate('/doctors'),
-              })
-            }
-          >
-            Find Chiropractor
-            <ArrowUpRight size={15} />
-          </button>
+  type="button"
+  className="btn btn-dark site-nav__cta"
+  onClick={() => navigate("/doctors")}
+>
+  Find Chiropractor
+  <ArrowUpRight size={15} />
+</button>
           <button
             type="button"
             className="site-nav__mobile-toggle"
@@ -157,7 +183,11 @@ export default function Navbar() {
     </header>
 
       {mobileOpen && (
-        <div className="site-nav__drawer" role="dialog" aria-label="Mobile Navigation">
+        <div
+          className={`site-nav__drawer ${ENABLE_LIQUID_GLASS ? 'is-liquid-glass' : ''}`}
+          role="dialog"
+          aria-label="Mobile Navigation"
+        >
           <div className="container site-nav__drawer-inner">
             <div className="site-nav__drawer-group">
               <span className="eyebrow eyebrow--dark">Explore</span>

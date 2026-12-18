@@ -23,6 +23,13 @@ body {
     padding-block: 0.35rem;
   }
 
+  .site-nav.is-liquid-glass {
+    top: 8px;
+    width: calc(100% - 1.25rem);
+    border-radius: 22px;
+    padding-inline: 0.35rem;
+  }
+
   .site-nav__logo-img {
     height: 60px;
     min-width: 78px;
@@ -32,6 +39,13 @@ body {
   .site-nav__drawer {
     top: 62px;
     padding-block: 1.25rem 2.5rem;
+  }
+
+  .site-nav__drawer.is-liquid-glass {
+    top: 78px;
+    left: 0.625rem;
+    right: 0.625rem;
+    bottom: 0.625rem;
   }
 
   .site-footer__grid {
