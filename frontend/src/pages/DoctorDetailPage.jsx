@@ -633,13 +633,6 @@ export default function DoctorDetailPage() {
                     </p>
                   )}
 
-                  {contactPhone && (
-                    <p className="doc-detail-clinic__row">
-                      <Phone size={16} aria-hidden="true" />
-                      <span>{contactPhone}</span>
-                    </p>
-                  )}
-
                   {clinicTransit && (
                     <p className="doc-detail-clinic__row">
                       <Building2 size={16} aria-hidden="true" />

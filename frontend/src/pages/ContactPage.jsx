@@ -76,16 +76,6 @@ export default function ContactPage() {
             <div className="contact-info-list">
               <div className="contact-info-row">
                 <div className="contact-info-icon">
-                  <Phone size={18} aria-hidden="true" />
-                </div>
-                <div>
-                  <strong>Phone</strong>
-                  <a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`}>{contactPhone}</a>
-                </div>
-              </div>
-
-              <div className="contact-info-row">
-                <div className="contact-info-icon">
                   <Mail size={18} aria-hidden="true" />
                 </div>
                 <div>
@@ -112,28 +102,6 @@ export default function ContactPage() {
                   <strong>Hours</strong>
                   <span>{contactHours}</span>
                 </div>
-              </div>
-            </div>
-
-            <div className="contact-info-footer">
-              <strong>Follow Us</strong>
-              <div className="contact-social-pills">
-                <a
-                  href="https://www.instagram.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="contact-social-pill"
-                >
-                  Instagram
-                </a>
-                <a
-                  href="https://www.facebook.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="contact-social-pill"
-                >
-                  Facebook
-                </a>
               </div>
             </div>
           </div>

@@ -43,9 +43,6 @@ export default function Footer() {
           </p>
 
           <div className="site-footer__contact">
-            <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
-              <Phone size={14} aria-hidden="true" /> {phone}
-            </a>
             <a href={`mailto:${email}`}>
               <Mail size={14} aria-hidden="true" /> {email}
             </a>

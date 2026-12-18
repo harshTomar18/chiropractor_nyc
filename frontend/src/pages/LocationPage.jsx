@@ -83,7 +83,7 @@ export default function LocationPage() {
     },
     {
       q: `Can I book a same-day appointment in ${location.borough}?`,
-      a: `Yes. We reserve daily acute-injury and spine evaluation slots at ${location.name} (${location.hours}). Call ${location.phone} or book online.`,
+      a: `Yes. We reserve daily acute-injury and spine evaluation slots at ${location.name} (${location.hours}). Submit an appointment request online with your preferred specialist.`,
     },
     {
       q: `What specialties are available at the ${location.name} location?`,
@@ -295,8 +295,7 @@ export default function LocationPage() {
                 <p>
                   Reach our {location.name} office easily via{' '}
                   <strong>{location.transit}</strong>. Clinic hours are{' '}
-                  <strong>{location.hours}</strong>, and our care desk can be reached
-                  directly at <strong>{location.phone}</strong>.
+                  <strong>{location.hours}</strong>.
                 </p>
                 <p>
                   Same-day acute injury evaluations and pre-visit Workers’ Compensation or
