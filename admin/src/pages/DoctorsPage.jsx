@@ -23,8 +23,8 @@ const EMPTY_DOC = {
   role: '',
   specialty: 'Chiropractor',
   specialtySlug: 'chiropractor',
-  location: 'Midtown Manhattan',
-  locationSlug: 'midtown-manhattan',
+  location: 'Manhattan',
+  locationSlug: 'manhattan',
   borough: 'Manhattan',
   coordinates: { lat: null, lng: null },
   credentials: '',
@@ -435,28 +435,6 @@ export default function DoctorsPage() {
                     onChange={(e) => setEditing({ ...editing, borough: e.target.value })}
                     placeholder="e.g. Manhattan, Brooklyn, Queens, Bronx"
                   />
-                </div>
-                <div className="field">
-                  <label>Linked Clinic Location</label>
-                  <select
-                    value={editing.locationSlug}
-                    onChange={(e) => {
-                      const picked = locationOptions.find((l) => l.slug === e.target.value);
-                      setEditing({
-                        ...editing,
-                        locationSlug: e.target.value,
-                        location: picked?.name || editing.location,
-                        borough: picked?.borough || editing.borough,
-                      });
-                    }}
-                  >
-                    <option value="">Select Location...</option>
-                    {locationOptions.map((l) => (
-                      <option key={l.slug} value={l.slug}>
-                        {l.name}
-                      </option>
-                    ))}
-                  </select>
                 </div>
                 <div className="field full">
                   <label>Portrait Image URL</label>
