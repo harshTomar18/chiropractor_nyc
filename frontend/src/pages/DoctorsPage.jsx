@@ -50,7 +50,7 @@ export default function DoctorsPage() {
   const hero = siteData?.page?.slug === 'doctors' ? siteData.page.sections?.[0] || {} : {};
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const initialSpec = searchParams.get('specialty') || 'all';
+  const initialSpec = searchParams.get('specialty') || 'chiropractor';
   const initialConditions = useMemo(() => {
     const raw = searchParams.get('conditions') || '';
     return raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : [];
