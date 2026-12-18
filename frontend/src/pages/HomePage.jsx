@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import AISymptomSection from '../components/ai/AISymptomSection';
 import MagneticButton from '../components/common/MagneticButton';
+import { triggerGlassShatter } from '../components/common/GlassShatterTransition';
 import ClinicGoogleMap from '../components/common/ClinicGoogleMap';
 import Doctor3DSlider from '../components/doctors/Doctor3DSlider';
 import PainDiscoverySection from '../components/pain-discovery/PainDiscoverySection';
@@ -50,6 +51,7 @@ const JOURNEY_STEPS = [
 
 export default function HomePage() {
   useRevealOnScroll();
+  const navigate = useNavigate();
   const { openBooking } = useBookingModal();
   const siteData = useSiteData();
 
@@ -110,7 +112,19 @@ export default function HomePage() {
             </p>
             <div className="hero__actions">
               <MagneticButton>
-                <Link to={heroSec.buttons?.[0]?.url || '/doctors'} className="btn btn-dark">
+                <Link
+                  to={heroSec.buttons?.[0]?.url || '/doctors'}
+                  className="btn btn-dark"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    const targetUrl = heroSec.buttons?.[0]?.url || '/doctors';
+                    triggerGlassShatter({
+                      event: e,
+                      onNavigate: () => navigate(targetUrl),
+                    });
+                  }}
+                >
                   {heroSec.buttons?.[0]?.text || 'Find a Specialist'}
                   <ArrowUpRight size={16} />
                 </Link>

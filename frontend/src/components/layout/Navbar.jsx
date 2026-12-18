@@ -4,6 +4,7 @@ import { ChevronDown, Menu, X, ArrowUpRight } from 'lucide-react';
 import { SPECIALTIES, LOCATIONS } from '../../data/healthcareData';
 import { useBookingModal } from '../../context/BookingContext';
 import { useSiteData } from '../../context/SiteDataContext';
+import { triggerGlassShatter } from '../common/GlassShatterTransition';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -130,13 +131,18 @@ export default function Navbar() {
 
         <div className="site-nav__actions">
           <button
-  type="button"
-  className="btn btn-dark site-nav__cta"
-  onClick={() => navigate("/doctors")}
->
-  Find Chiropractor
-  <ArrowUpRight size={15} />
-</button>
+            type="button"
+            className="btn btn-dark site-nav__cta"
+            onClick={(e) =>
+              triggerGlassShatter({
+                event: e,
+                onNavigate: () => navigate('/doctors'),
+              })
+            }
+          >
+            Find Chiropractor
+            <ArrowUpRight size={15} />
+          </button>
           <button
             type="button"
             className="site-nav__mobile-toggle"
