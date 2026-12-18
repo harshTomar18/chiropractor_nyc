@@ -456,7 +456,18 @@ export default function HomePage() {
 
             <div className="final-cta__actions">
               <MagneticButton>
-                <Link to="/doctors" className="btn btn-primary">
+                <Link
+                  to="/doctors"
+                  className="btn btn-primary"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    triggerGlassShatter({
+                      event: e,
+                      onNavigate: () => navigate('/doctors'),
+                    });
+                  }}
+                >
                   Find Your Specialist
                   <ArrowUpRight size={16} />
                 </Link>
