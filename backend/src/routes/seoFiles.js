@@ -9,14 +9,22 @@ import WebsiteSettings from '../models/WebsiteSettings.js';
 
 const router = Router();
 
+function normalizeSitemapUrl(url = '') {
+  return String(url || '')
+    .trim()
+    .replace(/https?:\/\/(www\.)?chiropractor-nyc\.co/gi, 'https://chiropractornyc.co')
+    .replace(/\/locations\/(?:chiropractor-in-)?([^/?#]+)/i, '/chiropractor-in-$1');
+}
+
 function getBaseUrl(req) {
-  return (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+  return normalizeSitemapUrl(process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
 }
 
 function wrapUrlset(entries) {
   const unique = new Map();
   for (const e of entries) {
-    if (!unique.has(e.loc)) unique.set(e.loc, e);
+    const loc = normalizeSitemapUrl(e.loc);
+    if (!unique.has(loc)) unique.set(loc, { ...e, loc });
   }
   const xmlItems = Array.from(unique.values())
     .map(
