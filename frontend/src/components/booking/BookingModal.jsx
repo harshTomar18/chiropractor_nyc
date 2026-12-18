@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, MapPin, Stethoscope, X } from 'lucide-react';
 import { DOCTORS, LOCATIONS, SPECIALTIES } from '../../data/healthcareData';
 import { createAppointment } from '../../services/api';
-import ConditionMultiSelect from '../common/ConditionMultiSelect';
 import './BookingModal.css';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -309,15 +308,6 @@ export default function BookingModal({
                 {errors.hasAttorney && (
                   <span className="booking-error">{errors.hasAttorney}</span>
                 )}
-              </div>
-
-              <div className="booking-field booking-modal__full">
-                <label>CONDITIONS / SYMPTOMS (SELECT MULTIPLE)</label>
-                <ConditionMultiSelect
-                  value={conditions}
-                  onChange={setConditions}
-                  placeholder="Select conditions (multiple)..."
-                />
               </div>
 
               <div className="booking-field booking-modal__full">

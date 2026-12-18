@@ -279,14 +279,6 @@ export default function DoctorsPage() {
                 </option>
               ))}
             </select>
-
-            <div style={{ gridColumn: '1 / -1' }}>
-              <ConditionMultiSelect
-                value={conditionFilter}
-                onChange={setConditionFilter}
-                placeholder="Filter by conditions (select multiple)..."
-              />
-            </div>
           </div>
 
           <div className="pro-doctors-grid">

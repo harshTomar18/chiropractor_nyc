@@ -4,7 +4,6 @@ import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { DOCTORS, LOCATIONS, SPECIALTIES } from '../data/healthcareData';
 import { useSiteData } from '../context/SiteDataContext';
 import { createAppointment } from '../services/api';
-import ConditionMultiSelect from '../components/common/ConditionMultiSelect';
 import './SubPages.css';
 
 export default function BookPage() {
@@ -180,15 +179,6 @@ export default function BookPage() {
                     required
                   />
                 </label>
-
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <ConditionMultiSelect
-                    label="Conditions / Symptoms (Select Multiple)"
-                    value={conditions}
-                    onChange={setConditions}
-                    placeholder="Select conditions (multiple)..."
-                  />
-                </div>
               </div>
 
               {submitError && (
