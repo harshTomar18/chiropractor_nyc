@@ -25,6 +25,7 @@ import HybridDoctorsPage from './pages/HybridDoctorsPage';
 import LocationPage from './pages/LocationPage';
 import BookPage from './pages/BookPage';
 import LegalPage from './pages/LegalPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 function RouteSeoSync() {
   const { pathname } = useLocation();
@@ -115,7 +116,7 @@ export default function App({ initialData = null }) {
           <Route path="/privacy" element={<LegalPage type="privacy" />} />
           <Route path="/terms" element={<LegalPage type="terms" />} />
           <Route path="/:slug" element={<RootSlugRoute />} />
-          <Route path="*" element={<DynamicCmsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <Footer />
         <FloatingChatButton />

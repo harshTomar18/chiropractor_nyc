@@ -17,6 +17,7 @@ import { locationPath } from '../utils/locationUrl';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
+import NotFoundPage from './NotFoundPage';
 import './SubPages.css';
 
 function DoctorThumb({ doc }) {
@@ -49,22 +50,32 @@ export default function ServicePage() {
   const { slug } = useParams();
   const allSpecs = siteData?.specialties?.length ? siteData.specialties : SPECIALTIES;
   const allDocs = siteData?.doctors?.length ? siteData.doctors : DOCTORS;
-  const service = allSpecs.find((s) => s.slug === slug) || allSpecs[0];
+  const service = allSpecs.find((s) => s.slug === slug) || null;
   const [openFaq, setOpenFaq] = useState(0);
 
   usePageSEO({
-    title: service.seo?.metaTitle || `${service.name} in NYC | Chiropractor NYC`,
-    description:
-      service.seo?.metaDescription ||
-      `${service.description} Same-day appointments across Manhattan, Brooklyn, Queens, Bronx, Staten Island, and Westchester.`,
-    canonicalUrl: service.seo?.canonicalUrl,
-    canonicalPath: `/services/${service.slug}`,
-    robotsIndex: service.seo?.robotsIndex,
-    robotsFollow: service.seo?.robotsFollow,
-    ogTitle: service.seo?.ogTitle,
-    ogDescription: service.seo?.ogDescription,
-    ogImage: service.seo?.ogImage,
+    title: service ? service.seo?.metaTitle || `${service.name} in NYC | Chiropractor NYC` : '404 Page Not Found | Chiropractor NYC',
+    description: service
+      ? service.seo?.metaDescription ||
+        `${service.description} Same-day appointments across Manhattan, Brooklyn, Queens, Bronx, Staten Island, and Westchester.`
+      : '',
+    canonicalUrl: service?.seo?.canonicalUrl,
+    canonicalPath: service ? `/services/${service.slug}` : '',
+    robotsIndex: service ? service.seo?.robotsIndex : false,
+    robotsFollow: service ? service.seo?.robotsFollow : false,
+    ogTitle: service?.seo?.ogTitle,
+    ogDescription: service?.seo?.ogDescription,
+    ogImage: service?.seo?.ogImage,
   });
+
+  if (!service) {
+    return (
+      <NotFoundPage
+        title="Specialty Not Found"
+        message="We couldn't find a specialty or service matching that URL."
+      />
+    );
+  }
 
   const exactMatches = allDocs.filter((d) => d.specialtySlug === service.slug);
   const matchingDoctors =

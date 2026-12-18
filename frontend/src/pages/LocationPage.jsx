@@ -19,6 +19,7 @@ import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { locationPath, normalizeLocationSlug } from '../utils/locationUrl';
+import NotFoundPage from './NotFoundPage';
 import './SubPages.css';
 
 function DoctorThumb({ doc }) {
@@ -50,25 +51,35 @@ export default function LocationPage() {
   const allLocations = siteData?.locations?.length ? siteData.locations : LOCATIONS;
   const allDoctors = siteData?.doctors?.length ? siteData.doctors : DOCTORS;
   const normalizedSlug = normalizeLocationSlug(slug);
-  const location =
-    allLocations.find((l) => normalizeLocationSlug(l.slug) === normalizedSlug) || allLocations[0];
+  const location = allLocations.find((l) => normalizeLocationSlug(l.slug) === normalizedSlug) || null;
   const [openFaq, setOpenFaq] = useState(0);
 
   usePageSEO({
-    title:
-      location.seo?.metaTitle ||
-      `Chiropractor & Injury Doctors in ${location.name} (${location.borough}) | Chiropractor NYC`,
-    description:
-      location.seo?.metaDescription ||
-      `Visit Chiropractor NYC in ${location.name} at ${location.address}. Spine care, pain management, Workers' Comp & No-Fault doctors. Transit: ${location.transit}.`,
-    canonicalUrl: location.seo?.canonicalUrl,
-    canonicalPath: locationPath(location.slug),
-    robotsIndex: location.seo?.robotsIndex,
-    robotsFollow: location.seo?.robotsFollow,
-    ogTitle: location.seo?.ogTitle,
-    ogDescription: location.seo?.ogDescription,
-    ogImage: location.seo?.ogImage,
+    title: location
+      ? location.seo?.metaTitle ||
+        `Chiropractor & Injury Doctors in ${location.name} (${location.borough}) | Chiropractor NYC`
+      : '404 Page Not Found | Chiropractor NYC',
+    description: location
+      ? location.seo?.metaDescription ||
+        `Visit Chiropractor NYC in ${location.name} at ${location.address}. Spine care, pain management, Workers' Comp & No-Fault doctors. Transit: ${location.transit}.`
+      : '',
+    canonicalUrl: location?.seo?.canonicalUrl,
+    canonicalPath: location ? locationPath(location.slug) : '',
+    robotsIndex: location ? location.seo?.robotsIndex : false,
+    robotsFollow: location ? location.seo?.robotsFollow : false,
+    ogTitle: location?.seo?.ogTitle,
+    ogDescription: location?.seo?.ogDescription,
+    ogImage: location?.seo?.ogImage,
   });
+
+  if (!location) {
+    return (
+      <NotFoundPage
+        title="Location Not Found"
+        message="We couldn't find a clinic matching that location URL."
+      />
+    );
+  }
 
   const exactDoctors = allDoctors.filter((d) => d.locationSlug === location.slug);
   const clinicDoctors = exactDoctors.length > 0 ? exactDoctors : allDoctors.slice(0, 2);

@@ -20,6 +20,7 @@ import { BLOG_POSTS } from '../data/healthcareData';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
+import NotFoundPage from './NotFoundPage';
 import './BlogsPage.css';
 
 const INJURY_ICONS = [
@@ -39,20 +40,29 @@ export default function BlogDetailPage() {
   const [subscribed, setSubscribed] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const post = allPosts.find((p) => p.slug === slug) || allPosts[0];
-  const related = allPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const post = allPosts.find((p) => p.slug === slug) || null;
+  const related = post ? allPosts.filter((p) => p.slug !== post.slug).slice(0, 3) : [];
 
   usePageSEO({
-    title: post.seo?.metaTitle || `${post.title} | Chiropractor NYC`,
-    description: post.seo?.metaDescription || post.excerpt,
-    canonicalUrl: post.seo?.canonicalUrl,
-    canonicalPath: `/blogs/${post.slug}`,
-    robotsIndex: post.seo?.robotsIndex,
-    robotsFollow: post.seo?.robotsFollow,
-    ogTitle: post.seo?.ogTitle,
-    ogDescription: post.seo?.ogDescription,
-    ogImage: post.seo?.ogImage || post.featuredImage || post.image,
+    title: post ? post.seo?.metaTitle || `${post.title} | Chiropractor NYC` : '404 Page Not Found | Chiropractor NYC',
+    description: post ? post.seo?.metaDescription || post.excerpt : '',
+    canonicalUrl: post?.seo?.canonicalUrl,
+    canonicalPath: post ? `/blogs/${post.slug}` : '',
+    robotsIndex: post ? post.seo?.robotsIndex : false,
+    robotsFollow: post ? post.seo?.robotsFollow : false,
+    ogTitle: post?.seo?.ogTitle,
+    ogDescription: post?.seo?.ogDescription,
+    ogImage: post?.seo?.ogImage || post?.featuredImage || post?.image,
   });
+
+  if (!post) {
+    return (
+      <NotFoundPage
+        title="Article Not Found"
+        message="We couldn't find a blog article matching that URL."
+      />
+    );
+  }
 
   const handleShare = () => {
     navigator.clipboard?.writeText(window.location.href);

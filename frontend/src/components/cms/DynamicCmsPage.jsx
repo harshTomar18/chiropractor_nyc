@@ -4,6 +4,7 @@ import { useSiteData } from '../../context/SiteDataContext';
 import { useBookingModal } from '../../context/BookingContext';
 import { usePageSEO } from '../../hooks/usePageSEO';
 import { InlineLoader } from '../common/SiteLoader';
+import NotFoundPage from '../../pages/NotFoundPage';
 
 export default function DynamicCmsPage() {
   const { slug } = useParams();
@@ -30,22 +31,10 @@ export default function DynamicCmsPage() {
 
   if (notFound || !page || page.slug !== slug) {
     return (
-      <main id="main-content" className="subpage">
-        <section className="subpage-hero surface-ivory">
-          <div className="container">
-            <span className="eyebrow eyebrow--dark">404</span>
-            <h1 className="subpage-title">Page Not Found</h1>
-            <p className="subpage-lead">
-              The page you requested does not exist or is currently unpublished.
-            </p>
-            <div className="subpage-actions">
-              <Link to="/" className="btn btn-dark">
-                Return Home
-              </Link>
-            </div>
-          </div>
-        </section>
-      </main>
+      <NotFoundPage
+        title="Page Not Found"
+        message="The page you requested does not exist or is currently unpublished."
+      />
     );
   }
 
