@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import AppointmentsPage from './pages/AppointmentsPage';
 import BlogsPage from './pages/BlogsPage';
+import CallClicksPage from './pages/CallClicksPage';
 import DashboardPage from './pages/DashboardPage';
 import DoctorsPage from './pages/DoctorsPage';
 import GoogleProfilesPage from './pages/GoogleProfilesPage';
@@ -36,6 +37,7 @@ function ProtectedRoutes() {
         <Route path="/seo" element={<SeoManagerPage />} />
         <Route path="/page-content" element={<PageContentStudioPage />} />
         <Route path="/doctors" element={<DoctorsPage />} />
+        <Route path="/call-clicks" element={<CallClicksPage />} />
         <Route path="/google-profiles" element={<GoogleProfilesPage />} />
         <Route path="/appointments" element={<AppointmentsPage />} />
         <Route path="/inquiries" element={<InquiriesPage />} />

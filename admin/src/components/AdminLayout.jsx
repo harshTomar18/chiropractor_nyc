@@ -10,6 +10,7 @@ import {
   Layers,
   LayoutGrid,
   LogOut,
+  PhoneCall,
   Settings,
   Sparkles,
   Stethoscope,
@@ -21,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 const SIDEBAR_GROUPS = [
   { type: 'link', to: '/', label: 'Dashboard', icon: LayoutGrid, end: true },
   { type: 'link', to: '/doctors', label: 'Providers', icon: Stethoscope },
+  { type: 'link', to: '/call-clicks', label: 'Call Clicks', icon: PhoneCall },
   { type: 'link', to: '/google-profiles', label: 'Google Profiles', icon: Globe },
   {
     type: 'group',

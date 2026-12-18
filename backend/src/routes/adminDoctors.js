@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import Doctor from '../models/Doctor.js';
+import DoctorCallClick from '../models/DoctorCallClick.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
 import { recordAudit } from '../utils/audit.js';
 
@@ -21,6 +22,23 @@ router.get('/', requirePermission('doctors', 'read'), async (req, res, next) => 
     }
     const doctors = await Doctor.find(filter).sort({ order: 1, name: 1 }).lean();
     return res.json({ ok: true, doctors });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/call-clicks', requirePermission('doctors', 'read'), async (req, res, next) => {
+  try {
+    const { doctorId } = req.query;
+    const logFilter = doctorId && doctorId !== 'all' ? { doctorId } : {};
+    const [doctors, logs] = await Promise.all([
+      Doctor.find()
+        .sort({ callClicks: -1, name: 1 })
+        .select('id name specialty location contactPhone callClicks')
+        .lean(),
+      DoctorCallClick.find(logFilter).sort({ createdAt: -1 }).limit(200).lean(),
+    ]);
+    return res.json({ ok: true, doctors, logs });
   } catch (err) {
     return next(err);
   }
