@@ -83,6 +83,7 @@ export default function DoctorDetailPage() {
   const { openBooking } = useBookingModal();
   const siteData = useSiteData();
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [expandedReviews, setExpandedReviews] = useState({});
   const [listModal, setListModal] = useState(null);
 
   const allDoctors = siteData?.doctors || [];
@@ -537,27 +538,55 @@ export default function DoctorDetailPage() {
                     )}
                   </div>
                   <div className="doc-detail-reviews">
-                    {patientReviews.map((rev, idx) => (
-                      <blockquote key={idx} className="doc-review-item">
-                        <div className="doc-review-item__head">
-                          <div className="doc-review-item__author">
-                            <ReviewAvatar src={rev.profilePhotoUrl} author={rev.author} />
-                            <div>
-                              <strong>{rev.author || 'Verified Patient'}</strong>
-                              {rev.source === 'google' && (
-                                <span className="doc-review-item__google">Google Review</span>
-                              )}
+                    {patientReviews.map((rev, idx) => {
+                      const commentText = String(rev.comment || '').trim();
+                      const isLong = commentText.length > 165;
+                      const isExpanded = Boolean(expandedReviews[idx]);
+                      const displayComment =
+                        isLong && !isExpanded
+                          ? `${commentText.slice(0, 165).trimEnd()}…`
+                          : commentText;
+
+                      return (
+                        <blockquote key={idx} className="doc-review-item">
+                          <div className="doc-review-item__head">
+                            <div className="doc-review-item__author">
+                              <ReviewAvatar src={rev.profilePhotoUrl} author={rev.author} />
+                              <div>
+                                <strong>{rev.author || 'Verified Patient'}</strong>
+                                {rev.source === 'google' && (
+                                  <span className="doc-review-item__google">Google Review</span>
+                                )}
+                              </div>
                             </div>
+                            <span className="doc-review-item__stars">
+                              <Star size={13} fill="currentColor" aria-hidden="true" />
+                              {rev.rating || 5}.0
+                            </span>
                           </div>
-                          <span className="doc-review-item__stars">
-                            <Star size={13} fill="currentColor" aria-hidden="true" />
-                            {rev.rating || 5}.0
-                          </span>
-                        </div>
-                        {rev.comment && <p>&ldquo;{rev.comment}&rdquo;</p>}
-                        {rev.date && <span className="doc-review-item__date">{rev.date}</span>}
-                      </blockquote>
-                    ))}
+                          {commentText && (
+                            <p>
+                              &ldquo;{displayComment}&rdquo;
+                              {isLong && (
+                                <button
+                                  type="button"
+                                  className="doc-review-item__toggle"
+                                  onClick={() =>
+                                    setExpandedReviews((prev) => ({
+                                      ...prev,
+                                      [idx]: !prev[idx],
+                                    }))
+                                  }
+                                >
+                                  {isExpanded ? 'Show less' : 'See more'}
+                                </button>
+                              )}
+                            </p>
+                          )}
+                          {rev.date && <span className="doc-review-item__date">{rev.date}</span>}
+                        </blockquote>
+                      );
+                    })}
                   </div>
                 </article>
               )}
