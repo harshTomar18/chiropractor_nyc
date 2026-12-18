@@ -38,15 +38,16 @@
 }
 
 .subpage-hero-visual--xl {
-  height: 540px;
+  height: 480px;
 }
 
 .subpage-hero-visual--lg .subpage-hero-img-blend {
-  transform: scale(1.08);
+  transform: scale(1.04);
 }
 
 .subpage-hero-visual--xl .subpage-hero-img-blend {
-  transform: scale(1.22);
+  transform: none;
+  max-height: 100%;
 }
 
 .subpage-hero-map-frame {
@@ -104,8 +105,8 @@
   object-fit: contain;
   mix-blend-mode: multiply;
   filter: contrast(1.04) brightness(1.02);
-  -webkit-mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 62%, transparent 100%);
-  mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 62%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 76% 80% at 50% 50%, #000 54%, transparent 96%);
+  mask-image: radial-gradient(ellipse 76% 80% at 50% 50%, #000 54%, transparent 96%);
 }
 
 .subpage-title-accent {
