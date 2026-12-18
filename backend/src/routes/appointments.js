@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import Appointment from '../models/Appointment.js';
+import Doctor from '../models/Doctor.js';
 import DoctorCallClick from '../models/DoctorCallClick.js';
 import { getDBStatus } from '../config/db.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
@@ -185,6 +186,103 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       ? `chiropractorsnyc.co — External Provider Inquiry (${providerLabel})`
       : `chiropractorsnyc.co — New Booking Request (${appointment.name})`;
 
+    let matchedDoctor = null;
+    if (!isExternal && appointment.doctorId) {
+      matchedDoctor = await Doctor.findOne({ id: String(appointment.doctorId).toLowerCase().trim() })
+        .select('name contactEmail')
+        .lean();
+    }
+    const doctorEmail = matchedDoctor?.contactEmail?.trim() || '';
+    const hasValidDoctorEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(doctorEmail);
+
+    const siteBaseUrl = (process.env.SITE_URL || 'https://chiropractornyc.co').replace(/\/$/, '');
+    const receivedNyTime = `${new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date())} (New York time)`;
+
+    const doctorDisplayName = matchedDoctor?.name || providerLabel;
+    const reasonForVisit =
+      conditionsText !== 'None specified'
+        ? conditionsText
+        : appointment.message || 'Chiropractic Consultation';
+    const requestTypeLabel =
+      appointment.source === 'call_modal' ? 'Call Back Request' : 'Appointment';
+    const safeTelHref = String(appointment.phone || '').replace(/[^\d+]/g, '');
+
+    const doctorEmailRows = [
+      ['Doctor', escapeHtml(doctorDisplayName)],
+      ['Patient name', escapeHtml(appointment.name)],
+      [
+        'Phone',
+        `<a href="tel:${escapeHtml(safeTelHref)}" style="color:#0b66c3;text-decoration:none;">${escapeHtml(appointment.phone)}</a>`,
+      ],
+      [
+        'Email',
+        `<a href="mailto:${escapeHtml(appointment.email)}" style="color:#0b66c3;text-decoration:none;">${escapeHtml(appointment.email)}</a>`,
+      ],
+      ...(appointment.preferredDate
+        ? [['Preferred date', escapeHtml(appointment.preferredDate)]]
+        : []),
+      ['Reason for visit', escapeHtml(reasonForVisit)],
+      ['Request', escapeHtml(requestTypeLabel)],
+      ['Received', escapeHtml(receivedNyTime)],
+    ];
+
+    const doctorHtmlTemplate = `
+      <div style="font-family:Arial,Helvetica,sans-serif;background:#f3f6fa;padding:28px 16px;">
+        <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(13,34,48,0.06);">
+          <div style="padding:18px 24px;background:#ffffff;">
+            <img src="${siteBaseUrl}/chiropractornyc.co-logo.png" alt="Chiropractor NYC" style="height:36px;width:auto;display:block;" />
+          </div>
+          <div style="background:#0d477a;padding:20px 24px;color:#ffffff;">
+            <h1 style="margin:0;font-size:21px;font-weight:700;line-height:1.25;">New appointment request</h1>
+            <p style="margin:5px 0 0;font-size:14px;color:#dce9f7;">For ${escapeHtml(doctorDisplayName)}</p>
+          </div>
+          <div style="padding:12px 24px 22px;">
+            <table style="width:100%;border-collapse:collapse;font-size:14px;">
+              ${doctorEmailRows
+                .map(
+                  ([label, valHtml]) => `
+                <tr>
+                  <td style="padding:12px 8px 12px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;width:150px;vertical-align:top;">${label}</td>
+                  <td style="padding:12px 0;border-bottom:1px solid #e5e7eb;color:#111827;font-weight:500;">${valHtml}</td>
+                </tr>`
+                )
+                .join('')}
+            </table>
+            <div style="margin-top:22px;">
+              <a href="tel:${escapeHtml(safeTelHref)}" style="display:inline-block;background:#0b66c3;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:11px 20px;border-radius:8px;margin-right:10px;">Call patient</a>
+              <a href="mailto:${escapeHtml(appointment.email)}" style="display:inline-block;background:#ffffff;color:#0b66c3;text-decoration:none;font-weight:700;font-size:14px;padding:10px 18px;border-radius:8px;border:1px solid #0b66c3;">Reply by email</a>
+            </div>
+          </div>
+          <div style="padding:16px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#6b7280;">
+            Sent by <strong style="color:#0b66c3;">Chiropractor NYC</strong>. This email contains personal details. Please use them only to answer this request.
+          </div>
+        </div>
+      </div>
+    `;
+
+    const doctorPlainText = [
+      `New appointment request — For ${doctorDisplayName}`,
+      '',
+      `Doctor: ${doctorDisplayName}`,
+      `Patient name: ${appointment.name}`,
+      `Phone: ${appointment.phone}`,
+      `Email: ${appointment.email}`,
+      ...(appointment.preferredDate ? [`Preferred date: ${appointment.preferredDate}`] : []),
+      `Reason for visit: ${reasonForVisit}`,
+      `Request: ${requestTypeLabel}`,
+      `Received: ${receivedNyTime}`,
+      '',
+      'Sent by Chiropractor NYC. This email contains personal details. Please use them only to answer this request.',
+    ].join('\n');
+
     await Promise.all([
       sendEmail({
         to: appointment.email,
@@ -201,6 +299,15 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
             subject: `[Copy] ${subjectBase} — Source: ${sourceLabel}`,
             html: htmlTemplate,
             text: `${plainText}\n\nSubmitted From: ${sourceDisplay}`,
+          })
+        : Promise.resolve(),
+      hasValidDoctorEmail
+        ? sendEmail({
+            to: doctorEmail,
+            replyTo: appointment.email,
+            subject: `New appointment request for ${doctorDisplayName} — ${appointment.name}`,
+            html: doctorHtmlTemplate,
+            text: doctorPlainText,
           })
         : Promise.resolve(),
     ]);
