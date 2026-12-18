@@ -123,7 +123,8 @@ function buildPageDoc(page) {
 }
 
 function buildDoctorDoc(doc) {
-  const url = `/doctors/${doc.slug}`;
+  const doctorId = doc.id || doc.slug || String(doc._id);
+  const url = `/doctors/${doctorId}`;
   const imageAlts = doc.image ? [`${doc.name} profile portrait`] : [];
   const parts = [
     `Doctor: ${doc.name}${doc.credentials ? `, ${doc.credentials}` : ''}`,
