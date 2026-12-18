@@ -291,16 +291,22 @@ export default function DoctorsPage() {
               ))}
             </select>
 
-            <select
-              className="doc-filter-bar__select"
-              value={ratingFilter}
-              onChange={(e) => setRatingFilter(e.target.value)}
-              aria-label="Filter by rating"
-            >
-              <option value="all">All Ratings</option>
-              <option value="4.8">Top Rated (4.8 – 5.0 ★)</option>
-              <option value="4.5">4.5+ ★</option>
-            </select>
+            {(query || locationFilter !== 'all' || specialtyFilter !== 'all' || ratingFilter !== 'all' || conditionFilter.length > 0) && (
+              <button
+                type="button"
+                className="btn btn-outline-dark"
+                style={{ padding: '0.55rem 0.95rem', fontSize: '0.82rem', whiteSpace: 'nowrap' }}
+                onClick={() => {
+                  setQuery('');
+                  setLocationFilter('all');
+                  setSpecialtyFilter('all');
+                  setRatingFilter('all');
+                  setConditionFilter([]);
+                }}
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
 
           <div className="pro-doctors-grid">
