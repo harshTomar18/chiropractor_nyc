@@ -205,7 +205,7 @@ export default function DoctorDetailPage() {
     : '';
   const availabilityText = doctor.nextAvailable || '';
   const workingHours = doctor.workingHours || matchedLocation?.hours || '';
-  const contactPhone = doctor.contactPhone || settings.phone || '';
+  const contactPhone = doctor.contactPhone || '';
   const clinicName = matchedLocation?.name || doctor.location || '';
   const clinicAddress = matchedLocation?.address || doctor.clinicInfo || '';
   const clinicTransit = matchedLocation?.transit || '';
@@ -630,6 +630,15 @@ export default function DoctorDetailPage() {
                     <p className="doc-detail-clinic__row">
                       <Clock size={16} aria-hidden="true" />
                       <span>{workingHours}</span>
+                    </p>
+                  )}
+
+                  {contactPhone && (
+                    <p className="doc-detail-clinic__row">
+                      <Phone size={16} aria-hidden="true" />
+                      <a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`} style={{ color: 'inherit' }}>
+                        {contactPhone}
+                      </a>
                     </p>
                   )}
 
