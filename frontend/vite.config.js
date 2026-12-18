@@ -14,6 +14,9 @@ export default defineConfig({
         target: 'http://localhost:5200',
         changeOrigin: true,
       },
+      '/sitemap.xml': { target: 'http://localhost:5200', changeOrigin: true },
+      '/robots.txt': { target: 'http://localhost:5200', changeOrigin: true },
+      '/llms.txt': { target: 'http://localhost:5200', changeOrigin: true },
     },
   },
 });

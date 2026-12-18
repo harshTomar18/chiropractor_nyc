@@ -9,6 +9,8 @@ export default function SeoManagerPage() {
     api.get('/api/admin/seo/audit').then((res) => setItems(res.data.items || []));
   }, []);
 
+  const publicBase = (import.meta.env.VITE_API_URL || 'http://localhost:5200').replace(/\/$/, '');
+
   return (
     <div>
       <div className="page-header">
@@ -17,13 +19,13 @@ export default function SeoManagerPage() {
           <p>Review meta titles, descriptions, duplicates, and dynamic XML sitemaps.</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <a href="/sitemap.xml" target="_blank" rel="noreferrer" className="btn btn-outline">
+          <a href={`${publicBase}/sitemap.xml`} target="_blank" rel="noreferrer" className="btn btn-outline">
             <ExternalLink size={14} /> sitemap.xml
           </a>
-          <a href="/robots.txt" target="_blank" rel="noreferrer" className="btn btn-outline">
+          <a href={`${publicBase}/robots.txt`} target="_blank" rel="noreferrer" className="btn btn-outline">
             <ExternalLink size={14} /> robots.txt
           </a>
-          <a href="/llms.txt" target="_blank" rel="noreferrer" className="btn btn-outline">
+          <a href={`${publicBase}/llms.txt`} target="_blank" rel="noreferrer" className="btn btn-outline">
             <ExternalLink size={14} /> llms.txt
           </a>
         </div>
