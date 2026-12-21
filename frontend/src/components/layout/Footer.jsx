@@ -40,7 +40,7 @@ export default function Footer() {
 
           <p className="site-footer__tagline">
             Precision Chiropractor NYC care, AI-guided symptom triage, and
-            board-certified spine &amp; injury care across New York City and Westchester.
+            board-certified spine &amp; injury care across New York and Many more New cities.
           </p>
 
           <div className="site-footer__contact">
