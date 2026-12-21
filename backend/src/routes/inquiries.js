@@ -55,11 +55,15 @@ publicInquiriesRouter.post('/', publicFormLimiter, async (req, res, next) => {
           `<tr><td style="padding:8px 12px;border-bottom:1px solid #e6e2da;font-weight:600;color:#1a1816;width:150px;">${escapeHtml(k)}</td><td style="padding:8px 12px;border-bottom:1px solid #e6e2da;color:#3d3a35;">${escapeHtml(v)}</td></tr>`
       )
       .join('');
-    const siteBaseUrl = (process.env.SITE_URL || 'https://chiropractornyc.co').replace(/\/$/, '');
+    const siteBaseUrl = (
+      process.env.SITE_URL && !process.env.SITE_URL.includes('localhost')
+        ? process.env.SITE_URL
+        : 'https://chiropractornyc.co'
+    ).replace(/\/$/, '');
     const htmlTemplate = `
       <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;background:#faf8f4;padding:24px;border-radius:12px;border:1px solid #e6e2da;">
         <div style="margin-bottom:14px;">
-          <img src="cid:findinjury-logo" alt="FindInjuryCare.com" style="height:38px;width:auto;display:block;" />
+          <img src="${siteBaseUrl}/New-Logo-findinjury-3.png" alt="FindInjuryCare.com" style="height:38px;width:auto;display:block;" />
         </div>
         <h2 style="margin:0 0 8px;color:#0d477a;">Find Injury Care — Inquiry Received</h2>
         <p style="margin:0 0 16px;color:#4b4640;font-size:14px;">Thank you ${escapeHtml(inquiry.name)}, Find Injury Care received your message and will reply shortly.</p>
