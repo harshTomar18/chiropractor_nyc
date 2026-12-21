@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import Appointment from '../models/Appointment.js';
 import Doctor from '../models/Doctor.js';
 import DoctorCallClick from '../models/DoctorCallClick.js';
@@ -429,6 +430,42 @@ adminAppointmentsRouter.patch('/:id', requirePermission('appointments', 'update'
     }
 
     return res.json({ ok: true, appointment: updated });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+adminAppointmentsRouter.post('/bulk-delete', requirePermission('appointments', 'delete'), async (req, res, next) => {
+  try {
+    const { ids } = req.body || {};
+    if (!Array.isArray(ids) || !ids.length) {
+      return res.status(400).json({ ok: false, error: 'Please select at least one record to delete.' });
+    }
+    const validIds = ids.filter((id) => mongoose.Types.ObjectId.isValid(String(id)));
+    if (!validIds.length) {
+      return res.status(400).json({ ok: false, error: 'No valid IDs provided.' });
+    }
+    const result = await Appointment.deleteMany({ _id: { $in: validIds } });
+    await recordAudit(req, {
+      action: 'BULK_DELETE',
+      module: 'appointments',
+      summary: `Bulk deleted ${result.deletedCount || 0} appointments/inquiries`,
+    });
+    return res.json({ ok: true, deletedCount: result.deletedCount || 0 });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+adminAppointmentsRouter.delete('/all', requirePermission('appointments', 'delete'), async (req, res, next) => {
+  try {
+    const result = await Appointment.deleteMany({});
+    await recordAudit(req, {
+      action: 'DELETE_ALL',
+      module: 'appointments',
+      summary: `Deleted all ${result.deletedCount || 0} appointments/inquiries`,
+    });
+    return res.json({ ok: true, deletedCount: result.deletedCount || 0 });
   } catch (err) {
     return next(err);
   }

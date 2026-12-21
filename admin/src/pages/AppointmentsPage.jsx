@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { Download, ExternalLink, Mail, MapPin, Phone, Trash2 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 
@@ -29,11 +29,17 @@ export default function AppointmentsPage() {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
   const [followUpNote, setFollowUpNote] = useState('');
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [busy, setBusy] = useState(false);
 
   const load = () => {
     api
       .get('/api/admin/appointments', { params: { status, doctorType, search } })
-      .then((res) => setAppointments(res.data.appointments || []));
+      .then((res) => {
+        const next = res.data.appointments || [];
+        setAppointments(next);
+        setSelectedIds((prev) => prev.filter((id) => next.some((item) => item._id === id)));
+      });
   };
 
   useEffect(() => {
@@ -64,6 +70,59 @@ export default function AppointmentsPage() {
     }
   };
 
+  const allSelected = appointments.length > 0 && appointments.every((a) => selectedIds.includes(a._id));
+
+  const toggleSelectAll = () => {
+    setSelectedIds(allSelected ? [] : appointments.map((a) => a._id));
+  };
+
+  const toggleSelectOne = (id) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const handleDeleteOne = async (a) => {
+    if (!window.confirm(`Delete request from ${a.name}?`)) return;
+    try {
+      await api.delete(`/api/admin/appointments/${a._id}`);
+      push('Request deleted.');
+      load();
+    } catch (err) {
+      push(err.response?.data?.error || 'Delete failed.', 'error');
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (!selectedIds.length || busy) return;
+    if (!window.confirm(`Delete ${selectedIds.length} selected request(s)?`)) return;
+    setBusy(true);
+    try {
+      const { data } = await api.post('/api/admin/appointments/bulk-delete', { ids: selectedIds });
+      push(`Deleted ${data.deletedCount || selectedIds.length} request(s).`);
+      setSelectedIds([]);
+      load();
+    } catch (err) {
+      push(err.response?.data?.error || 'Bulk delete failed.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteAll = async () => {
+    if (!appointments.length || busy) return;
+    if (!window.confirm('Delete ALL appointments and inquiries permanently? This cannot be undone.')) return;
+    setBusy(true);
+    try {
+      const { data } = await api.delete('/api/admin/appointments/all');
+      push(`Deleted all ${data.deletedCount || 0} requests.`);
+      setSelectedIds([]);
+      load();
+    } catch (err) {
+      push(err.response?.data?.error || 'Delete all failed.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div>
       <div className="page-header">
@@ -71,9 +130,21 @@ export default function AppointmentsPage() {
           <h1>Appointments &amp; External Inquiries</h1>
           <p>Review internal doctor bookings and external Google Places provider inquiries in one place.</p>
         </div>
-        <a href="/api/admin/appointments/export/csv" className="btn btn-outline">
-          <Download size={14} /> Export CSV
-        </a>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <a href="/api/admin/appointments/export/csv" className="btn btn-outline">
+            <Download size={14} /> Export CSV
+          </a>
+          {appointments.length > 0 && (
+            <button
+              type="button"
+              className="btn btn-danger"
+              disabled={busy}
+              onClick={handleDeleteAll}
+            >
+              <Trash2 size={14} /> Delete All
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="loc-tabs-bar">
@@ -94,27 +165,40 @@ export default function AppointmentsPage() {
       </div>
 
       <div className="card">
-        <div className="toolbar">
-          <input
-            placeholder="Search patient, email, phone, or provider..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ minWidth: 260 }}
-          />
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="all">All Statuses</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {formatStatusLabel(s)}
-              </option>
-            ))}
-          </select>
+        <div className="toolbar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}>
+          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <input
+              placeholder="Search patient, email, phone, or provider..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{ minWidth: 260 }}
+            />
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="all">All Statuses</option>
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {formatStatusLabel(s)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {selectedIds.length > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span className="badge badge-amber">{selectedIds.length} selected</span>
+              <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={handleBulkDelete}>
+                <Trash2 size={13} /> Delete Selected ({selectedIds.length})
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
+                <th style={{ width: 38 }}>
+                  <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} aria-label="Select all requests" />
+                </th>
                 <th>Patient</th>
                 <th>Contact</th>
                 <th>Provider</th>
@@ -129,6 +213,14 @@ export default function AppointmentsPage() {
                 const isExternal = a.doctorType === 'external' || a.source === 'external_google_places';
                 return (
                   <tr key={a._id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(a._id)}
+                        onChange={() => toggleSelectOne(a._id)}
+                        aria-label={`Select request from ${a.name}`}
+                      />
+                    </td>
                     <td>
                       <strong>{a.name}</strong>
                       <div style={{ fontSize: '0.72rem', color: '#645f59' }}>
@@ -169,9 +261,17 @@ export default function AppointmentsPage() {
                         {formatStatusLabel(a.status)}
                       </span>
                     </td>
-                    <td>
+                    <td style={{ display: 'flex', gap: 6 }}>
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => openManage(a)}>
                         Manage
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={() => handleDeleteOne(a)}
+                        aria-label={`Delete request from ${a.name}`}
+                      >
+                        <Trash2 size={13} />
                       </button>
                     </td>
                   </tr>
@@ -179,7 +279,7 @@ export default function AppointmentsPage() {
               })}
               {!appointments.length && (
                 <tr>
-                  <td colSpan={7}>No appointments or inquiries found.</td>
+                  <td colSpan={8}>No appointments or inquiries found.</td>
                 </tr>
               )}
             </tbody>

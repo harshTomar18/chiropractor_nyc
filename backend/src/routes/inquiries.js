@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import ContactInquiry from '../models/ContactInquiry.js';
 import { getDBStatus } from '../config/db.js';
 import { requireAuth, requirePermission } from '../middleware/auth.js';
@@ -163,6 +164,42 @@ adminInquiriesRouter.patch('/:id', requirePermission('inquiries', 'update'), asy
       summary: `Updated inquiry from ${inquiry.name}`,
     });
     return res.json({ ok: true, inquiry });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+adminInquiriesRouter.post('/bulk-delete', requirePermission('inquiries', 'delete'), async (req, res, next) => {
+  try {
+    const { ids } = req.body || {};
+    if (!Array.isArray(ids) || !ids.length) {
+      return res.status(400).json({ ok: false, error: 'Please select at least one inquiry to delete.' });
+    }
+    const validIds = ids.filter((id) => mongoose.Types.ObjectId.isValid(String(id)));
+    if (!validIds.length) {
+      return res.status(400).json({ ok: false, error: 'No valid inquiry IDs provided.' });
+    }
+    const result = await ContactInquiry.deleteMany({ _id: { $in: validIds } });
+    await recordAudit(req, {
+      action: 'BULK_DELETE',
+      module: 'inquiries',
+      summary: `Bulk deleted ${result.deletedCount || 0} inquiries`,
+    });
+    return res.json({ ok: true, deletedCount: result.deletedCount || 0 });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+adminInquiriesRouter.delete('/all', requirePermission('inquiries', 'delete'), async (req, res, next) => {
+  try {
+    const result = await ContactInquiry.deleteMany({});
+    await recordAudit(req, {
+      action: 'DELETE_ALL',
+      module: 'inquiries',
+      summary: `Deleted all ${result.deletedCount || 0} inquiries`,
+    });
+    return res.json({ ok: true, deletedCount: result.deletedCount || 0 });
   } catch (err) {
     return next(err);
   }
