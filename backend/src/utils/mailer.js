@@ -1,4 +1,14 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const FINDINJURY_LOGO_PATH = path.resolve(
+  __dirname,
+  '../../../frontend/public/New-Logo-findinjury-3.png'
+);
 
 let transporter = null;
 
@@ -33,14 +43,29 @@ export async function verifySmtpConnection() {
   }
 }
 
-export async function sendEmail({ from, to, cc, bcc, replyTo, subject, html, text }) {
+export async function sendEmail({ from, to, cc, bcc, replyTo, subject, html, text, attachments }) {
   try {
+    const resolvedAttachments = Array.isArray(attachments) ? [...attachments] : [];
+    if (
+      html &&
+      String(html).includes('cid:findinjury-logo') &&
+      fs.existsSync(FINDINJURY_LOGO_PATH) &&
+      !resolvedAttachments.some((a) => a.cid === 'findinjury-logo')
+    ) {
+      resolvedAttachments.push({
+        filename: 'New-Logo-findinjury-3.png',
+        path: FINDINJURY_LOGO_PATH,
+        cid: 'findinjury-logo',
+      });
+    }
+
     const mailOptions = {
       from: from || process.env.SMTP_FROM || 'Find Injury Care <info@chiropractorsnearme.co>',
       to,
       subject,
       html,
       text,
+      ...(resolvedAttachments.length ? { attachments: resolvedAttachments } : {}),
     };
     if (cc) mailOptions.cc = cc;
     if (bcc) mailOptions.bcc = bcc;

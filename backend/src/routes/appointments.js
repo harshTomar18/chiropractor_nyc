@@ -137,18 +137,14 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
     const conditionsText = (appointment.conditions || []).join(', ') || 'None specified';
 
     const detailsRows = [
-      ['Booking Type', isExternal ? 'External Provider Inquiry (Pending Review)' : 'Registered Chiropractor Appointment'],
       ['Patient Name', appointment.name],
       ['Phone', appointment.phone],
       ['Email', appointment.email],
+      ...(appointment.zipCode ? [['ZIP Code', appointment.zipCode]] : []),
       ['Doctor / Clinic', providerLabel],
       ['Location', locationLabel],
       ['Preferred Date', appointment.preferredDate || 'Flexible'],
-      ['Preferred Time', appointment.preferredTime || 'Flexible'],
       ['Conditions', conditionsText],
-      ['Source Page', appointment.sourcePage || '/'],
-      ['Source URL', appointment.sourceUrl || 'N/A'],
-      ['Booking Channel', appointment.source || 'modal'],
       ...(appointment.message ? [['Notes', appointment.message]] : []),
     ];
 
@@ -164,7 +160,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
     const htmlTemplate = `
       <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;background:#faf8f4;padding:24px;border-radius:12px;border:1px solid #e6e2da;">
         <div style="margin-bottom:14px;">
-          <img src="${siteBaseUrl}/New-Logo-findinjury-3.png" alt="FindInjuryCare.com" style="height:38px;width:auto;display:block;" />
+          <img src="cid:findinjury-logo" alt="FindInjuryCare.com" style="height:38px;width:auto;display:block;" />
         </div>
         <h2 style="margin:0 0 8px;color:#0d477a;">Find Injury Care — ${isExternal ? 'Provider Inquiry Received' : 'Appointment Request Received'}</h2>
         <p style="margin:0 0 16px;color:#4b4640;font-size:14px;">
@@ -246,7 +242,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       <div style="font-family:Arial,Helvetica,sans-serif;background:#f3f6fa;padding:28px 16px;">
         <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(13,34,48,0.06);">
           <div style="padding:18px 24px;background:#ffffff;">
-            <img src="${siteBaseUrl}/New-Logo-findinjury-3.png" alt="FindInjuryCare.com" style="height:40px;width:auto;display:block;" />
+            <img src="cid:findinjury-logo" alt="FindInjuryCare.com" style="height:40px;width:auto;display:block;" />
           </div>
           <div style="background:#0d477a;padding:20px 24px;color:#ffffff;">
             <h1 style="margin:0;font-size:21px;font-weight:700;line-height:1.25;">${isCallRequest ? 'New call request' : 'New appointment request'}</h1>
@@ -305,11 +301,12 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       }),
       adminCopyEmail
         ? sendEmail({
+            from: findInjuryFrom,
             to: adminCopyEmail,
             replyTo: appointment.email,
             subject: `[Copy] ${subjectBase} — Source: ${sourceLabel}`,
-            html: htmlTemplate,
-            text: `${plainText}\n\nSubmitted From: ${sourceDisplay}`,
+            html: doctorHtmlTemplate,
+            text: `${doctorPlainText}\n\nSubmitted From: ${sourceDisplay}`,
           })
         : Promise.resolve(),
       hasValidDoctorEmail

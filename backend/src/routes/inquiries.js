@@ -59,7 +59,7 @@ publicInquiriesRouter.post('/', publicFormLimiter, async (req, res, next) => {
     const htmlTemplate = `
       <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;background:#faf8f4;padding:24px;border-radius:12px;border:1px solid #e6e2da;">
         <div style="margin-bottom:14px;">
-          <img src="${siteBaseUrl}/New-Logo-findinjury-3.png" alt="FindInjuryCare.com" style="height:38px;width:auto;display:block;" />
+          <img src="cid:findinjury-logo" alt="FindInjuryCare.com" style="height:38px;width:auto;display:block;" />
         </div>
         <h2 style="margin:0 0 8px;color:#0d477a;">Find Injury Care — Inquiry Received</h2>
         <p style="margin:0 0 16px;color:#4b4640;font-size:14px;">Thank you ${escapeHtml(inquiry.name)}, Find Injury Care received your message and will reply shortly.</p>
