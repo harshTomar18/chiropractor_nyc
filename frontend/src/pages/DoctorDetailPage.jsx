@@ -158,14 +158,74 @@ export default function DoctorDetailPage() {
       ? doctor.faqs.filter((f) => f && f.question && f.answer)
       : [];
     if (docFaqs.length > 0) return docFaqs;
-    const specific = allFaqs.filter(
-      (f) =>
-        (doctor.specialtySlug && f.specialtySlug === doctor.specialtySlug) ||
-        (doctor.locationSlug && f.locationSlug === doctor.locationSlug)
-    );
-    const pool = specific.length ? specific : allFaqs;
-    return pool.slice(0, 5);
-  }, [doctor, allFaqs]);
+
+    const autoFaqs = [];
+    const docName = doctor.name || 'this doctor';
+    const docLoc = doctor.clinicInfo || [doctor.location, doctor.borough].filter(Boolean).join(', ');
+    const docConds = Array.isArray(doctor.conditionsTreated) ? doctor.conditionsTreated.filter(Boolean) : [];
+    const docProcs = Array.isArray(doctor.procedures) && doctor.procedures.length
+      ? doctor.procedures.filter(Boolean)
+      : Array.isArray(doctor.services)
+      ? doctor.services.filter(Boolean)
+      : [];
+    const docIns = Array.isArray(doctor.acceptedInsurance) ? doctor.acceptedInsurance.filter(Boolean) : [];
+    const docLangs = Array.isArray(doctor.languages) ? doctor.languages.filter(Boolean) : [];
+
+    if (docLoc || doctor.workingHours) {
+      autoFaqs.push({
+        question: `Where does ${docName} practice and what are the clinic hours?`,
+        answer: [
+          docLoc ? `${docName} is located at ${docLoc}.` : '',
+          doctor.workingHours ? `Listed clinic hours are ${doctor.workingHours}.` : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      });
+    }
+
+    if (docConds.length || docProcs.length) {
+      autoFaqs.push({
+        question: `What conditions and services does ${docName} focus on?`,
+        answer: [
+          docConds.length
+            ? `${docName} evaluates and treats conditions such as ${docConds.slice(0, 6).join(', ')}.`
+            : '',
+          docProcs.length
+            ? `Listed services and clinical focus areas include ${docProcs.slice(0, 6).join(', ')}.`
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      });
+    }
+
+    if (docIns.length) {
+      autoFaqs.push({
+        question: `Which insurance plans are accepted by ${docName}?`,
+        answer: `Listed accepted plans for ${docName} include ${docIns.slice(0, 8).join(', ')}. Please confirm your exact plan coverage and benefits with the clinic before your visit.`,
+      });
+    }
+
+    if (doctor.experienceYears || doctor.education || docLangs.length) {
+      autoFaqs.push({
+        question: `What is ${docName}'s background and experience?`,
+        answer: [
+          doctor.experienceYears ? `${docName} has ${doctor.experienceYears}+ years of experience in ${doctor.specialty || 'chiropractic care'}.` : '',
+          doctor.education ? `Education: ${doctor.education}.` : '',
+          docLangs.length ? `Languages listed: ${docLangs.join(', ')}.` : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      });
+    }
+
+    autoFaqs.push({
+      question: `How can I request an appointment with ${docName}?`,
+      answer: `You can submit an appointment or call-back request directly on ${docName}'s profile page. The clinic will follow up with you to confirm an available date and time.`,
+    });
+
+    return autoFaqs;
+  }, [doctor]);
 
   const relatedBlogs = useMemo(() => {
     if (!doctor) return [];

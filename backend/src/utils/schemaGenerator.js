@@ -242,7 +242,7 @@ export function generateSchemaForEntity(kind, doc = {}, settings = {}) {
       };
     }
 
-    return [
+    const schemas = [
       schema,
       buildBreadcrumb([
         { name: 'Home', url: '/' },
@@ -250,6 +250,60 @@ export function generateSchemaForEntity(kind, doc = {}, settings = {}) {
         { name: doc.name, url: `/doctors/${doc.id}` },
       ]),
     ];
+
+    const customFaqs = Array.isArray(doc.faqs)
+      ? doc.faqs.filter((f) => f && f.question && f.answer)
+      : [];
+    const doctorFaqs = customFaqs.length
+      ? customFaqs
+      : [
+          ...(doc.clinicInfo || doc.location || doc.workingHours
+            ? [
+                {
+                  question: `Where does ${doc.name} practice and what are the clinic hours?`,
+                  answer: [
+                    doc.clinicInfo || doc.location ? `${doc.name} is located at ${doc.clinicInfo || doc.location}.` : '',
+                    doc.workingHours ? `Listed clinic hours are ${doc.workingHours}.` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' '),
+                },
+              ]
+            : []),
+          ...(Array.isArray(doc.conditionsTreated) && doc.conditionsTreated.length
+            ? [
+                {
+                  question: `What conditions and services does ${doc.name} focus on?`,
+                  answer: `${doc.name} evaluates and treats conditions such as ${doc.conditionsTreated.slice(0, 6).join(', ')}.`,
+                },
+              ]
+            : []),
+          ...(Array.isArray(doc.acceptedInsurance) && doc.acceptedInsurance.length
+            ? [
+                {
+                  question: `Which insurance plans are accepted by ${doc.name}?`,
+                  answer: `Listed accepted plans for ${doc.name} include ${doc.acceptedInsurance.slice(0, 8).join(', ')}. Please confirm your exact plan coverage with the clinic before your visit.`,
+                },
+              ]
+            : []),
+        ];
+
+    if (doctorFaqs.length) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: doctorFaqs.map((f) => ({
+          '@type': 'Question',
+          name: cleanText(f.question),
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: cleanText(f.answer),
+          },
+        })),
+      });
+    }
+
+    return schemas;
   }
 
   if (kind === 'blog') {
