@@ -1,21 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Bold,
-  Code2,
-  Eye,
-  Heading2,
-  Heading3,
-  Image as ImageIcon,
-  Italic,
-  Link as LinkIcon,
-  List,
-  ListOrdered,
   Plus,
   Save,
   Trash2,
-  Underline,
   Upload,
 } from 'lucide-react';
+import RichTextEditor from '../components/RichTextEditor';
 import SeoFieldsEditor from '../components/SeoFieldsEditor';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
@@ -68,8 +58,6 @@ export default function SpecialtiesAdminPage() {
   const [specialties, setSpecialties] = useState([]);
   const [editing, setEditing] = useState(null);
   const [activeTab, setActiveTab] = useState('general');
-  const [editorMode, setEditorMode] = useState('visual');
-  const visualRef = useRef(null);
 
   const load = () =>
     api.get('/api/admin/specialties').then((res) => setSpecialties(res.data.specialties || []));
@@ -78,24 +66,15 @@ export default function SpecialtiesAdminPage() {
     load();
   }, []);
 
-  useEffect(() => {
-    if (editorMode === 'visual' && activeTab === 'overview' && visualRef.current) {
-      visualRef.current.innerHTML = editing?.aboutContent || '';
-    }
-  }, [editing?._id, activeTab, editorMode]);
   const openEditor = (spec) => {
     setEditing({ ...EMPTY_SPEC, ...spec });
     setActiveTab('general');
-    setEditorMode('visual');
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
     try {
       const payload = { ...editing };
-      if (editorMode === 'visual' && visualRef.current && activeTab === 'overview') {
-        payload.aboutContent = visualRef.current.innerHTML;
-      }
       if (editing._id) await api.put(`/api/admin/specialties/${editing._id}`, payload);
       else await api.post('/api/admin/specialties', payload);
       push('Specialty page saved to MongoDB.');
@@ -121,23 +100,6 @@ export default function SpecialtiesAdminPage() {
     } catch {
       push('Image upload failed.', 'error');
     }
-  };
-
-  const execFormat = (cmd, val = null) => {
-    if (!visualRef.current) return;
-    visualRef.current.focus();
-    document.execCommand(cmd, false, val);
-    setEditing((prev) => ({ ...prev, aboutContent: visualRef.current.innerHTML }));
-  };
-
-  const insertLink = () => {
-    const url = window.prompt('Enter internal or external URL (e.g. /locations/midtown-manhattan):');
-    if (url) execFormat('createLink', url);
-  };
-
-  const insertImage = () => {
-    const url = window.prompt('Enter image URL (e.g. /uploads/... or /images/...):');
-    if (url) execFormat('insertImage', url);
   };
 
   return (
@@ -261,44 +223,12 @@ export default function SpecialtiesAdminPage() {
 
                 <div className="field">
                   <label>Overview Content (supports internal links for SEO)</label>
-                  <div className="rte-wrap">
-                    <div className="rte-top-bar">
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button type="button" className={`btn btn-sm ${editorMode === 'visual' ? 'btn-primary' : 'btn-outline'}`} onClick={() => setEditorMode('visual')}>
-                          <Eye size={13} /> Visual Editor
-                        </button>
-                        <button type="button" className={`btn btn-sm ${editorMode === 'html' ? 'btn-dark' : 'btn-outline'}`} onClick={() => setEditorMode('html')}>
-                          <Code2 size={13} /> HTML Code
-                        </button>
-                      </div>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button type="button" className="btn btn-sm btn-primary" onClick={insertLink}><LinkIcon size={13} /> + Insert Link</button>
-                        <button type="button" className="btn btn-sm btn-primary" onClick={insertImage}><ImageIcon size={13} /> + Insert Image</button>
-                      </div>
-                    </div>
-                    {editorMode === 'visual' ? (
-                      <>
-                        <div className="rte-toolbar">
-                          <button type="button" onClick={() => execFormat('bold')}><Bold size={14} /></button>
-                          <button type="button" onClick={() => execFormat('italic')}><Italic size={14} /></button>
-                          <button type="button" onClick={() => execFormat('underline')}><Underline size={14} /></button>
-                          <button type="button" onClick={() => execFormat('formatBlock', '<h2>')}><Heading2 size={14} /></button>
-                          <button type="button" onClick={() => execFormat('formatBlock', '<h3>')}><Heading3 size={14} /></button>
-                          <button type="button" onClick={() => execFormat('insertUnorderedList')}><List size={14} /></button>
-                          <button type="button" onClick={() => execFormat('insertOrderedList')}><ListOrdered size={14} /></button>
-                        </div>
-                        <div
-                          ref={visualRef}
-                          className="rte-editable"
-                          contentEditable
-                          suppressContentEditableWarning
-                          onInput={(e) => setEditing({ ...editing, aboutContent: e.currentTarget.innerHTML })}
-                        />
-                      </>
-                    ) : (
-                      <textarea rows={8} value={editing.aboutContent || ''} onChange={(e) => setEditing({ ...editing, aboutContent: e.target.value })} style={{ border: 'none', borderRadius: 0 }} />
-                    )}
-                  </div>
+                  <RichTextEditor
+                    value={editing.aboutContent || ''}
+                    onChange={(val) => setEditing((prev) => ({ ...prev, aboutContent: val }))}
+                    uploadCategory="specialty"
+                    placeholder="Write specialty overview content..."
+                  />
                 </div>
               </div>
             )}

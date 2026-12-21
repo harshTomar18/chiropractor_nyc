@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Bold,
+  Code,
   Code2,
   Eye,
-  Heading2,
-  Heading3,
   Image as ImageIcon,
   Italic,
   Link as LinkIcon,
   List,
   ListOrdered,
+  Quote,
+  Strikethrough,
   Underline,
   Upload,
   X,
@@ -29,8 +30,10 @@ export default function RichTextEditor({
   onChange,
   quickLinks = [],
   placeholder = 'Write content...',
+  uploadCategory = 'blog',
 }) {
   const [mode, setMode] = useState('visual');
+  const [blockFormat, setBlockFormat] = useState('p');
   const [linkOpen, setLinkOpen] = useState(false);
   const [anchorText, setAnchorText] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
@@ -84,10 +87,49 @@ export default function RichTextEditor({
     savedRangeRef.current = null;
   };
 
+  const detectBlockFormat = () => {
+    if (mode !== 'visual' || !visualRef.current) return;
+    try {
+      const raw = (document.queryCommandValue('formatBlock') || '').toLowerCase().replace(/[<>]/g, '');
+      if (['h1', 'h2', 'h3', 'h4', 'p', 'div'].includes(raw)) {
+        setBlockFormat(raw === 'div' ? 'p' : raw);
+      } else {
+        setBlockFormat('p');
+      }
+    } catch {
+      setBlockFormat('p');
+    }
+  };
+
   const execFormat = (cmd, val = null) => {
     if (!visualRef.current) return;
     visualRef.current.focus();
     document.execCommand(cmd, false, val);
+    syncHtml();
+    detectBlockFormat();
+  };
+
+  const handleBlockChange = (e) => {
+    const next = e.target.value;
+    if (!visualRef.current) return;
+    visualRef.current.focus();
+    if (savedRangeRef.current) {
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(savedRangeRef.current);
+      }
+      savedRangeRef.current = null;
+    }
+    const tagMap = {
+      p: '<p>',
+      h1: '<h1>',
+      h2: '<h2>',
+      h3: '<h3>',
+      h4: '<h4>',
+    };
+    document.execCommand('formatBlock', false, tagMap[next] || '<p>');
+    setBlockFormat(next);
     syncHtml();
   };
 
@@ -126,7 +168,7 @@ export default function RichTextEditor({
     try {
       const fd = new FormData();
       fd.append('files', file);
-      fd.append('category', 'blog');
+      fd.append('category', uploadCategory);
       const { data } = await api.post('/api/admin/media/upload', fd);
       const uploaded = data.items?.[0]?.webpUrl || data.items?.[0]?.url || '';
       if (uploaded) {
@@ -330,13 +372,31 @@ export default function RichTextEditor({
       {mode === 'visual' ? (
         <>
           <div className="rte-toolbar">
-            <button type="button" onClick={() => execFormat('bold')} title="Bold"><Bold size={14} /></button>
-            <button type="button" onClick={() => execFormat('italic')} title="Italic"><Italic size={14} /></button>
-            <button type="button" onClick={() => execFormat('underline')} title="Underline"><Underline size={14} /></button>
-            <button type="button" onClick={() => execFormat('formatBlock', '<h2>')} title="H2"><Heading2 size={14} /></button>
-            <button type="button" onClick={() => execFormat('formatBlock', '<h3>')} title="H3"><Heading3 size={14} /></button>
-            <button type="button" onClick={() => execFormat('insertUnorderedList')} title="Bullet List"><List size={14} /></button>
-            <button type="button" onClick={() => execFormat('insertOrderedList')} title="Numbered List"><ListOrdered size={14} /></button>
+            <select
+              className="rte-block-select"
+              value={blockFormat}
+              onMouseDown={saveSelection}
+              onChange={handleBlockChange}
+              title="Text style"
+              aria-label="Text style"
+            >
+              <option value="h1">Heading 1</option>
+              <option value="h2">Heading 2</option>
+              <option value="h3">Heading 3</option>
+              <option value="h4">Heading 4</option>
+              <option value="p">Normal</option>
+            </select>
+            <span className="rte-toolbar-divider" />
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execFormat('bold')} title="Bold"><Bold size={14} /></button>
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execFormat('italic')} title="Italic"><Italic size={14} /></button>
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execFormat('underline')} title="Underline"><Underline size={14} /></button>
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execFormat('strikeThrough')} title="Strikethrough"><Strikethrough size={14} /></button>
+            <span className="rte-toolbar-divider" />
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execFormat('insertOrderedList')} title="Numbered List"><ListOrdered size={14} /></button>
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execFormat('insertUnorderedList')} title="Bullet List"><List size={14} /></button>
+            <span className="rte-toolbar-divider" />
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execFormat('formatBlock', '<blockquote>')} title="Quote"><Quote size={14} /></button>
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => execFormat('formatBlock', '<pre>')} title="Code Block"><Code size={14} /></button>
           </div>
           <div
             ref={visualRef}
@@ -344,8 +404,9 @@ export default function RichTextEditor({
             contentEditable
             suppressContentEditableWarning
             data-placeholder={placeholder}
-            onMouseUp={saveSelection}
-            onKeyUp={saveSelection}
+            onMouseUp={() => { saveSelection(); detectBlockFormat(); }}
+            onKeyUp={() => { saveSelection(); detectBlockFormat(); }}
+            onFocus={detectBlockFormat}
             onInput={syncHtml}
           />
         </>
