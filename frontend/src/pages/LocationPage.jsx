@@ -255,7 +255,7 @@ export default function LocationPage() {
                   {location.aboutTitle || `Best Chiropractors & Spine Care in ${location.name}`}
                 </h2>
                 {location.aboutContent ? (
-                  <div dangerouslySetInnerHTML={{ __html: location.aboutContent }} />
+                  <div className="seo-rich-html" dangerouslySetInnerHTML={{ __html: location.aboutContent }} />
                 ) : (
                   <>
                     <p>
@@ -270,12 +270,6 @@ export default function LocationPage() {
                     </p>
                   </>
                 )}
-                {location.seoContent && (
-                  <div
-                    style={{ marginTop: '0.85rem' }}
-                    dangerouslySetInnerHTML={{ __html: location.seoContent }}
-                  />
-                )}
               </div>
               {(location.aboutImage || location.overviewImage) && (
                 <div className="seo-3d-pedestal">
@@ -288,6 +282,12 @@ export default function LocationPage() {
                 </div>
               )}
             </article>
+
+            {location.seoContent && (
+              <article className="seo-block seo-rich-html">
+                <div dangerouslySetInnerHTML={{ __html: location.seoContent }} />
+              </article>
+            )}
 
             <article id="loc-specialties" className="seo-block">
               <h2>Chiropractic &amp; Injury Specialties in {location.name}</h2>
