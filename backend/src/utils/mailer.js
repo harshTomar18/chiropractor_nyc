@@ -6,13 +6,16 @@ function getTransporter() {
   if (transporter) return transporter;
   if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
     const port = Number(process.env.SMTP_PORT) || 587;
+    const isGmail = String(process.env.SMTP_HOST || '').toLowerCase().includes('gmail');
     transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port,
       secure: port === 465,
       auth: {
         user: process.env.SMTP_USER,
-        pass: String(process.env.SMTP_PASS).replace(/[\s-]+/g, ''),
+        pass: isGmail
+          ? String(process.env.SMTP_PASS).replace(/[\s-]+/g, '')
+          : String(process.env.SMTP_PASS),
       },
     });
   } else {
@@ -33,7 +36,7 @@ export async function verifySmtpConnection() {
 export async function sendEmail({ to, cc, bcc, replyTo, subject, html, text }) {
   try {
     const mailOptions = {
-      from: process.env.SMTP_FROM || 'chiropractorsnyc.co <noreply@chiropractorsnearme.co>',
+      from: process.env.SMTP_FROM || 'chiropractornyc.co <info@chiropractorsnearme.co>',
       to,
       subject,
       html,
