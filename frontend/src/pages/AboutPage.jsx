@@ -67,8 +67,9 @@ export default function AboutPage() {
               </span>
             </h1>
             <p className="subpage-lead">
-              {hero.description ||
-                'Chiropractor NYC is an independent provider directory connecting New Yorkers and injured workers with licensed chiropractors and spine specialists across New York.'}
+              {hero.description && !hero.description.startsWith('We connect New Yorkers and injured workers')
+                ? hero.description
+                : 'Discover chiropractic care across New York. Explore clinics and find the right fit for your healthcare needs.'}
             </p>
             <div className="subpage-actions">
               <Link to="/doctors" className="btn btn-dark">

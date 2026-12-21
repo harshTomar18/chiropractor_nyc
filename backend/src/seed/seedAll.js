@@ -569,10 +569,10 @@ async function runSeed() {
           visible: true,
           surface: 'surface-ivory',
           eyebrow: 'About Chiropractor NYC',
-          heading: 'Precision Spine & Injury Care,',
+          heading: 'Chiropractor NYC Directory,',
           headingAccent: 'Built for New York.',
           description:
-            'We connect New Yorkers and injured workers with board-certified spine, orthopedic, neurology, pain management, and physical therapy specialists in calm, modern clinics.',
+            'Discover chiropractic care across New York. Explore clinics and find the right fit for your healthcare needs.',
           images: [{ url: '/images/about-spine-3d.jpg', alt: '3D spine care model' }],
         },
       ],
