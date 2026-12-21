@@ -79,7 +79,11 @@ export default function HomePage() {
   const journeyItems =
     journeySec.items?.length && !hasLegacyJourney ? journeySec.items : JOURNEY_STEPS;
   const hasLegacyStats = networkSec.items?.some(
-    (it) => String(it.value || '').includes('96%') || String(it.label || '').includes('Non-Surgical')
+    (it) =>
+      String(it.value || '').includes('96%') ||
+      String(it.value || '').includes('18,400') ||
+      String(it.label || '').includes('Non-Surgical') ||
+      String(it.label || '').includes('Patients Treated')
   );
   const networkItems =
     networkSec.items?.length && !hasLegacyStats ? networkSec.items : NETWORK_STATS;

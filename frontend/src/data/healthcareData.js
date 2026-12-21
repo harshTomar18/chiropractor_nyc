@@ -602,10 +602,10 @@ export const TESTIMONIALS = [
 ];
 
 export const NETWORK_STATS = [
-  { value: '18,400+', label: 'NYC Patients Treated' },
-  { value: '8', label: 'NYC & Westchester Clinics' },
+  { value: '50+', label: 'Listed Chiropractors' },
+  { value: '8', label: 'NY Coverage Regions' },
   { value: 'Direct', label: 'Doctor Connection' },
-  { value: '< 24h', label: 'Average Specialist Access' },
+  { value: 'Free', label: 'Directory Search' },
 ];
 
 export const INSURANCE_DATA = {
