@@ -28,7 +28,7 @@ async function main() {
     name: l.name,
     borough: l.borough,
     heroEyebrow: l.zipRange ? `${l.borough} · ZIP ${l.zipRange}` : l.borough,
-    heroHeading: `Chiropractors in ${l.name}`,
+    heroHeading: `Chiropractor in ${l.name}`,
     heroDescription:
       l.heroDescription ||
       `Browse licensed chiropractors and spine specialists listed in ${l.name}.`,
@@ -53,10 +53,10 @@ async function main() {
       'Workplace & Lifting Strains',
       'Shoulder, Knee & Joint Pain',
     ],
-    providersHeading: `Chiropractors Listed in ${l.name}`,
+    providersHeading: `Chiropractors in ${l.name}`,
     providersDescription: `Independent chiropractors and spine specialists listed in ${l.name}.`,
     aboutEyebrow: 'Directory Coverage',
-    aboutTitle: `Chiropractic & Injury Care Directory in ${l.name}`,
+    aboutTitle: `Best Chiropractors & Spine Care in ${l.name}`,
     aboutImage: l.overviewImage || l.heroImage || '',
     aboutContent:
       l.aboutContent ||
@@ -87,8 +87,8 @@ async function main() {
     order: i,
     isActive: true,
     seo: {
-      metaTitle: `Chiropractor in ${l.name} | Chiropractor NYC Directory`,
-      metaDescription: `Find licensed chiropractors in ${l.name} (${l.address}). Compare credentials, conditions treated, accepted insurance, and patient reviews.`,
+      metaTitle: `Chiropractor in ${l.name}, NY | Chiropractor NYC`,
+      metaDescription: `Find top-rated chiropractors in ${l.name} (${l.address}). Compare credentials, conditions treated, accepted insurance, and Google reviews.`,
       canonicalUrl: `https://chiropractornyc.co/chiropractor-in-${l.slug}`,
       localBusinessSchema: true,
       faqSchema: true,

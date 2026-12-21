@@ -188,8 +188,8 @@ export async function renderFrontendSsr(req, res, next) {
         if (!loc) statusCode = 404;
         else {
           routeSeo = loc.seo || {};
-          fallbackTitle = `${loc.name} Clinic | Chiropractor NYC`;
-          fallbackDesc = loc.address;
+          fallbackTitle = `Chiropractor in ${loc.name}, NY | Chiropractor NYC`;
+          fallbackDesc = `Find top-rated chiropractors in ${loc.name} (${loc.address}). Compare credentials, Google reviews, accepted insurance, and request an appointment.`;
           schemaExtra.push({
             '@context': 'https://schema.org',
             '@type': 'LocalBusiness',

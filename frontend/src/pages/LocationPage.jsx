@@ -57,11 +57,11 @@ export default function LocationPage() {
   usePageSEO({
     title: location
       ? location.seo?.metaTitle ||
-        `Chiropractor & Injury Doctors in ${location.name} (${location.borough}) | Chiropractor NYC`
+        `Chiropractor in ${location.name}, NY | Chiropractor NYC`
       : '404 Page Not Found | Chiropractor NYC',
     description: location
       ? location.seo?.metaDescription ||
-        `Visit Chiropractor NYC in ${location.name} at ${location.address}. Spine care, pain management, Workers' Comp & No-Fault doctors. Transit: ${location.transit}.`
+        `Find top-rated chiropractors in ${location.name} (${location.address}). Compare credentials, Google reviews, accepted insurance, and request an appointment.`
       : '',
     canonicalUrl: location?.seo?.canonicalUrl,
     canonicalPath: location ? locationPath(location.slug) : '',
@@ -92,16 +92,16 @@ export default function LocationPage() {
       a: `Our ${location.name} clinic is located at ${location.address}. Convenient transit access includes ${location.transit}.`,
     },
     {
-      q: `Do you accept Workers’ Compensation and No-Fault insurance at ${location.name}?`,
-      a: `Yes. Our ${location.name} team handles NY Workers’ Compensation, motor vehicle No-Fault (PIP), and major PPO plans with pre-visit verification.`,
+      q: `Do chiropractors in ${location.name} accept Workers’ Compensation and No-Fault insurance?`,
+      a: `Many independent clinics listed in ${location.name} accept NY Workers’ Compensation, motor vehicle No-Fault (PIP), Medicare, Medicaid, and major PPO plans. Check each chiropractor’s profile for accepted insurance.`,
     },
     {
-      q: `Can I book a same-day appointment in ${location.borough}?`,
-      a: `Yes. We reserve daily acute-injury and spine evaluation slots at ${location.name} (${location.hours}). Submit an appointment request online with your preferred specialist.`,
+      q: `How do I book an appointment with a chiropractor in ${location.name}?`,
+      a: `Choose any listed chiropractor in ${location.name} (${location.hours}) to view their profile, read Google reviews, or submit an appointment request online.`,
     },
     {
-      q: `What specialties are available at the ${location.name} location?`,
-      a: `Patients have access to Chiropractic, Pain Management, Physical Therapy, Orthopedic, Neurology, and Accident Injury care coordinated across our NYC network.`,
+      q: `What conditions do chiropractors in ${location.name} treat?`,
+      a: `Listed chiropractors in ${location.name} evaluate back pain, neck pain, sciatica, herniated discs, migraines, sports injuries, and auto or workplace injuries.`,
     },
   ];
 
@@ -114,18 +114,17 @@ export default function LocationPage() {
               <ArrowLeft size={16} /> All NYC Locations
             </Link>
             <span className="eyebrow eyebrow--dark">
-              {location.borough} · Chiropractor NYC
+              {location.heroEyebrow || `${location.borough} · Chiropractor NYC`}
             </span>
             <h1 className="subpage-title">
-              Spine &amp; Injury Specialists in{' '}
+              Chiropractor in{' '}
               <span className="editorial-serif subpage-title-accent">
                 {location.name}
               </span>
             </h1>
             <p className="subpage-lead">
-              Access board-certified chiropractors, orthopedic physicians, pain
-              management doctors, and physical therapists serving {location.name} and
-              surrounding {location.borough} neighborhoods.
+              {location.heroDescription ||
+                `Find licensed chiropractors in ${location.name} (${location.address}) for back pain, neck pain, sciatica, herniated discs, sports injuries, and auto or work accident care.`}
             </p>
             <div className="subpage-meta">
               <span>
@@ -238,7 +237,7 @@ export default function LocationPage() {
             >
               <div>
                 <h2>
-                  {location.aboutTitle || `Chiropractic, Spine & Injury Care in ${location.name}`}
+                  {location.aboutTitle || `Best Chiropractors & Spine Care in ${location.name}`}
                 </h2>
                 {location.aboutContent ? (
                   <div dangerouslySetInnerHTML={{ __html: location.aboutContent }} />
@@ -353,9 +352,9 @@ export default function LocationPage() {
         <div className="container">
           <div className="subpage-section-head">
             <div>
-              <span className="eyebrow eyebrow--dark">Clinic Team</span>
+              <span className="eyebrow eyebrow--dark">Chiropractor NYC Directory</span>
               <h2 className="subpage-h2" style={{ marginBottom: 0 }}>
-                Practicing Specialists at {location.name}
+                {location.providersHeading || `Chiropractors in ${location.name}`}
               </h2>
             </div>
             <Link to="/doctors" className="btn btn-outline-dark">
