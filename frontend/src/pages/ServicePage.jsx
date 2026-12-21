@@ -96,6 +96,7 @@ export default function ServicePage() {
   const matchingDoctors = [...exactMatches, ...keywordMatches];
 
   const heroImage = service.image || '/images/about-spine-3d.jpg';
+  const cleanDuration = String(service.duration || 'Initial consultation').replace(/30[–-]45\s*min\s*|45[\s-]*min(?:ute)?s?\s*/gi, 'Initial ');
 
   const faqs = service.faqs?.length
     ? service.faqs
@@ -136,14 +137,14 @@ export default function ServicePage() {
               </span>
             </h1>
             <p className="subpage-lead">{service.description}</p>
-            <div className="subpage-meta">
+            {/* <div className="subpage-meta">
               <span>
-                <Clock size={16} /> {service.duration}
+                <Clock size={16} /> {cleanDuration}
               </span>
               <span>
                 <ShieldCheck size={16} /> {service.trustText || 'Workers’ Comp · No-Fault · PPO'}
               </span>
-            </div>
+            </div> */}
             <div className="subpage-actions">
               <Link to="/doctors" className="btn btn-dark">
                 Find a Specialist <ArrowUpRight size={16} />
@@ -275,7 +276,7 @@ export default function ServicePage() {
               ) : (
                 <>
                   <p>
-                    Every new patient begins with an unhurried {service.duration} led by a
+                    Every new patient begins with an unhurried led by a
                     board-certified specialist. We review your injury timeline, perform range-of-motion
                     and neurological checks, and outline clear recovery milestones.
                   </p>

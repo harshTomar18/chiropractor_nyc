@@ -26,7 +26,7 @@ const specialtySchema = new mongoose.Schema(
     category: { type: String, trim: true, default: 'Specialty Care' },
     tagline: { type: String, trim: true, default: '' },
     description: { type: String, trim: true, default: '' },
-    duration: { type: String, trim: true, default: '45 min consultation' },
+    duration: { type: String, trim: true, default: 'Initial consultation' },
     heroEyebrow: { type: String, trim: true, default: '' },
     heroHeading: { type: String, trim: true, default: '' },
     heroAccent: { type: String, trim: true, default: 'in New York City' },

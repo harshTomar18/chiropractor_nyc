@@ -70,7 +70,7 @@ function localFallbackTriage(question, preferredLocation) {
     specialtySlug,
     nextSteps: [
       'Avoid movements that sharply reproduce radiating pain or numbness.',
-      'Schedule a 45-minute biomechanical evaluation for targeted decompression or mobilization.',
+      'Request an appointment with a licensed chiropractor for an in-person evaluation.',
     ],
     doctors: ranked.slice(0, 5),
     source: 'local',

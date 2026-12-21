@@ -387,11 +387,11 @@ async function runSeed() {
           () => 'Targeted orthopedic testing, kinetic-chain screening, and personalized non-surgical care.'
         ),
         evaluationHeading: `What to Expect During Your First ${s.name} Visit`,
-        evaluationContent: `<p>Every new patient begins with an unhurried ${s.duration || '45 min consultation'} led by a board-certified specialist. We review your injury timeline, perform range-of-motion and neurological checks, and outline clear recovery milestones.</p><p>When diagnostic imaging such as MRI or digital X-rays are indicated, our integrated Imaging Centre coordinates fast turnaround directly with your treating doctor.</p>`,
+        evaluationContent: `<p>Every new patient begins with an ${s.duration || 'initial consultation'} led by a licensed specialist. Your doctor reviews your injury timeline, performs range-of-motion and neurological checks, and outlines next steps.</p>`,
         insuranceHeading: 'Workers’ Compensation, No-Fault (PIP) & Insurance Coverage',
         insuranceContent: '<p>We handle pre-visit benefit verification for <strong>New York Workers’ Compensation</strong>, <strong>No-Fault Auto Injury (PIP)</strong>, major PPO plans, and HSA/FSA accounts. Our administrative team prepares state-compliant clinical notes and coordinates directly with carriers so you can focus on recovery.</p>',
         steps: [
-          { step: '01', title: 'Diagnostic Evaluation', body: `Unhurried ${s.duration || '45 min consultation'} with orthopedic and neurological screening.` },
+          { step: '01', title: 'Diagnostic Evaluation', body: `Thorough ${s.duration || 'initial consultation'} with orthopedic and neurological screening.` },
           { step: '02', title: 'Targeted Care Plan', body: 'Personalized non-surgical treatment combining precision mobilization and decompression.' },
           { step: '03', title: 'Progressive Recovery', body: 'Measurable strength, mobility, and return-to-work milestones.' },
         ],
@@ -406,7 +406,7 @@ async function runSeed() {
           },
           {
             q: `What happens during my first ${s.name} appointment?`,
-            a: `Your initial ${s.duration || '45 min consultation'} includes a detailed injury history, orthopedic and neurological examination, movement screening, and a clear, personalized non-surgical treatment roadmap.`,
+            a: `Your ${s.duration || 'initial consultation'} includes a detailed injury history, orthopedic and neurological examination, movement screening, and a clear care plan recommended by your doctor.`,
           },
           {
             q: `How quickly can I book a ${s.name} visit near me?`,
