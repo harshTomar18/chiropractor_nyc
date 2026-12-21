@@ -29,8 +29,8 @@ const PILLARS = [
   },
   {
     icon: Award,
-    title: 'Evidence-Based Listings',
-    desc: 'Compare providers offering non-surgical spinal decompression, precision adjustments, and progressive return-to-work rehabilitation.',
+    title: 'Compare Clinic Profiles',
+    desc: 'Discover chiropractic clinics across New York, explore their services, get to know their practitioners, and compare clinic profiles to find the right fit for your needs.',
   },
 ];
 
