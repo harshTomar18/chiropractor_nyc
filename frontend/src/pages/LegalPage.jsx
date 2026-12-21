@@ -22,7 +22,7 @@ export default function LegalPage({ type = 'privacy' }) {
       <section className="subpage-body surface-ivory">
         <div className="container subpage-legal">
           {isPrivacy ? (
-            <div className="legal-policy-content" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '72ch', lineHeight: 1.7 }}>
+            <div className="legal-policy-content" style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', width: '100%', lineHeight: 1.75 }}>
               <p><strong>Last updated:</strong> December 15, 2026</p>
               <p>
                 This policy explains what information <strong>chiropractornyc.co</strong> (&ldquo;Chiropractor NYC&rdquo; or &ldquo;the website&rdquo;) collects, why, and what you can do about it. Chiropractor NYC is a free directory that connects people with independent chiropractors. It is not a medical practice.
@@ -117,7 +117,7 @@ export default function LegalPage({ type = 'privacy' }) {
               </p>
             </div>
           ) : (
-            <div className="legal-policy-content" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '72ch', lineHeight: 1.7 }}>
+            <div className="legal-policy-content" style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', width: '100%', lineHeight: 1.75 }}>
               <p><strong>Last updated:</strong> December 15, 2026</p>
               <p>
                 These terms apply when you use <strong>chiropractornyc.co</strong> (&ldquo;Chiropractor NYC&rdquo; or &ldquo;the website&rdquo;). By using the website or sending a form, you agree to them. If you do not agree, please do not use the website.

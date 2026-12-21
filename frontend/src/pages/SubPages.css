@@ -408,12 +408,30 @@
 }
 
 .subpage-legal {
-  max-width: 68ch;
+  max-width: 1120px;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
   color: var(--text-dark);
   line-height: 1.75;
+}
+
+.subpage-legal ul {
+  padding-left: 1.35rem;
+  margin: 0.25rem 0 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.subpage-legal h2 {
+  margin: 0.85rem 0 0.15rem;
+  font-size: 1.28rem;
+  color: var(--text-dark);
+}
+
+.subpage-legal p {
+  margin: 0;
 }
 
 .subpage-card-title {
