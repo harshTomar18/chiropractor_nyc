@@ -77,9 +77,23 @@ export default function ServicePage() {
     );
   }
 
+  const specTerm = String(service.name || '').toLowerCase().trim();
+  const specSlugLower = String(service.slug || '').toLowerCase().trim();
   const exactMatches = allDocs.filter((d) => d.specialtySlug === service.slug);
-  const matchingDoctors =
-    exactMatches.length > 0 ? exactMatches : allDocs.slice(0, 2);
+  const keywordMatches = allDocs.filter((d) => {
+    if (d.specialtySlug === service.slug) return false;
+    const hay = [
+      d.specialty,
+      ...(Array.isArray(d.services) ? d.services : []),
+      ...(Array.isArray(d.conditionsTreated) ? d.conditionsTreated : []),
+      ...(Array.isArray(d.procedures) ? d.procedures : []),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return (specTerm && hay.includes(specTerm)) || (specSlugLower && hay.includes(specSlugLower.replace(/-/g, ' ')));
+  });
+  const matchingDoctors = [...exactMatches, ...keywordMatches];
 
   const heroImage = service.image || '/images/about-spine-3d.jpg';
 
@@ -330,12 +344,21 @@ export default function ServicePage() {
                 {service.name} Doctors in NYC
               </h2>
             </div>
-            <Link to="/doctors" className="btn btn-outline-dark">
+            <Link to={`/doctors?specialty=${encodeURIComponent(service.slug)}`} className="btn btn-outline-dark">
               View All Doctors <ArrowUpRight size={15} />
             </Link>
           </div>
 
-          <div className="pro-doctors-grid" style={{ marginTop: '1.5rem' }}>
+          {matchingDoctors.length === 0 ? (
+            <div className="pro-doc-empty" style={{ marginTop: '1.5rem' }}>
+              No specialists are listed under {service.name} yet.{' '}
+              <Link to="/doctors" style={{ fontWeight: 600, textDecoration: 'underline' }}>
+                Browse all listed doctors
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="pro-doctors-grid" style={{ marginTop: '1.5rem' }}>
             {matchingDoctors.slice(0, 9).map((doc) => (
               <article key={doc.id} className="pro-doc-card">
                 <div className="pro-doc-card__top-bar">
@@ -386,10 +409,11 @@ export default function ServicePage() {
               </article>
             ))}
           </div>
+          )}
 
           {matchingDoctors.length > 9 && (
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.75rem' }}>
-              <Link to="/doctors" className="btn btn-dark">
+              <Link to={`/doctors?specialty=${encodeURIComponent(service.slug)}`} className="btn btn-dark">
                 View All {matchingDoctors.length} Doctors <ArrowUpRight size={15} />
               </Link>
             </div>
@@ -418,14 +442,6 @@ export default function ServicePage() {
               </Link>
             ))}
           </div>
-
-          {matchingDoctors.length > 9 && (
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.75rem' }}>
-              <Link to="/doctors" className="btn btn-dark">
-                View All {matchingDoctors.length} Doctors <ArrowUpRight size={15} />
-              </Link>
-            </div>
-          )}
         </div>
       </section>
     </main>

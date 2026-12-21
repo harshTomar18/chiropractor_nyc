@@ -59,7 +59,9 @@ export default function AboutPage() {
             </Link>
             <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'About Chiropractor NYC'}</span>
             <h1 className="subpage-title">
-              {hero.heading || 'Precision Spine & Injury Care,'}{' '}
+              {hero.heading && hero.heading !== 'Precision Spine & Injury Care,'
+                ? hero.heading
+                : 'Chiropractor NYC Directory,'}{' '}
               <span className="editorial-serif subpage-title-accent">
                 {hero.headingAccent || 'Built for New York.'}
               </span>

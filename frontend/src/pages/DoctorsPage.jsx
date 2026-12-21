@@ -228,16 +228,17 @@ export default function DoctorsPage() {
             <Link to="/" className="subpage-back">
               <ArrowLeft size={16} /> Back to Home
             </Link>
-            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'Provider Network'}</span>
+            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'Chiropractor NYC Directory'}</span>
             <h1 className="subpage-title">
-              {hero.heading || 'Board-Certified'}{' '}
+              {hero.heading && hero.heading !== 'Board-Certified' ? hero.heading : 'Find Top Chiropractors'}{' '}
               <span className="editorial-serif subpage-title-accent">
-                {hero.headingAccent || 'NYC Specialists'}
+                {hero.headingAccent && hero.headingAccent !== 'NYC Specialists' ? hero.headingAccent : 'in New York City'}
               </span>
             </h1>
             <p className="subpage-lead">
-              {hero.description ||
-                'Filter by borough, clinical specialty, or treatment focus to find and book your Chiropractor NYC doctor.'}
+              {hero.description && !hero.description.startsWith('Filter by borough, clinical specialty')
+                ? hero.description
+                : 'Browse licensed chiropractors in Manhattan, Brooklyn, Queens, the Bronx, Staten Island, Long Island & Rochester for back pain, neck pain, sciatica, and injury care.'}
             </p>
           </div>
 

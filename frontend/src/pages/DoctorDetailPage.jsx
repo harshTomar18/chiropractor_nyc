@@ -181,14 +181,27 @@ export default function DoctorDetailPage() {
 
   const relatedDoctors = useMemo(() => {
     if (!doctor) return [];
+    const docBorough = (doctor.borough || doctor.location || '').toLowerCase().trim();
     return allDoctors
-      .filter(
-        (d) =>
-          d.id !== doctor.id &&
-          ((doctor.specialtySlug && d.specialtySlug === doctor.specialtySlug) ||
-            (doctor.locationSlug && d.locationSlug === doctor.locationSlug))
-      )
-      .slice(0, 3);
+      .filter((d) => d.id !== doctor.id)
+      .map((d) => {
+        let score = 0;
+        const dLoc = (d.borough || d.location || '').toLowerCase().trim();
+        if (
+          (doctor.locationSlug && d.locationSlug === doctor.locationSlug) ||
+          (docBorough && dLoc && (dLoc.includes(docBorough) || docBorough.includes(dLoc)))
+        ) {
+          score += 2;
+        }
+        if (doctor.specialtySlug && d.specialtySlug === doctor.specialtySlug) {
+          score += 1;
+        }
+        return { doc: d, score };
+      })
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((item) => item.doc);
   }, [doctor, allDoctors]);
 
   usePageSEO({

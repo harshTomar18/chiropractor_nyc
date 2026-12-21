@@ -55,16 +55,17 @@ export default function SpecialtiesPage() {
             <Link to="/" className="subpage-back">
               <ArrowLeft size={16} /> Back to Home
             </Link>
-            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'Clinical Specialties'}</span>
+            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'Chiropractic & Spine Specialties'}</span>
             <h1 className="subpage-title">
               {hero.heading || 'Chiropractor NYC &'}{' '}
               <span className="editorial-serif subpage-title-accent">
-                {hero.headingAccent || 'Injury Specialties'}
+                {hero.headingAccent || 'Spine Care Specialties'}
               </span>
             </h1>
             <p className="subpage-lead">
-              {hero.description ||
-                'Evidence-based chiropractic, orthopedic, neurology, imaging, pain management, and accident care across New York City.'}
+              {hero.description && !hero.description.startsWith('Evidence-based chiropractic, orthopedic')
+                ? hero.description
+                : 'Explore chiropractic adjustments, spinal decompression, sciatica treatment, physical therapy, pain management, and auto or work injury specialists in NYC.'}
             </p>
           </div>
 

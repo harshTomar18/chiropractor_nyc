@@ -81,8 +81,23 @@ export default function LocationPage() {
     );
   }
 
-  const exactDoctors = allDoctors.filter((d) => d.locationSlug === location.slug);
-  const clinicDoctors = exactDoctors.length > 0 ? exactDoctors : allDoctors.slice(0, 2);
+  const matchTerms = [
+    location.slug,
+    location.name,
+    location.borough,
+    ...(Array.isArray(location.nearbyAreas) ? location.nearbyAreas : []),
+  ]
+    .filter(Boolean)
+    .map((t) => String(t).toLowerCase().trim())
+    .filter((t) => t.length >= 4);
+
+  const exactDoctors = allDoctors.filter((d) => {
+    if (d.locationSlug === location.slug) return true;
+    const haystack = [d.location, d.borough, d.clinicInfo].filter(Boolean).join(' ').toLowerCase();
+    if (!haystack) return false;
+    return matchTerms.some((term) => haystack.includes(term));
+  });
+  const clinicDoctors = exactDoctors;
 
   const faqs = location.faqs?.length
     ? location.faqs
@@ -357,12 +372,21 @@ export default function LocationPage() {
                 {location.providersHeading || `Chiropractors in ${location.name}`}
               </h2>
             </div>
-            <Link to="/doctors" className="btn btn-outline-dark">
+            <Link to={`/doctors?location=${encodeURIComponent(location.borough || location.name)}`} className="btn btn-outline-dark">
               View All Doctors <ArrowUpRight size={15} />
             </Link>
           </div>
 
-          <div className="pro-doctors-grid" style={{ marginTop: '1.5rem' }}>
+          {clinicDoctors.length === 0 ? (
+            <div className="pro-doc-empty" style={{ marginTop: '1.5rem' }}>
+              No chiropractors are listed under {location.name} yet.{' '}
+              <Link to="/doctors" style={{ fontWeight: 600, textDecoration: 'underline' }}>
+                Browse all listed chiropractors
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="pro-doctors-grid" style={{ marginTop: '1.5rem' }}>
             {clinicDoctors.slice(0, 9).map((doc) => (
               <article key={doc.id} className="pro-doc-card">
                 <div className="pro-doc-card__top-bar">
@@ -413,10 +437,11 @@ export default function LocationPage() {
               </article>
             ))}
           </div>
+          )}
 
           {clinicDoctors.length > 9 && (
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.75rem' }}>
-              <Link to="/doctors" className="btn btn-dark">
+              <Link to={`/doctors?location=${encodeURIComponent(location.borough || location.name)}`} className="btn btn-dark">
                 View All {clinicDoctors.length} Doctors <ArrowUpRight size={15} />
               </Link>
             </div>
@@ -438,14 +463,6 @@ export default function LocationPage() {
               </Link>
             ))}
           </div>
-
-          {clinicDoctors.length > 9 && (
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.75rem' }}>
-              <Link to="/doctors" className="btn btn-dark">
-                View All {clinicDoctors.length} Doctors <ArrowUpRight size={15} />
-              </Link>
-            </div>
-          )}
         </div>
       </section>
     </main>

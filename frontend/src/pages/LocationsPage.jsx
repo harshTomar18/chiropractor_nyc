@@ -49,20 +49,23 @@ export default function LocationsPage() {
             <Link to="/" className="subpage-back">
               <ArrowLeft size={16} /> Back to Home
             </Link>
-            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'New York Metro Network'}</span>
+            <span className="eyebrow eyebrow--dark">{hero.eyebrow || 'Chiropractor NYC Directory'}</span>
             <h1 className="subpage-title">
-              {hero.heading || 'Eight Clinics Across'}{' '}
+              {hero.heading && hero.heading !== 'Eight Clinics Across'
+                ? hero.heading
+                : 'Chiropractors Across'}{' '}
               <span className="editorial-serif subpage-title-accent">
                 {hero.headingAccent || 'New York.'}
               </span>
             </h1>
             <p className="subpage-lead">
-              {hero.description ||
-                'Architectural Chiropractor NYC clinics across Manhattan, Brooklyn, Queens, Bronx, Staten Island, and Westchester with same-day availability.'}
+              {hero.description && !hero.description.startsWith('Architectural Chiropractor NYC clinics')
+                ? hero.description
+                : 'Find licensed chiropractors in Manhattan, Brooklyn, Queens, the Bronx, Staten Island, Long Island, Rochester, and Jamaica Queens.'}
             </p>
             <div className="subpage-meta">
               <span>
-                <MapPin size={16} /> 6 NYC Metro Boroughs
+                <MapPin size={16} /> 8 NY Coverage Regions
               </span>
               <span>
                 <ShieldCheck size={16} /> Workers’ Comp · No-Fault · PPO
@@ -116,7 +119,7 @@ export default function LocationsPage() {
                       <MapPin size={18} aria-hidden="true" />
                     </div>
                     <div>
-                      <span className="pro-spec-card__code">{loc.borough}</span>
+                      <span className="pro-spec-card__code">Chiropractor in  {loc.borough}</span>
                       <h2 className="pro-spec-card__name">{loc.name}</h2>
                     </div>
                   </div>
