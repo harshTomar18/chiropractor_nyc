@@ -134,60 +134,63 @@ export default function BlogDetailPage() {
               />
             )}
 
-            <section className="blog-article__section">
-              <h2 className="blog-widget__title blog-widget__title--lg">
-                Common Conditions Evaluated
-              </h2>
-              <p className="blog-article__p">
-                Even in low-force incidents or gradual desk strain, your musculoskeletal
-                system can experience localized inflammation. Listed specialists commonly evaluate:
-              </p>
+            {Array.isArray(post.conditions) && post.conditions.length > 0 && (
+              <section className="blog-article__section">
+                <h2 className="blog-widget__title blog-widget__title--lg">
+                  {post.conditionsHeading || 'Common Conditions Evaluated'}
+                </h2>
+                {post.conditionsIntro && (
+                  <p className="blog-article__p">{post.conditionsIntro}</p>
+                )}
 
-              <div className="blog-injury-grid">
-                {INJURY_ICONS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.label} className="blog-injury-box">
-                      <div className="blog-injury-box__icon">
-                        <Icon size={20} aria-hidden="true" />
+                <div className="blog-injury-grid">
+                  {post.conditions.map((cond, idx) => {
+                    const Icon = INJURY_ICONS[idx % INJURY_ICONS.length].icon;
+                    return (
+                      <div key={cond} className="blog-injury-box">
+                        <div className="blog-injury-box__icon">
+                          <Icon size={20} aria-hidden="true" />
+                        </div>
+                        <span>{cond}</span>
                       </div>
-                      <span>{item.label}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
-            <section className="blog-article__section">
-              <h2 className="blog-widget__title blog-widget__title--lg">
-                Benefits of Early Specialist Evaluation
-              </h2>
-              <ul className="blog-benefits-list">
-                {(post.highlights || []).map((h) => (
-                  <li key={h}>
-                    <CheckCircle2 size={17} aria-hidden="true" />
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {Array.isArray(post.highlights) && post.highlights.length > 0 && (
+              <section className="blog-article__section">
+                <h2 className="blog-widget__title blog-widget__title--lg">
+                  {post.benefitsHeading || 'Benefits of Early Specialist Evaluation'}
+                </h2>
+                <ul className="blog-benefits-list">
+                  {post.highlights.map((h) => (
+                    <li key={h}>
+                      <CheckCircle2 size={17} aria-hidden="true" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             <div className="blog-cta-banner">
               <div className="blog-cta-banner__icon">
                 <ShieldCheck size={24} aria-hidden="true" />
               </div>
               <div className="blog-cta-banner__copy">
-                <h3>Take the Right Step for Your Recovery</h3>
+                <h3>{post.ctaHeading || 'Find the Right Chiropractor for Your Needs'}</h3>
                 <p>
-                  Don’t wait for stiffness or radiating pain to worsen. Schedule a
-                  evaluation with a licensed NYC chiropractor or specialist.
+                  {post.ctaDescription ||
+                    'Compare licensed NYC chiropractors, check accepted insurance, and request an appointment through our directory.'}
                 </p>
               </div>
               <Link
-                to="/doctors"
+                to={post.ctaButtonUrl || '/doctors'}
                 className="btn btn-dark"
               >
-                Find a Specialist
+                {post.ctaButtonText || 'Find a Specialist'}
               </Link>
             </div>
           </article>

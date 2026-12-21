@@ -24,6 +24,13 @@ const EMPTY_BLOG = {
   featuredImage: '',
   imageAlt: '',
   highlights: [],
+  conditionsHeading: 'Common Conditions Evaluated',
+  conditionsIntro: '',
+  benefitsHeading: 'Benefits of Early Specialist Evaluation',
+  ctaHeading: 'Find the Right Chiropractor for Your Needs',
+  ctaDescription: 'Compare licensed NYC chiropractors, check accepted insurance, and request an appointment through our directory.',
+  ctaButtonText: 'Find a Specialist',
+  ctaButtonUrl: '/doctors',
   content: '',
   status: 'published',
   seo: { articleSchema: true },
@@ -236,6 +243,79 @@ export default function BlogsPage() {
                     onChange={(content) => setEditing({ ...editing, content })}
                     quickLinks={interlinkOptions}
                   />
+                </div>
+
+                <div className="field-grid" style={{ paddingTop: '0.75rem', borderTop: '1px solid rgba(26,24,22,0.08)' }}>
+                  <div className="field full">
+                    <label>Key Takeaways / Benefits List (one bullet per line — hidden if empty)</label>
+                    <textarea
+                      rows={4}
+                      value={(editing.highlights || []).join('\n')}
+                      onChange={(e) =>
+                        setEditing({
+                          ...editing,
+                          highlights: e.target.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+                        })
+                      }
+                      placeholder="Enter key takeaways, one per line..."
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Benefits Section Heading</label>
+                    <input
+                      value={editing.benefitsHeading || ''}
+                      onChange={(e) => setEditing({ ...editing, benefitsHeading: e.target.value })}
+                      placeholder="Benefits of Early Specialist Evaluation"
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Conditions Section Heading (uses Related Conditions)</label>
+                    <input
+                      value={editing.conditionsHeading || ''}
+                      onChange={(e) => setEditing({ ...editing, conditionsHeading: e.target.value })}
+                      placeholder="Common Conditions Evaluated"
+                    />
+                  </div>
+                  <div className="field full">
+                    <label>Conditions Section Intro</label>
+                    <input
+                      value={editing.conditionsIntro || ''}
+                      onChange={(e) => setEditing({ ...editing, conditionsIntro: e.target.value })}
+                      placeholder="Optional short intro above the Related Conditions grid..."
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Bottom CTA Heading</label>
+                    <input
+                      value={editing.ctaHeading || ''}
+                      onChange={(e) => setEditing({ ...editing, ctaHeading: e.target.value })}
+                      placeholder="Find the Right Chiropractor for Your Needs"
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Bottom CTA Button Text</label>
+                    <input
+                      value={editing.ctaButtonText || ''}
+                      onChange={(e) => setEditing({ ...editing, ctaButtonText: e.target.value })}
+                      placeholder="Find a Specialist"
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Bottom CTA Button URL</label>
+                    <input
+                      value={editing.ctaButtonUrl || ''}
+                      onChange={(e) => setEditing({ ...editing, ctaButtonUrl: e.target.value })}
+                      placeholder="/doctors"
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Bottom CTA Description</label>
+                    <input
+                      value={editing.ctaDescription || ''}
+                      onChange={(e) => setEditing({ ...editing, ctaDescription: e.target.value })}
+                      placeholder="Compare licensed NYC chiropractors and request an appointment..."
+                    />
+                  </div>
                 </div>
               </div>
             )}
