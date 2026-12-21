@@ -117,7 +117,7 @@ const appointmentSchema = new mongoose.Schema(
     },
     source: {
       type: String,
-      enum: ['modal', 'book-page', 'ai-assistant', 'external_google_places'],
+      enum: ['modal', 'book-page', 'ai-assistant', 'external_google_places', 'call_button', 'appointment_button', 'call_modal'],
       default: 'modal',
     },
     sourcePage: {

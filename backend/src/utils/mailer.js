@@ -33,10 +33,10 @@ export async function verifySmtpConnection() {
   }
 }
 
-export async function sendEmail({ to, cc, bcc, replyTo, subject, html, text }) {
+export async function sendEmail({ from, to, cc, bcc, replyTo, subject, html, text }) {
   try {
     const mailOptions = {
-      from: process.env.SMTP_FROM || 'chiropractornyc.co <info@chiropractorsnearme.co>',
+      from: from || process.env.SMTP_FROM || 'chiropractornyc.co <info@chiropractorsnearme.co>',
       to,
       subject,
       html,

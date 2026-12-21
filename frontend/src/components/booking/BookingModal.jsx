@@ -111,7 +111,7 @@ export default function BookingModal({
         specialtyName: matchedSpec?.name || '',
         conditions,
         message: message.trim(),
-        source: 'modal',
+        source: callMode ? 'call_button' : 'appointment_button',
         ...(callClickId ? { callClickId } : {}),
       });
       setSubmitted(true);

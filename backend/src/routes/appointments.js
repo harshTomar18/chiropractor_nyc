@@ -211,8 +211,11 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       conditionsText !== 'None specified'
         ? conditionsText
         : appointment.message || 'Chiropractic Consultation';
-    const requestTypeLabel =
-      appointment.source === 'call_modal' ? 'Call Back Request' : 'Appointment';
+    const isCallRequest =
+      appointment.source === 'call_button' ||
+      appointment.source === 'call_modal' ||
+      Boolean(payload.callClickId);
+    const requestTypeLabel = isCallRequest ? 'Call Button' : 'Appointment';
     const safeTelHref = String(appointment.phone || '').replace(/[^\d+]/g, '');
 
     const doctorEmailRows = [
@@ -226,6 +229,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
         'Email',
         `<a href="mailto:${escapeHtml(appointment.email)}" style="color:#0b66c3;text-decoration:none;">${escapeHtml(appointment.email)}</a>`,
       ],
+      ...(appointment.zipCode ? [['ZIP code', escapeHtml(appointment.zipCode)]] : []),
       ...(appointment.preferredDate
         ? [['Preferred date', escapeHtml(appointment.preferredDate)]]
         : []),
@@ -238,10 +242,10 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       <div style="font-family:Arial,Helvetica,sans-serif;background:#f3f6fa;padding:28px 16px;">
         <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(13,34,48,0.06);">
           <div style="padding:18px 24px;background:#ffffff;">
-            <img src="${siteBaseUrl}/uploads/findinjurycare-logo.png" alt="FindInjuryCare.com" style="height:40px;width:auto;display:block;" />
+            <img src="${siteBaseUrl}/New-Logo-findinjury-3.png" alt="FindInjuryCare.com" style="height:40px;width:auto;display:block;" />
           </div>
           <div style="background:#0d477a;padding:20px 24px;color:#ffffff;">
-            <h1 style="margin:0;font-size:21px;font-weight:700;line-height:1.25;">New appointment request</h1>
+            <h1 style="margin:0;font-size:21px;font-weight:700;line-height:1.25;">${isCallRequest ? 'New call request' : 'New appointment request'}</h1>
             <p style="margin:5px 0 0;font-size:14px;color:#dce9f7;">For ${escapeHtml(doctorDisplayName)}</p>
           </div>
           <div style="padding:12px 24px 22px;">
@@ -269,12 +273,13 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
     `;
 
     const doctorPlainText = [
-      `New appointment request — For ${doctorDisplayName}`,
+      `${isCallRequest ? 'New call request' : 'New appointment request'} — For ${doctorDisplayName}`,
       '',
       `Doctor: ${doctorDisplayName}`,
       `Patient name: ${appointment.name}`,
       `Phone: ${appointment.phone}`,
       `Email: ${appointment.email}`,
+      ...(appointment.zipCode ? [`ZIP code: ${appointment.zipCode}`] : []),
       ...(appointment.preferredDate ? [`Preferred date: ${appointment.preferredDate}`] : []),
       `Reason for visit: ${reasonForVisit}`,
       `Request: ${requestTypeLabel}`,
@@ -282,6 +287,8 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       '',
       'Sent by Find Injury Care. This email contains personal details. Please use them only to answer this request.',
     ].join('\n');
+
+    const findInjuryFrom = `Find Injury Care <${process.env.SMTP_USER || 'info@chiropractorsnearme.co'}>`;
 
     await Promise.all([
       sendEmail({
@@ -303,9 +310,10 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
         : Promise.resolve(),
       hasValidDoctorEmail
         ? sendEmail({
+            from: findInjuryFrom,
             to: doctorEmail,
             replyTo: appointment.email,
-            subject: `New appointment request for ${doctorDisplayName} — ${appointment.name}`,
+            subject: `${isCallRequest ? 'New call request' : 'New appointment request'} for ${doctorDisplayName} — ${appointment.name}`,
             html: doctorHtmlTemplate,
             text: doctorPlainText,
           })
