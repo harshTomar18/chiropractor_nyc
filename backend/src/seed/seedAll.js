@@ -410,7 +410,7 @@ async function runSeed() {
           },
           {
             q: `How quickly can I book a ${s.name} visit near me?`,
-            a: 'We offer same-day and next-day appointments across Manhattan, Brooklyn, Queens, Bronx, Staten Island, and Westchester.',
+            a: 'Many listed providers offer same-day and next-day appointments across Manhattan, Brooklyn, Queens, Bronx, Staten Island, and Long Island.',
           },
         ],
         ctaHeading: `Need ${s.name} Near You?`,

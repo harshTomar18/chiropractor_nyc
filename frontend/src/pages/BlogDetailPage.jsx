@@ -140,7 +140,7 @@ export default function BlogDetailPage() {
               </h2>
               <p className="blog-article__p">
                 Even in low-force incidents or gradual desk strain, your musculoskeletal
-                system can experience localized inflammation. Our specialists evaluate:
+                system can experience localized inflammation. Listed specialists commonly evaluate:
               </p>
 
               <div className="blog-injury-grid">

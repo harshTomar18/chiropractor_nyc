@@ -92,7 +92,7 @@ export default function ServicePage() {
     },
     {
       q: `Are Workers’ Compensation and No-Fault (PIP) accepted for ${service.name}?`,
-      a: `Yes. Our NYC Metro clinics coordinate directly with Workers’ Compensation carriers, No-Fault auto insurers, and major PPO plans, providing state-compliant clinical documentation and direct billing.`,
+      a: `Many independent clinics listed in our directory coordinate directly with Workers’ Compensation carriers, No-Fault auto insurers, and major PPO plans, providing state-compliant clinical documentation.`,
     },
     {
       q: `What happens during my first ${service.name} appointment?`,
@@ -100,7 +100,7 @@ export default function ServicePage() {
     },
     {
       q: `How quickly can I book a ${service.name} visit near me?`,
-      a: `We offer same-day and next-day appointments across Manhattan, Brooklyn, Queens, Bronx, Staten Island, and Westchester.`,
+      a: `Many listed specialists offer same-day and next-day appointments across Manhattan, Brooklyn, Queens, Bronx, Staten Island, and Long Island.`,
     },
   ];
 
@@ -168,8 +168,8 @@ export default function ServicePage() {
           </div>
 
           <div className="subpage-dark-card">
-            <span className="eyebrow eyebrow--dark">Clinical Protocol</span>
-            <h2 className="subpage-h2">How We Treat {service.name}</h2>
+            <span className="eyebrow eyebrow--dark">Care Overview</span>
+            <h2 className="subpage-h2">How Listed Specialists Treat {service.name}</h2>
             <ol className="subpage-protocol">
               {(service.protocols || []).map((p, idx) => (
                 <li key={p}>

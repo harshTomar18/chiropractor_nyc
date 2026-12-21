@@ -96,7 +96,7 @@ export default function ExternalInquiryModal({ externalDoctor, onClose }) {
             <MapPin size={14} /> {externalDoctor.name} — {externalDoctor.address}
           </span>
           <span>
-            <ShieldAlert size={14} /> Our care coordinator will verify availability and follow up with you.
+            <ShieldAlert size={14} /> Directory staff will check availability and follow up with you.
           </span>
         </div>
 
@@ -104,12 +104,12 @@ export default function ExternalInquiryModal({ externalDoctor, onClose }) {
           <div className="booking-modal__confirm">
             <CheckCircle2 size={32} className="booking-modal__confirm-icon" />
             <p className="booking-modal__confirm-text">
-              Your inquiry for <strong>{externalDoctor.name}</strong> has been submitted to our care
-              coordination team (<strong>pending admin review</strong>).
+              Your inquiry for <strong>{externalDoctor.name}</strong> has been submitted for
+              directory review (<strong>pending admin review</strong>).
             </p>
             <p className="booking-modal__confirm-sub">
-              This is not a confirmed appointment. Our team will contact you at{' '}
-              <strong>{phone}</strong> or <strong>{email}</strong> to coordinate next steps.
+              This is not a confirmed appointment. You will be contacted at{' '}
+              <strong>{phone}</strong> or <strong>{email}</strong> regarding next steps.
             </p>
             <div className="booking-modal__actions">
               <button type="button" className="btn btn-dark" onClick={onClose}>

@@ -19,26 +19,26 @@ import './SubPages.css';
 const PILLARS = [
   {
     icon: Stethoscope,
-    title: 'Root-Cause Diagnostics',
-    desc: 'Every evaluation pairs orthopedic and neurological testing with kinetic-chain movement analysis rather than quick, cookie-cutter adjustments.',
+    title: 'Root-Cause Focus',
+    desc: 'Connect with chiropractors who pair orthopedic and neurological evaluations with kinetic-chain movement analysis rather than cookie-cutter visits.',
   },
   {
     icon: ShieldCheck,
-    title: 'Collaborative Multidisciplinary Care',
-    desc: 'Our chiropractors, orthopedic specialists, pain physicians, and physical therapists share unified records across all NYC Metro clinics.',
+    title: 'Independent Providers',
+    desc: 'Listed chiropractors, orthopedic specialists, pain physicians, and physical therapists operate independent clinics across New York.',
   },
   {
     icon: Award,
-    title: 'Evidence-Based Outcomes',
-    desc: 'From non-surgical spinal decompression to progressive return-to-work rehab, our protocols prioritize measurable, lasting recovery.',
+    title: 'Evidence-Based Listings',
+    desc: 'Compare providers offering non-surgical spinal decompression, precision adjustments, and progressive return-to-work rehabilitation.',
   },
 ];
 
 const STANDARDS = [
-  '45-minute unhurried initial orthopedic & spinal evaluations',
-  'Same-day and next-day appointments across 6 NYC Metro boroughs',
-  'Direct Workers’ Compensation, No-Fault/PIP, and PPO coordination',
-  'Integrated MRI, digital X-ray, and EMG diagnostic referrals',
+  'Verified provider credentials, specialties & clinic hours',
+  'Directory coverage across NYC boroughs, Long Island & Rochester',
+  'Filter by Workers’ Compensation, No-Fault/PIP & PPO insurance',
+  'Direct appointment request & phone inquiry connections',
 ];
 
 export default function AboutPage() {
@@ -66,25 +66,25 @@ export default function AboutPage() {
             </h1>
             <p className="subpage-lead">
               {hero.description ||
-                'We connect New Yorkers and injured workers with board-certified spine, orthopedic, neurology, pain management, and physical therapy specialists in calm, modern clinics.'}
+                'Chiropractor NYC is an independent provider directory connecting New Yorkers and injured workers with licensed chiropractors and spine specialists across New York.'}
             </p>
             <div className="subpage-actions">
               <Link to="/doctors" className="btn btn-dark">
-                Meet Our Doctors <ArrowUpRight size={16} />
+                Browse Listed Doctors <ArrowUpRight size={16} />
               </Link>
             </div>
             <div className="subpage-trust-bar">
               <div>
-                <strong>18,400+</strong>
-                <span>Patients Treated</span>
+                <strong>Verified</strong>
+                <span>Independent Providers</span>
               </div>
               <div>
-                <strong>{LOCATIONS.length} Clinics</strong>
-                <span>NYC &amp; Westchester</span>
+                <strong>{LOCATIONS.length} Regions</strong>
+                <span>NYC &amp; NY Coverage</span>
               </div>
               <div>
-                <strong>96%</strong>
-                <span>Non-Surgical Recovery</span>
+                <strong>Direct</strong>
+                <span>Appointment Inquiries</span>
               </div>
             </div>
           </div>
@@ -111,15 +111,15 @@ export default function AboutPage() {
           </div>
 
           <div>
-            <span className="eyebrow eyebrow--dark">Our Clinical Standard</span>
+            <span className="eyebrow eyebrow--dark">Directory Standard</span>
             <h2 className="subpage-h2">
-              Beyond Temporary Relief. Built for Long-Term Structural Resilience.
+              Find the Right Chiropractor Without the Guesswork.
             </h2>
             <p className="subpage-text">
-              Traditional clinics often rush patients through five-minute visits that only
-              mask symptoms. At Chiropractor NYC, our multidisciplinary team combines
-              high-resolution biomechanical assessment, targeted spinal decompression, and
-              progressive rehabilitation under one connected network.
+              Chiropractor NYC is an independent healthcare directory—not a medical clinic.
+              We help patients compare licensed chiropractors, read verified Google reviews,
+              check accepted insurance plans, and submit appointment requests directly to
+              independent clinics.
             </p>
             <ul className="subpage-list" style={{ marginTop: '1.35rem' }}>
               {STANDARDS.map((item) => (

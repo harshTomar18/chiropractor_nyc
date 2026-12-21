@@ -315,7 +315,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
     return res.status(201).json({
       ok: true,
       message: isExternal
-        ? 'Inquiry submitted for admin review. Our team will coordinate and follow up with you.'
+        ? 'Inquiry submitted for directory review. You will be contacted with next steps.'
         : 'Appointment request saved successfully.',
       appointment,
     });

@@ -29,9 +29,8 @@ export default function LegalPage({ type = 'privacy' }) {
                 Health Information (PHI).
               </p>
               <p>
-                Information submitted via our appointment scheduling or clinical intake
-                tools is used exclusively for coordinating musculoskeletal evaluation and
-                treatment across our Manhattan and Brooklyn clinics.
+                Information submitted via our directory inquiry or appointment request forms
+                is used exclusively to connect you with the independent provider you selected.
               </p>
             </>
           ) : (

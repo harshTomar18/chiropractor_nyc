@@ -245,15 +245,14 @@ export default function LocationPage() {
                 ) : (
                   <>
                     <p>
-                      Conveniently positioned in <strong>{location.borough}</strong> at{' '}
-                      <strong>{location.address}</strong>, our {location.name} clinic delivers
-                      evidence-based musculoskeletal care for local residents, commuters, and
-                      injured workers.
+                      Covering <strong>{location.borough}</strong> ({location.address}), this
+                      directory connects local residents, commuters, and injured workers with
+                      independent chiropractic practices.
                     </p>
                     <p>
                       Whether you are recovering from a slip-and-fall, auto collision, herniated
-                      disc, or chronic desk posture, our specialists provide 45-minute evaluations
-                      and coordinated rehabilitation without surgical downtime.
+                      disc, or chronic desk posture, listed specialists provide evaluations and
+                      non-surgical rehabilitation options.
                     </p>
                   </>
                 )}

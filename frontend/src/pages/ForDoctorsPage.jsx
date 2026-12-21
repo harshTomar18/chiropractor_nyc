@@ -73,8 +73,8 @@ export default function ForDoctorsPage() {
               <CheckCircle2 size={34} className="booking-confirm__icon" />
               <h2>Application Received</h2>
               <p>
-                Thank you, <strong>{name || 'Doctor'}</strong>. Our clinical network
-                director will review your {specialty} credentials for {borough} and follow
+                Thank you, <strong>{name || 'Doctor'}</strong>. Your directory listing
+                request for {specialty} in {borough} has been received, and we will follow
                 up at <strong>{email}</strong>.
               </p>
             </div>
