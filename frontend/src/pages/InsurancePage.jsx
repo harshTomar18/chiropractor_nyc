@@ -126,9 +126,6 @@ export default function InsurancePage() {
             <Link to="/doctors" className="btn btn-dark">
               Find a Specialist <ArrowUpRight size={16} />
             </Link>
-            <Link to="/contact" className="btn btn-outline-dark">
-              Contact Billing Desk
-            </Link>
           </div>
         </div>
       </section>
