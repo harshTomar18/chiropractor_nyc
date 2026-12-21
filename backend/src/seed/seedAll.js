@@ -769,7 +769,7 @@ async function runSeed() {
       isSystemPage: true,
       seo: {
         metaTitle: 'Privacy Policy | Chiropractor NYC',
-        metaDescription: 'Patient privacy and HIPAA notice for Chiropractor NYC.',
+        metaDescription: 'Privacy policy for Chiropractor NYC.',
         canonicalUrl: 'https://chiropractornyc.co/privacy',
       },
     },
