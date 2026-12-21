@@ -9,6 +9,10 @@ import Location from '../models/Location.js';
 import Page from '../models/Page.js';
 import Specialty from '../models/Specialty.js';
 import WebsiteSettings from '../models/WebsiteSettings.js';
+import {
+  generateSchemaForEntity,
+  parseAndSanitizeCustomSchema,
+} from '../utils/schemaGenerator.js';
 
 const FRONTEND_DIST = path.resolve(process.cwd(), '..', 'frontend', 'dist');
 const SERVER_ENTRY = path.join(FRONTEND_DIST, 'server', 'entry-server.js');
@@ -53,30 +57,21 @@ function buildHeadTags({ seo = {}, fallbackTitle, fallbackDesc, fallbackCanonica
   const ogUrl = (seo.ogUrl || canonicalUrl).replace(/https?:\/\/(www\.)?chiropractor-nyc\.co/gi, 'https://chiropractornyc.co');
   const twitterCard = seo.twitterCard || 'summary_large_image';
 
-  const schemas = [...schemaExtra];
+  const schemas = [];
   if (seo.customSchema) {
     try {
-      const parsedCustom = JSON.parse(
-        seo.customSchema.replace(/https?:\/\/(www\.)?chiropractor-nyc\.co/gi, 'https://chiropractornyc.co')
-      );
-      if (parsedCustom && typeof parsedCustom === 'object' && 'telephone' in parsedCustom) {
-        delete parsedCustom.telephone;
+      const parsedCustom = parseAndSanitizeCustomSchema(seo.customSchema);
+      if (Array.isArray(parsedCustom)) {
+        schemas.push(...parsedCustom);
+      } else if (parsedCustom && typeof parsedCustom === 'object') {
+        schemas.push(parsedCustom);
       }
-      schemas.push(parsedCustom);
     } catch {
       // ignore invalid custom JSON-LD
     }
   }
-  if (!schemas.length || seo.medicalClinicSchema) {
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'MedicalClinic',
-      name: settings?.siteName || 'Chiropractor NYC',
-      url: canonicalUrl,
-      logo: logoUrl,
-      image: ogImage,
-      description: desc,
-    });
+  if (!schemas.length && schemaExtra.length) {
+    schemas.push(...schemaExtra);
   }
 
   const tags = [
@@ -153,6 +148,7 @@ export async function renderFrontendSsr(req, res, next) {
           routeSeo = spec.seo || {};
           fallbackTitle = `${spec.name} | Chiropractor NYC`;
           fallbackDesc = spec.description;
+          schemaExtra.push(...generateSchemaForEntity('specialty', spec, settings));
         }
       } else if (reqPath.startsWith('/doctors/')) {
         let dSlug = reqPath.replace('/doctors/', '').toLowerCase();
@@ -178,6 +174,7 @@ export async function renderFrontendSsr(req, res, next) {
           routeSeo = doc.seo || {};
           fallbackTitle = `${doc.name} — ${doc.specialty} | Chiropractor NYC`;
           fallbackDesc = doc.bio;
+          schemaExtra.push(...generateSchemaForEntity('doctor', doc, settings));
         }
       } else if (reqPath.startsWith('/chiropractor-in-') || reqPath.startsWith('/locations/')) {
         const rawLSlug = reqPath.startsWith('/chiropractor-in-')
@@ -190,12 +187,7 @@ export async function renderFrontendSsr(req, res, next) {
           routeSeo = loc.seo || {};
           fallbackTitle = `Chiropractor in ${loc.name}, NY | Chiropractor NYC`;
           fallbackDesc = `Find top-rated chiropractors in ${loc.name} (${loc.address}). Compare credentials, Google reviews, accepted insurance, and request an appointment.`;
-          schemaExtra.push({
-            '@context': 'https://schema.org',
-            '@type': 'LocalBusiness',
-            name: `Chiropractor NYC — ${loc.name}`,
-            address: loc.address,
-          });
+          schemaExtra.push(...generateSchemaForEntity('location', loc, settings));
         }
       } else if (reqPath.startsWith('/blogs/')) {
         const bSlug = reqPath.replace('/blogs/', '').toLowerCase();
@@ -205,14 +197,7 @@ export async function renderFrontendSsr(req, res, next) {
           routeSeo = post.seo || {};
           fallbackTitle = `${post.title} | Chiropractor NYC`;
           fallbackDesc = post.excerpt;
-          schemaExtra.push({
-            '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: post.title,
-            description: post.excerpt,
-            datePublished: post.publishedAt,
-            author: { '@type': 'Person', name: post.authorName },
-          });
+          schemaExtra.push(...generateSchemaForEntity('blog', post, settings));
         }
       } else {
         const aliasMap = {
@@ -232,6 +217,7 @@ export async function renderFrontendSsr(req, res, next) {
             .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
           routeSeo = page.seo || {};
           fallbackTitle = `${page.title} | Chiropractor NYC`;
+          schemaExtra.push(...generateSchemaForEntity('page', page, settings));
         }
       }
     }

@@ -123,12 +123,43 @@ export default function SeoFieldsEditor({ seo = {}, onChange, slugPreview = '/' 
         </div>
 
         <div className="field full">
-          <label>Custom JSON-LD Schema (optional valid JSON)</label>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, gap: 8, flexWrap: 'wrap' }}>
+            <label style={{ margin: 0 }}>Custom JSON-LD Schema (optional valid JSON)</label>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                const canonical = (seo.canonicalUrl || `https://chiropractornyc.co${slugPreview}`).replace(
+                  /https?:\/\/(www\.)?chiropractor-nyc\.co/gi,
+                  'https://chiropractornyc.co'
+                );
+                const generated = {
+                  '@context': 'https://schema.org',
+                  '@type': slugPreview.startsWith('/doctors/')
+                    ? 'Physician'
+                    : slugPreview.startsWith('/blogs/')
+                    ? 'Article'
+                    : slugPreview.startsWith('/services/')
+                    ? 'MedicalWebPage'
+                    : slugPreview.startsWith('/chiropractor-in-')
+                    ? 'CollectionPage'
+                    : 'WebPage',
+                  name: seo.metaTitle || 'Chiropractor NYC',
+                  url: canonical,
+                  description: seo.metaDescription || '',
+                };
+                update('customSchema', JSON.stringify(generated, null, 2));
+              }}
+            >
+              Auto-Generate Schema
+            </button>
+          </div>
           <textarea
-            rows={3}
+            rows={5}
+            style={{ fontFamily: 'monospace', fontSize: '0.8rem' }}
             value={seo.customSchema || ''}
             onChange={(e) => update('customSchema', e.target.value)}
-            placeholder='{"@context":"https://schema.org","@type":"MedicalClinic"}'
+            placeholder='Leave empty for automatic per-page JSON-LD, or click "Auto-Generate Schema" to customize.'
           />
         </div>
       </div>

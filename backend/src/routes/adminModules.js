@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import AdminUser from '../models/AdminUser.js';
 import BlogPost from '../models/BlogPost.js';
+import Doctor from '../models/Doctor.js';
 import FAQ from '../models/FAQ.js';
 import Location from '../models/Location.js';
 import MasterData from '../models/MasterData.js';
@@ -11,6 +12,10 @@ import WebsiteSettings from '../models/WebsiteSettings.js';
 import { requireAuth, requirePermission, requireRole } from '../middleware/auth.js';
 import { recordAudit } from '../utils/audit.js';
 import { sendEmail } from '../utils/mailer.js';
+import {
+  generateSchemaForEntity,
+  parseAndSanitizeCustomSchema,
+} from '../utils/schemaGenerator.js';
 
 function createCrudRouter(Model, moduleName, listKey, itemKey, sortObj = { updatedAt: -1 }) {
   const r = Router();
@@ -205,26 +210,68 @@ adminSettingsRouter.post('/test-email', requirePermission('settings', 'update'),
 export const adminSeoRouter = Router();
 adminSeoRouter.use(requireAuth);
 
+const SEO_MODEL_MAP = {
+  page: Page,
+  location: Location,
+  specialty: Specialty,
+  blog: BlogPost,
+  doctor: Doctor,
+};
+
 adminSeoRouter.get('/audit', requirePermission('seo', 'read'), async (_req, res, next) => {
   try {
-    const [pages, blogs, locations, specialties] = await Promise.all([
+    const [settings, pages, blogs, locations, specialties, doctors] = await Promise.all([
+      WebsiteSettings.findOne({ key: 'global' }).lean(),
       Page.find().select('title slug status seo').lean(),
-      BlogPost.find().select('title slug status seo').lean(),
-      Location.find().select('name slug seo').lean(),
-      Specialty.find().select('name slug seo').lean(),
+      BlogPost.find().select('title slug excerpt image featuredImage authorName author publishedAt updatedAt status seo').lean(),
+      Location.find().select('name slug borough address heroDescription faqs seo').lean(),
+      Specialty.find().select('name slug description tagline faqs seo').lean(),
+      Doctor.find().select('id name specialty bio clinicInfo location borough image rating googleReviewCount seo').lean(),
     ]);
 
+    const formatAuto = (kind, doc) => JSON.stringify(generateSchemaForEntity(kind, doc, settings), null, 2);
+
     const items = [
-      ...pages.map((p) => ({ kind: 'page', id: p._id, label: p.title, slug: `/${p.slug === 'home' ? '' : p.slug}`, seo: p.seo || {} })),
-      ...blogs.map((b) => ({ kind: 'blog', id: b._id, label: b.title, slug: `/blogs/${b.slug}`, seo: b.seo || {} })),
+      ...pages.map((p) => ({
+        kind: 'page',
+        id: p._id,
+        label: p.title,
+        slug: `/${p.slug === 'home' ? '' : p.slug}`,
+        seo: p.seo || {},
+        autoSchema: formatAuto('page', p),
+      })),
       ...locations.map((l) => ({
         kind: 'location',
         id: l._id,
         label: l.name,
         slug: `/chiropractor-in-${String(l.slug || '').replace(/^chiropractor-in-/i, '')}`,
         seo: l.seo || {},
+        autoSchema: formatAuto('location', l),
       })),
-      ...specialties.map((s) => ({ kind: 'specialty', id: s._id, label: s.name, slug: `/services/${s.slug}`, seo: s.seo || {} })),
+      ...specialties.map((s) => ({
+        kind: 'specialty',
+        id: s._id,
+        label: s.name,
+        slug: `/services/${s.slug}`,
+        seo: s.seo || {},
+        autoSchema: formatAuto('specialty', s),
+      })),
+      ...blogs.map((b) => ({
+        kind: 'blog',
+        id: b._id,
+        label: b.title,
+        slug: `/blogs/${b.slug}`,
+        seo: b.seo || {},
+        autoSchema: formatAuto('blog', b),
+      })),
+      ...doctors.map((d) => ({
+        kind: 'doctor',
+        id: d._id,
+        label: d.name,
+        slug: `/doctors/${d.id}`,
+        seo: d.seo || {},
+        autoSchema: formatAuto('doctor', d),
+      })),
     ];
 
     const titleMap = new Map();
@@ -246,10 +293,103 @@ adminSeoRouter.get('/audit', requirePermission('seo', 'read'), async (_req, res,
       if (d.length > 160) warnings.push('Meta description exceeds 160 chars');
       if (t && titleMap.get(t.toLowerCase()) > 1) warnings.push('Duplicate meta title');
       if (d && descMap.get(d.toLowerCase()) > 1) warnings.push('Duplicate meta description');
-      return { ...item, warnings };
+      const hasCustomSchema = Boolean(item.seo?.customSchema && item.seo.customSchema.trim());
+      return {
+        ...item,
+        schemaStatus: hasCustomSchema ? 'custom' : 'auto',
+        warnings,
+      };
     });
 
     return res.json({ ok: true, items: audited });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+adminSeoRouter.put('/item/:kind/:id', requirePermission('seo', 'update'), async (req, res, next) => {
+  try {
+    const { kind, id } = req.params;
+    const Model = SEO_MODEL_MAP[kind];
+    if (!Model) {
+      return res.status(400).json({ ok: false, error: 'Unsupported SEO entity kind.' });
+    }
+    const existing = await Model.findById(id);
+    if (!existing) {
+      return res.status(404).json({ ok: false, error: 'Record not found.' });
+    }
+
+    const incomingSeo = req.body?.seo || {};
+    let sanitizedSchema = '';
+    if (incomingSeo.customSchema !== undefined) {
+      const raw = String(incomingSeo.customSchema || '').trim();
+      if (raw) {
+        try {
+          const parsed = parseAndSanitizeCustomSchema(raw);
+          sanitizedSchema = JSON.stringify(parsed, null, 2);
+        } catch {
+          return res.status(400).json({ ok: false, error: 'Custom JSON-LD Schema must be valid JSON.' });
+        }
+      }
+    } else {
+      sanitizedSchema = existing.seo?.customSchema || '';
+    }
+
+    const nextSeo = {
+      ...(existing.seo?.toObject ? existing.seo.toObject() : existing.seo || {}),
+      ...(incomingSeo.metaTitle !== undefined ? { metaTitle: String(incomingSeo.metaTitle).trim() } : {}),
+      ...(incomingSeo.metaDescription !== undefined ? { metaDescription: String(incomingSeo.metaDescription).trim() } : {}),
+      ...(incomingSeo.canonicalUrl !== undefined ? { canonicalUrl: String(incomingSeo.canonicalUrl).trim() } : {}),
+      ...(incomingSeo.robotsIndex !== undefined ? { robotsIndex: Boolean(incomingSeo.robotsIndex) } : {}),
+      ...(incomingSeo.robotsFollow !== undefined ? { robotsFollow: Boolean(incomingSeo.robotsFollow) } : {}),
+      customSchema: sanitizedSchema,
+    };
+
+    existing.seo = nextSeo;
+    await existing.save();
+
+    await recordAudit(req, {
+      action: 'UPDATE_SEO_SCHEMA',
+      module: 'seo',
+      targetId: String(id),
+      summary: `Updated SEO & schema for ${kind} "${existing.title || existing.name || id}"`,
+    });
+
+    return res.json({ ok: true, seo: existing.seo });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+adminSeoRouter.post('/auto-generate-all', requirePermission('seo', 'update'), async (req, res, next) => {
+  try {
+    const overwrite = Boolean(req.body?.overwrite);
+    const settings = await WebsiteSettings.findOne({ key: 'global' }).lean();
+
+    let updated = 0;
+    for (const [kind, Model] of Object.entries(SEO_MODEL_MAP)) {
+      const docs = await Model.find({});
+      for (const doc of docs) {
+        const hasCustom = Boolean(doc.seo?.customSchema && doc.seo.customSchema.trim());
+        if (hasCustom && !overwrite) continue;
+        const generated = generateSchemaForEntity(kind, doc.toObject(), settings);
+        const currentSeo = doc.seo?.toObject ? doc.seo.toObject() : doc.seo || {};
+        doc.seo = {
+          ...currentSeo,
+          customSchema: JSON.stringify(generated, null, 2),
+        };
+        await doc.save();
+        updated += 1;
+      }
+    }
+
+    await recordAudit(req, {
+      action: 'AUTO_GENERATE_SCHEMAS',
+      module: 'seo',
+      summary: `Auto-generated per-page JSON-LD schemas for ${updated} item(s) (overwrite=${overwrite})`,
+    });
+
+    return res.json({ ok: true, updated });
   } catch (err) {
     return next(err);
   }
