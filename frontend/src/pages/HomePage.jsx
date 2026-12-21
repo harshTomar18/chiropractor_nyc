@@ -99,15 +99,21 @@ export default function HomePage() {
               {heroSec.eyebrow || 'New York City · Chiropractor NYC'}
             </span>
             <h1 className="hero__title">
-              {heroSec.heading || 'Your Health.'}
+              {heroSec.heading && heroSec.heading !== 'Your Health.'
+                ? heroSec.heading
+                : 'Find Top Chiropractors'}
               <br />
               <span className="editorial-serif hero__title-accent">
-                {heroSec.headingAccent || 'Understood Beyond Symptoms.'}
+                {heroSec.headingAccent && heroSec.headingAccent !== 'Understood Beyond Symptoms.'
+                  ? heroSec.headingAccent
+                  : 'in New York City.'}
               </span>
             </h1>
             <p className="hero__subtitle">
-              {heroSec.description ||
-                'Discover trusted specialists, understand your condition, and access personalized healthcare through a more connected medical experience.'}
+              {heroSec.description &&
+              !heroSec.description.startsWith('Discover trusted specialists, understand your condition')
+                ? heroSec.description
+                : 'Compare licensed chiropractors across Manhattan, Brooklyn, Queens, the Bronx, Staten Island, and Long Island for back pain, sciatica, neck pain, and injury care.'}
             </p>
             <div className="hero__actions">
               <MagneticButton>

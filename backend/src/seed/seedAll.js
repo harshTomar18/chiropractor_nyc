@@ -28,10 +28,10 @@ const HOME_SECTIONS = [
     visible: true,
     surface: 'surface-ivory',
     eyebrow: 'New York City · Chiropractor NYC',
-    heading: 'Your Health.',
-    headingAccent: 'Understood Beyond Symptoms.',
+    heading: 'Find Top Chiropractors',
+    headingAccent: 'in New York City.',
     description:
-      'Discover trusted specialists, understand your condition, and access personalized healthcare through a more connected medical experience.',
+      'Compare licensed chiropractors across Manhattan, Brooklyn, Queens, the Bronx, Staten Island, and Long Island for back pain, sciatica, neck pain, and injury care.',
     images: [
       {
         url: '/herosection.png',
