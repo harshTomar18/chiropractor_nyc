@@ -248,10 +248,12 @@ export default function Doctor3DSlider({ doctors, sliderRef, showControls = true
 
             <p className="doc-3d-card__bio">{doc.bio}</p>
 
-            <div className="doc-3d-card__creds">
-              <Award size={14} aria-hidden="true" />
-              <span>{doc.credentials}</span>
-            </div>
+            {doc.credentials?.trim() && (
+              <div className="doc-3d-card__creds">
+                <Award size={14} aria-hidden="true" />
+                <span>{doc.credentials}</span>
+              </div>
+            )}
 
             <div className="doc-3d-card__meta">
               <span>

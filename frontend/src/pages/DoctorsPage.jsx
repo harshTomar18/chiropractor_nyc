@@ -342,11 +342,13 @@ export default function DoctorsPage() {
 
                 <p className="pro-doc-card__bio">{doc.bio}</p>
 
-                <div className="pro-doc-card__creds">
-                  <span>
-                    <Award size={14} aria-hidden="true" /> {doc.credentials}
-                  </span>
-                </div>
+                {doc.credentials?.trim() && (
+                  <div className="pro-doc-card__creds">
+                    <span>
+                      <Award size={14} aria-hidden="true" /> {doc.credentials}
+                    </span>
+                  </div>
+                )}
 
                 <div className="pro-doc-card__meta">
                   <span>

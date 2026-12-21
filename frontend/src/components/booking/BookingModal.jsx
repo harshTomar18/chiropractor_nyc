@@ -37,8 +37,6 @@ export default function BookingModal({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [zipCode, setZipCode] = useState('');
-  const [accidentDate, setAccidentDate] = useState('');
-  const [hasAttorney, setHasAttorney] = useState('');
   const [conditions, setConditions] = useState([]);
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState({});
@@ -78,14 +76,6 @@ export default function BookingModal({
       nextErrors.zipCode = 'ZIP code must be 5 to 6 digits.';
     }
 
-    if (!accidentDate) {
-      nextErrors.accidentDate = 'Please select the date of accident.';
-    }
-
-    if (!hasAttorney) {
-      nextErrors.hasAttorney = 'Please select Yes or No.';
-    }
-
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -113,8 +103,6 @@ export default function BookingModal({
         phone: phone.replace(/\D/g, ''),
         email: email.trim(),
         zipCode: zipCode.replace(/\D/g, ''),
-        accidentDate,
-        hasAttorney: hasAttorney.toLowerCase(),
         doctorId: matchedDoc?.id || initialDoctor || '',
         doctorName: displayDoctorName,
         locationSlug: matchedLoc?.slug || '',
@@ -292,63 +280,6 @@ export default function BookingModal({
                 />
                 {errors.zipCode && (
                   <span className="booking-error">{errors.zipCode}</span>
-                )}
-              </div>
-
-              <div className="booking-field">
-                <label htmlFor="bm-accident-date">DATE OF ACCIDENT *</label>
-                <input
-                  id="bm-accident-date"
-                  type="date"
-                  value={accidentDate}
-                  onChange={(e) => {
-                    setAccidentDate(e.target.value);
-                    if (errors.accidentDate) {
-                      setErrors((p) => ({ ...p, accidentDate: '' }));
-                    }
-                  }}
-                />
-                {errors.accidentDate && (
-                  <span className="booking-error">{errors.accidentDate}</span>
-                )}
-              </div>
-
-              <div className="booking-field">
-                <span className="booking-field__label">DO YOU HAVE AN ATTORNEY? *</span>
-                <div className="booking-radio-row">
-                  <label className="booking-radio">
-                    <input
-                      type="radio"
-                      name="hasAttorney"
-                      value="Yes"
-                      checked={hasAttorney === 'Yes'}
-                      onChange={(e) => {
-                        setHasAttorney(e.target.value);
-                        if (errors.hasAttorney) {
-                          setErrors((p) => ({ ...p, hasAttorney: '' }));
-                        }
-                      }}
-                    />
-                    <span>Yes</span>
-                  </label>
-                  <label className="booking-radio">
-                    <input
-                      type="radio"
-                      name="hasAttorney"
-                      value="No"
-                      checked={hasAttorney === 'No'}
-                      onChange={(e) => {
-                        setHasAttorney(e.target.value);
-                        if (errors.hasAttorney) {
-                          setErrors((p) => ({ ...p, hasAttorney: '' }));
-                        }
-                      }}
-                    />
-                    <span>No</span>
-                  </label>
-                </div>
-                {errors.hasAttorney && (
-                  <span className="booking-error">{errors.hasAttorney}</span>
                 )}
               </div>
 

@@ -30,16 +30,6 @@ const appointmentSchema = new mongoose.Schema(
         message: 'ZIP code must be 5 to 6 digits',
       },
     },
-    accidentDate: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    hasAttorney: {
-      type: String,
-      enum: ['yes', 'no', ''],
-      default: '',
-    },
     conditions: {
       type: [String],
       default: [],

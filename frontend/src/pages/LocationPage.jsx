@@ -414,11 +414,13 @@ export default function LocationPage() {
                   </div>
                 </div>
                 <p className="pro-doc-card__bio">{doc.bio}</p>
-                <div className="pro-doc-card__creds">
-                  <span>
-                    <Award size={14} /> {doc.credentials}
-                  </span>
-                </div>
+                {doc.credentials?.trim() && (
+                  <div className="pro-doc-card__creds">
+                    <span>
+                      <Award size={14} /> {doc.credentials}
+                    </span>
+                  </div>
+                )}
                 <div className="pro-doc-card__meta">
                   <span>
                     <MapPin size={14} /> {location.name}

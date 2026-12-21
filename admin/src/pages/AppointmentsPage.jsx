@@ -154,7 +154,7 @@ export default function AppointmentsPage() {
                       </div>
                     </td>
                     <td>
-                      {a.preferredDate || a.accidentDate || '—'} {a.preferredTime}
+                      {a.preferredDate || '—'} {a.preferredTime}
                     </td>
                     <td>
                       <span
