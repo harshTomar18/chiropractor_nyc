@@ -22,6 +22,34 @@ import { locationPath, normalizeLocationSlug } from '../utils/locationUrl';
 import NotFoundPage from './NotFoundPage';
 import './SubPages.css';
 
+function decodeHtmlEntities(str = '') {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function formatLocationHtml(raw = '') {
+  let html = String(raw || '').trim();
+  if (!html) return '';
+  // Convert inline/newline Markdown headings (#, ##, ###) if pasted into Admin
+  html = html
+    .replace(/([^\n>])\s*(#{1,3}\s+)/g, '$1\n$2')
+    .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
+    .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
+    .replace(/^#\s+(.+)$/gm, '<h2>$1</h2>');
+  // If plain text without <p> tags, wrap paragraphs separated by blank lines
+  if (!/<(p|h[1-6]|ul|ol|div)\b/i.test(html)) {
+    html = html
+      .split(/\r?\n\s*\r?\n/)
+      .map((block) => `<p>${block.trim().replace(/\r?\n/g, '<br />')}</p>`)
+      .join('');
+  }
+  return html;
+}
+
 function DoctorThumb({ doc }) {
   const [failed, setFailed] = useState(false);
   if (doc.image && !failed) {
@@ -250,12 +278,26 @@ export default function LocationPage() {
               id="loc-overview"
               className={`seo-block ${location.aboutImage || location.overviewImage ? 'seo-block--split' : ''}`}
             >
-              <div>
+              {(location.aboutImage || location.overviewImage) && (
+                <div className="seo-3d-pedestal">
+                  <img
+                    src={location.aboutImage || location.overviewImage}
+                    alt={`${location.name} clinical care 3D visual`}
+                    className="seo-3d-pedestal__img"
+                    loading="lazy"
+                  />
+                </div>
+              )}
+              <div className="seo-rich-html">
                 <h2>
-                  {location.aboutTitle || `Best Chiropractors & Spine Care in ${location.name}`}
+                  {decodeHtmlEntities(
+                    location.aboutTitle || `Best Chiropractors & Spine Care in ${location.name}`
+                  )}
                 </h2>
                 {location.aboutContent ? (
-                  <div className="seo-rich-html" dangerouslySetInnerHTML={{ __html: location.aboutContent }} />
+                  <div
+                    dangerouslySetInnerHTML={{ __html: formatLocationHtml(location.aboutContent) }}
+                  />
                 ) : (
                   <>
                     <p>
@@ -271,21 +313,11 @@ export default function LocationPage() {
                   </>
                 )}
               </div>
-              {(location.aboutImage || location.overviewImage) && (
-                <div className="seo-3d-pedestal">
-                  <img
-                    src={location.aboutImage || location.overviewImage}
-                    alt={`${location.name} clinical care 3D visual`}
-                    className="seo-3d-pedestal__img"
-                    loading="lazy"
-                  />
-                </div>
-              )}
             </article>
 
             {location.seoContent && (
               <article className="seo-block seo-rich-html">
-                <div dangerouslySetInnerHTML={{ __html: location.seoContent }} />
+                <div dangerouslySetInnerHTML={{ __html: formatLocationHtml(location.seoContent) }} />
               </article>
             )}
 
