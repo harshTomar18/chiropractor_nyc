@@ -266,7 +266,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
             </div>
           </div>
           <div style="padding:16px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#6b7280;">
-            Sent by <strong style="color:#0b66c3;">Find Injury Care</strong>. This email contains personal details. Please use them only to answer this request.
+            Sent by <a href="https://findinjurycare.com/" target="_blank" rel="noreferrer" style="color:#0b66c3;font-weight:700;text-decoration:none;">Find Injury Care</a>. This email contains personal details. Please use them only to answer this request.
           </div>
         </div>
       </div>
@@ -285,7 +285,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       `Request: ${requestTypeLabel}`,
       `Received: ${receivedNyTime}`,
       '',
-      'Sent by Find Injury Care. This email contains personal details. Please use them only to answer this request.',
+      'Sent by Find Injury Care (https://findinjurycare.com/). This email contains personal details. Please use them only to answer this request.',
     ].join('\n');
 
     const findInjuryFrom = `Find Injury Care <${process.env.SMTP_USER || 'info@chiropractorsnearme.co'}>`;
