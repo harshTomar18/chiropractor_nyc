@@ -18,17 +18,17 @@ import './SubPages.css';
 
 const PILLARS = [
   {
-    icon: Stethoscope,
+    image: '/images/pillar-root-cause.jpg',
     title: 'Root-Cause Focus',
     desc: 'Connect with chiropractors who pair orthopedic and neurological evaluations with kinetic-chain movement analysis rather than cookie-cutter visits.',
   },
   {
-    icon: ShieldCheck,
+    image: '/images/pillar-independent-providers.jpg',
     title: 'Independent Providers',
     desc: 'Listed chiropractors, orthopedic specialists, pain physicians, and physical therapists operate independent clinics across New York.',
   },
   {
-    icon: Award,
+    image: '/images/pillar-compare-profiles.jpg',
     title: 'Compare Clinic Profiles',
     desc: 'Discover chiropractic clinics across New York, explore their services, get to know their practitioners, and compare clinic profiles to find the right fit for your needs.',
   },
@@ -141,18 +141,15 @@ export default function AboutPage() {
           <span className="eyebrow eyebrow--dark">How We Practice</span>
           <h2 className="subpage-h2">Three Pillars of Connected Care</h2>
           <div className="subpage-grid-3">
-            {PILLARS.map((p) => {
-              const Icon = p.icon;
-              return (
-                <article key={p.title} className="subpage-dark-card">
-                  <div className="subpage-icon-box">
-                    <Icon size={18} />
-                  </div>
-                  <h3 className="subpage-card-title">{p.title}</h3>
-                  <p className="subpage-dark-card__bio">{p.desc}</p>
-                </article>
-              );
-            })}
+            {PILLARS.map((p) => (
+              <article key={p.title} className="subpage-dark-card">
+                <div className="subpage-pillar-media">
+                  <img src={p.image} alt={p.title} loading="lazy" />
+                </div>
+                <h3 className="subpage-card-title">{p.title}</h3>
+                <p className="subpage-dark-card__bio">{p.desc}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>

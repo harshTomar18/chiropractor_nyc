@@ -511,6 +511,23 @@
   place-items: center;
 }
 
+.subpage-pillar-media {
+  width: 100%;
+  height: 180px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 1rem;
+  background: #f7fafc;
+  border: 1px solid rgba(13, 34, 48, 0.06);
+}
+
+.subpage-pillar-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .subpage-tag {
   font-size: 0.72rem;
   font-weight: 600;
