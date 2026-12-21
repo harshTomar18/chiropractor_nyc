@@ -14,7 +14,7 @@ export const SPECIALTIES = [
       'Multimodal Non-Opioid Care Plan',
       'Functional Mobility & Stabilization',
     ],
-    duration: '45 min consultation',
+    duration: 'Initial consultation',
     image: '/images/specialties/pain-management.jpg',
   },
   {
@@ -32,7 +32,7 @@ export const SPECIALTIES = [
       'Progressive Neuromuscular Loading',
       'Return-to-Work & Sport Conditioning',
     ],
-    duration: '45 min evaluation',
+    duration: 'Initial evaluation',
     image: '/images/specialties/physical-therapy.jpg',
   },
   {
@@ -50,7 +50,7 @@ export const SPECIALTIES = [
       'Conservative vs. Surgical Care Planning',
       'Coordinated Post-Injury Rehabilitation',
     ],
-    duration: '45 min specialist consult',
+    duration: 'Specialist consult',
     image: '/images/specialties/orthopedic.jpg',
   },
   {
@@ -68,7 +68,7 @@ export const SPECIALTIES = [
       'Non-Surgical Disc Decompression',
       'Ergonomic & Core Stabilization',
     ],
-    duration: '45 min evaluation',
+    duration: 'Initial evaluation',
     image: '/images/specialties/chiropractor.jpg',
   },
   {
@@ -104,7 +104,7 @@ export const SPECIALTIES = [
       'Medication & Recovery Management',
       'Direct Specialist Referral Network',
     ],
-    duration: '45 min medical evaluation',
+    duration: 'Medical evaluation',
     image: '/images/specialties/internal-medicine.jpg',
   },
   {
@@ -122,7 +122,7 @@ export const SPECIALTIES = [
       'Direct Electronic Sharing With Your Doctor',
       'Workers’ Comp & No-Fault Imaging Support',
     ],
-    duration: '30–45 min imaging session',
+    duration: 'Imaging session',
     image: '/images/specialties/imaging-centre.jpg',
   },
   {
@@ -158,7 +158,7 @@ export const SPECIALTIES = [
       'Coordinated Spine, Neuro & PT Care',
       'Compliant Clinical & Claim Records',
     ],
-    duration: '45 min accident evaluation',
+    duration: 'Accident evaluation',
     image: '/images/specialties/accident-doctor-no-fault-pip.jpg',
   },
   {
@@ -176,7 +176,7 @@ export const SPECIALTIES = [
       'Direct Workers’ Comp Carrier Billing',
       'Coordinated Rehab & Return-to-Work Plan',
     ],
-    duration: '45 min comp evaluation',
+    duration: 'Comp evaluation',
     image: '/images/specialties/workers-comp-doctor.jpg',
   },
 ];
@@ -604,7 +604,7 @@ export const TESTIMONIALS = [
 export const NETWORK_STATS = [
   { value: '18,400+', label: 'NYC Patients Treated' },
   { value: '8', label: 'NYC & Westchester Clinics' },
-  { value: '96%', label: 'Non-Surgical Recovery Rate' },
+  { value: 'Direct', label: 'Doctor Connection' },
   { value: '< 24h', label: 'Average Specialist Access' },
 ];
 
@@ -640,7 +640,7 @@ export const INSURANCE_DATA = {
     {
       step: '02',
       title: 'Orthopedic & Spine Evaluation',
-      body: 'Receive a 45-minute diagnostic exam with clear, state-compliant clinical documentation and work-status notes.',
+      body: 'Receive a thorough diagnostic exam with clear, state-compliant clinical documentation and work-status notes.',
     },
     {
       step: '03',

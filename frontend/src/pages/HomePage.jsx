@@ -39,13 +39,13 @@ const JOURNEY_STEPS = [
   },
   {
     step: '03',
-    title: 'Get professional evaluation.',
-    body: 'Experience an unhurried, 45-minute orthopedic, neurological, and biomechanical evaluation at any Manhattan or Brooklyn clinic.',
+    title: 'Request an appointment.',
+    body: 'Submit an appointment request or call the listed clinic directly to confirm a visit time that fits your schedule.',
   },
   {
     step: '04',
-    title: 'Explore treatment options.',
-    body: 'Receive a clear, non-surgical care roadmap combining precision adjustments, decompression, and progressive loading.',
+    title: 'Follow your doctor’s advice.',
+    body: 'Meet with your chosen chiropractor for an in-person evaluation and follow the care plan they recommend.',
   },
 ];
 
@@ -75,8 +75,14 @@ export default function HomePage() {
   const testSec = secMap.testimonials || {};
   const ctaSec = secMap.final_cta || {};
 
-  const journeyItems = journeySec.items?.length ? journeySec.items : JOURNEY_STEPS;
-  const networkItems = networkSec.items?.length ? networkSec.items : NETWORK_STATS;
+  const hasLegacyJourney = journeySec.items?.some((it) => String(it.body || '').includes('45-minute'));
+  const journeyItems =
+    journeySec.items?.length && !hasLegacyJourney ? journeySec.items : JOURNEY_STEPS;
+  const hasLegacyStats = networkSec.items?.some(
+    (it) => String(it.value || '').includes('96%') || String(it.label || '').includes('Non-Surgical')
+  );
+  const networkItems =
+    networkSec.items?.length && !hasLegacyStats ? networkSec.items : NETWORK_STATS;
   const testimonialItems = testSec.items?.length ? testSec.items : TESTIMONIALS;
 
   // Interactive NYC Location Map state
@@ -161,7 +167,7 @@ export default function HomePage() {
             <div>
               <span className="eyebrow eyebrow--dark">{doctorsSec.eyebrow || 'Board-Certified Specialists'}</span>
               <h2 className="section-title section-title--dark">
-                {doctorsSec.heading || 'Find Your NYC Doctor.'}
+                {doctorsSec.heading || 'Find Chiropractor NYC Doctor.'}
               </h2>
             </div>
             <div className="doctors-section__header-actions">
@@ -419,30 +425,31 @@ export default function HomePage() {
               </span>
             </h2>
             <p className="final-cta__desc">
-              {ctaSec.description ||
-                'Book an unhurried 45-minute biomechanical and spinal evaluation at any of our NYC clinics. Leave your first visit with a clear root-cause diagnosis, imaging review, and a personalized non-surgical recovery roadmap.'}
+              {ctaSec.description && !ctaSec.description.includes('45-minute') && !ctaSec.description.includes('our NYC clinics')
+                ? ctaSec.description
+                : 'Search licensed chiropractors by borough, condition, or insurance, compare verified Google reviews, and submit an appointment request. Once connected, your doctor will guide your evaluation and care plan.'}
             </p>
 
             <ul className="final-cta__highlights">
               <li>
                 <Clock size={17} aria-hidden="true" />
                 <div>
-                  <strong>45-Minute Root-Cause Evaluation</strong>
-                  <span>Comprehensive orthopedic, neurological, and movement screening.</span>
+                  <strong>Search &amp; Compare Doctors</strong>
+                  <span>Filter by NYC borough, specialty, conditions treated, and Google reviews.</span>
                 </div>
               </li>
               <li>
                 <MapPin size={17} aria-hidden="true" />
                 <div>
-                  <strong>Same-Day &amp; Next-Day NYC Appointments</strong>
-                  <span>Midtown, Tribeca, Upper East Side, Williamsburg &amp; beyond.</span>
+                  <strong>Easy Appointment Requests</strong>
+                  <span>Manhattan, Brooklyn, Queens, Bronx, Staten Island, Long Island &amp; Rochester.</span>
                 </div>
               </li>
               <li>
                 <ShieldCheck size={17} aria-hidden="true" />
                 <div>
-                  <strong>Insurance, No-Fault &amp; Workers&rsquo; Comp Ready</strong>
-                  <span>Seamless verification and coordinated specialist documentation.</span>
+                  <strong>Care Guided by Your Doctor</strong>
+                  <span>Your chosen chiropractor evaluates your case and advises on next steps.</span>
                 </div>
               </li>
             </ul>
@@ -467,16 +474,16 @@ export default function HomePage() {
               />
               <div className="final-cta__telemetry">
                 <div>
-                  <strong>96%</strong>
-                  <span>Non-Surgical Recovery</span>
+                  <strong>8 Regions</strong>
+                  <span>NYC &amp; NY Coverage</span>
                 </div>
                 <div>
                   <strong>4.9★</strong>
-                  <span>Patient Satisfaction</span>
+                  <span>Google Rated Clinics</span>
                 </div>
                 <div>
-                  <strong>45 min</strong>
-                  <span>1-on-1 Evaluation</span>
+                  <strong>Direct</strong>
+                  <span>Doctor Connection</span>
                 </div>
               </div>
             </div>

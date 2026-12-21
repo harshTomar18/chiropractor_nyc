@@ -46,7 +46,7 @@ const HOME_SECTIONS = [
     items: [
       { label: 'Clinical Focus', value: 'Spine · Joints · Sports' },
       { label: 'NYC Access', value: '4 Clinics · Same-Day Care' },
-      { label: 'Outcomes', value: '96% Non-Surgical Recovery' },
+      { label: 'Connection', value: 'Direct Doctor Inquiries' },
     ],
   },
   {
@@ -182,7 +182,7 @@ const HOME_SECTIONS = [
     visible: true,
     surface: 'surface-ivory',
     eyebrow: 'Board-Certified Specialists',
-    heading: 'Find Your NYC Doctor.',
+    heading: 'Find Chiropractor NYC Doctor.',
     buttons: [{ text: 'View Full Directory', url: '/doctors', variant: 'dark', action: 'link' }],
   },
   {
@@ -227,7 +227,7 @@ const HOME_SECTIONS = [
       {
         step: '03',
         title: 'Get professional evaluation.',
-        body: 'Experience an unhurried, 45-minute orthopedic, neurological, and biomechanical evaluation at any Manhattan or Brooklyn clinic.',
+        body: 'Submit an appointment request or call the listed clinic directly to confirm a visit time that fits your schedule.',
       },
       {
         step: '04',
@@ -277,7 +277,7 @@ const HOME_SECTIONS = [
     heading: 'Better Care Begins With',
     headingAccent: 'Understanding.',
     description:
-      'Book an unhurried 45-minute biomechanical and spinal evaluation at any of our NYC clinics. Leave your first visit with a clear root-cause diagnosis, imaging review, and a personalized non-surgical recovery roadmap.',
+      'Search licensed chiropractors by borough, condition, or insurance, compare verified Google reviews, and submit an appointment request. Once connected, your doctor will guide your evaluation and care plan.',
     images: [
       {
         url: '/images/specialty-care-3d.jpg',
@@ -290,7 +290,7 @@ const HOME_SECTIONS = [
       { text: 'Find Your Specialist', url: '/doctors', variant: 'outline-light', action: 'link' },
     ],
     items: [
-      { title: '45-Minute Root-Cause Evaluation', subtitle: 'Comprehensive orthopedic, neurological, and movement screening.' },
+      { title: 'Search & Compare Doctors', subtitle: 'Filter by NYC borough, specialty, conditions treated, and Google reviews.' },
       { title: 'Same-Day & Next-Day NYC Appointments', subtitle: 'Midtown, Tribeca, Upper East Side, Williamsburg & beyond.' },
       { title: "Insurance, No-Fault & Workers' Comp Ready", subtitle: 'Seamless verification and coordinated specialist documentation.' },
     ],
@@ -758,7 +758,7 @@ async function runSeed() {
       template: 'book',
       isSystemPage: true,
       seo: {
-        metaTitle: 'Book a 45-Minute Evaluation | Chiropractor NYC',
+        metaTitle: 'Book an Evaluation | Chiropractor NYC',
         metaDescription: 'Schedule your biomechanical, spine, or injury evaluation online.',
         canonicalUrl: 'https://chiropractornyc.co/book',
       },

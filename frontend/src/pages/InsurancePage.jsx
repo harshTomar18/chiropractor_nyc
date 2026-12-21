@@ -48,7 +48,7 @@ const COMP_STEPS = [
   {
     step: '02',
     title: 'Orthopedic & Spine Evaluation',
-    body: 'Receive a 45-minute diagnostic exam with clear, state-compliant clinical documentation and work-status notes.',
+    body: 'Receive a thorough diagnostic exam with clear, state-compliant clinical documentation and work-status notes.',
   },
   {
     step: '03',

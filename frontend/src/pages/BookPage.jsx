@@ -72,7 +72,7 @@ export default function BookPage() {
           <span className="eyebrow eyebrow--dark">Appointment Scheduling</span>
           <h1 className="subpage-title">Book Your NYC Evaluation</h1>
           <p className="subpage-lead">
-            45-minute comprehensive orthopedic, neurological, and biomechanical assessment.
+            comprehensive orthopedic, neurological, and biomechanical assessment.
           </p>
         </div>
       </section>

@@ -180,7 +180,7 @@ export default function BlogDetailPage() {
                 <h3>Take the Right Step for Your Recovery</h3>
                 <p>
                   Don’t wait for stiffness or radiating pain to worsen. Schedule a
-                  45-minute evaluation at any of our NYC clinics.
+                  evaluation with a licensed NYC chiropractor or specialist.
                 </p>
               </div>
               <Link
