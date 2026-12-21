@@ -299,7 +299,9 @@ export const LOCATIONS = [
     heroDescription:
       'Compare licensed chiropractors and spine specialists listed across Manhattan (ZIP codes 10001–10282), from the Financial District and Tribeca to Midtown and Upper Manhattan.',
     aboutContent:
-      '<p>Our <strong>Manhattan</strong> directory connects residents, commuters, and athletes across ZIP codes <strong>10001–10282</strong> with independent chiropractic practices throughout Midtown, Lower Manhattan, Chelsea, and the Upper East and West Sides.</p><p>Listed providers offer evaluations for herniated discs, sciatica, desk-related neck stiffness, sports injuries, and motor vehicle No-Fault or Workers’ Compensation claims.</p>',
+      '<p>Our <strong>Chiropractor in Manhattan</strong> directory connects residents, commuters, and athletes across ZIP codes <strong>10001–10282</strong> with licensed Manhattan chiropractors in Midtown, Lower Manhattan, Chelsea, Tribeca, and the Upper East and West Sides.</p><p>Whether you need a Midtown Manhattan chiropractor for desk-related neck pain and sciatica, or a Financial District chiropractor for herniated discs, sports injuries, No-Fault auto accidents, or Workers’ Compensation claims, you can compare independent clinics, read verified Google reviews, and request an appointment online.</p>',
+    seoContent:
+      '<p>Popular searches covered on this page include <em>chiropractor in Manhattan</em>, <em>Manhattan chiropractors</em>, <em>Upper East Side chiropractor</em>, <em>sciatica chiropractor Manhattan</em>, and <em>No-Fault car accident chiropractor NYC</em>.</p>',
     mapCoords: { x: 48, y: 40 },
     heroImage: '/images/clinic-location-3d.jpg',
     overviewImage: '/images/specialties/chiropractor.jpg',
@@ -319,7 +321,9 @@ export const LOCATIONS = [
     heroDescription:
       'Browse verified chiropractic clinics and injury rehabilitation providers serving Brooklyn neighborhoods across ZIP codes 11201–11256.',
     aboutContent:
-      '<p>Find independent chiropractors across <strong>Brooklyn</strong> (ZIP codes <strong>11201–11256</strong>), covering Williamsburg, Greenpoint, Park Slope, Downtown Brooklyn, Flatbush, and Bay Ridge.</p><p>Many listed Brooklyn practices accept major PPO insurance, Medicare, Medicaid, NY No-Fault (PIP), and Workers’ Compensation for workplace and auto accident recovery.</p>',
+      '<p>Find a trusted <strong>chiropractor in Brooklyn</strong> across ZIP codes <strong>11201–11256</strong>, covering Williamsburg, Greenpoint, Park Slope, Downtown Brooklyn, Flatbush, Mill Basin, and Bay Ridge.</p><p>Brooklyn chiropractors listed in our directory provide non-surgical spinal decompression, manual chiropractic adjustments, sports injury rehabilitation, and accepted coverage for major PPO insurance, Medicare, Medicaid, NY No-Fault (PIP), and Workers’ Compensation.</p>',
+    seoContent:
+      '<p>Popular searches covered on this page include <em>chiropractor in Brooklyn</em>, <em>Brooklyn chiropractors</em>, <em>Williamsburg chiropractor</em>, <em>Bay Ridge chiropractor</em>, and <em>back pain &amp; sciatica treatment in Brooklyn NY</em>.</p>',
     mapCoords: { x: 74, y: 74 },
     heroImage: '/images/specialty-care-3d.jpg',
     overviewImage: '/images/specialties/physical-therapy.jpg',
@@ -339,7 +343,9 @@ export const LOCATIONS = [
     heroDescription:
       'Explore independent chiropractors listed throughout Queens (ZIP codes 11004–11697), including Astoria, Rego Park, Flushing, Bayside, and Kew Gardens.',
     aboutContent:
-      '<p>The <strong>Queens</strong> directory spans ZIP codes <strong>11004–11697</strong>, helping patients locate chiropractors near major transit hubs in Long Island City, Sunnyside, Rego Park, Flushing, Bayside, and Kew Gardens.</p><p>Listed clinics provide spinal decompression, manual adjustments, soft-tissue rehabilitation, and injury documentation for auto and work-related injuries.</p>',
+      '<p>Our <strong>Chiropractor in Queens</strong> directory spans ZIP codes <strong>11004–11697</strong>, helping patients locate licensed Queens chiropractors near major transit hubs in Astoria, Long Island City, Sunnyside, Rego Park, Flushing, Bayside, and Kew Gardens.</p><p>Listed Queens chiropractic clinics offer spinal decompression, posture correction, soft-tissue rehabilitation, and injury documentation for auto accidents (No-Fault) and workplace injuries (Workers’ Comp).</p>',
+    seoContent:
+      '<p>Popular searches covered on this page include <em>chiropractor in Queens</em>, <em>Queens chiropractors</em>, <em>Flushing chiropractor</em>, <em>Rego Park &amp; Bayside chiropractor</em>, and <em>herniated disc &amp; sciatica chiropractor in Queens NY</em>.</p>',
     mapCoords: { x: 82, y: 42 },
     heroImage: '/images/specialties/workers-comp-doctor.jpg',
     overviewImage: '/images/specialties/imaging-centre.jpg',
@@ -359,7 +365,9 @@ export const LOCATIONS = [
     heroDescription:
       'Find licensed chiropractors serving the Bronx across ZIP codes 10451–10475, including Grand Concourse, Pelham Bay, Fordham, and Wakefield.',
     aboutContent:
-      '<p>Our <strong>Bronx</strong> directory covers ZIP codes <strong>10451–10475</strong>, listing independent chiropractic offices near Grand Concourse, Pelham Bay, Fordham, and East Tremont.</p><p>Patients can compare provider credentials, accepted insurance plans, and conditions treated—including back pain, sciatica, whiplash, and workplace strain.</p>',
+      '<p>Our <strong>Chiropractor in Bronx</strong> directory covers ZIP codes <strong>10451–10475</strong>, listing independent Bronx chiropractic offices near Grand Concourse, Pelham Bay, Fordham, Wakefield, and East Tremont.</p><p>Compare Bronx chiropractors by credentials, patient reviews, accepted insurance (Workers’ Comp, NY No-Fault, Medicare, Medicaid, PPO), and conditions treated—including lower back pain, sciatica, whiplash, and workplace strain.</p>',
+    seoContent:
+      '<p>Popular searches covered on this page include <em>chiropractor in Bronx</em>, <em>Bronx chiropractors</em>, <em>Pelham Bay chiropractor</em>, <em>Grand Concourse chiropractor</em>, and <em>auto accident &amp; Workers’ Comp chiropractor in the Bronx</em>.</p>',
     mapCoords: { x: 64, y: 12 },
     heroImage: '/images/specialties/accident-doctor-no-fault-pip.jpg',
     overviewImage: '/images/specialties/pain-management.jpg',
@@ -379,7 +387,9 @@ export const LOCATIONS = [
     heroDescription:
       'Discover independent chiropractors listed in Staten Island (ZIP codes 10301–10314) for back pain, neck pain, sports injuries, and accident recovery.',
     aboutContent:
-      '<p>Serving all of <strong>Staten Island</strong> across ZIP codes <strong>10301–10314</strong>, this directory helps you find local chiropractors along Hylan Boulevard, Manor Road, Cromwell Avenue, and Kelly Boulevard.</p><p>Listed clinics offer hands-on spinal adjustments, physical rehabilitation, and evaluations for auto accident and Workers’ Compensation patients.</p>',
+      '<p>Serving all of <strong>Staten Island</strong> across ZIP codes <strong>10301–10314</strong>, this directory helps you find a licensed <strong>chiropractor in Staten Island</strong> along Hylan Boulevard, Manor Road, Cromwell Avenue, and Kelly Boulevard.</p><p>Staten Island chiropractors listed here offer hands-on spinal adjustments, physical rehabilitation, and evaluations for back pain, neck pain, sports injuries, auto accidents, and Workers’ Compensation patients.</p>',
+    seoContent:
+      '<p>Popular searches covered on this page include <em>chiropractor in Staten Island</em>, <em>Staten Island chiropractors</em>, <em>Hylan Blvd chiropractor</em>, and <em>car accident &amp; back pain chiropractor in Staten Island NY</em>.</p>',
     mapCoords: { x: 24, y: 86 },
     heroImage: '/images/specialties/orthopedic.jpg',
     overviewImage: '/images/specialties/accident-doctor-no-fault-pip.jpg',
@@ -399,7 +409,9 @@ export const LOCATIONS = [
     heroDescription:
       'Browse chiropractors across Nassau and Suffolk Counties on Long Island (ZIP codes 11501–11980), from Oceanside and Hicksville to Smithtown, Patchogue, and Riverhead.',
     aboutContent:
-      '<p>Our <strong>Long Island (Nassau &amp; Suffolk)</strong> directory covers ZIP codes <strong>11501–11980</strong>, connecting patients with experienced independent chiropractors in Oceanside, Bellmore, Hicksville, Massapequa, Freeport, Smithtown, Hauppauge, North Babylon, Patchogue, and Riverhead.</p><p>Compare providers offering spinal decompression, extremity care, laser therapy, and family wellness.</p>',
+      '<p>Our <strong>Chiropractor in Long Island (Nassau &amp; Suffolk)</strong> directory covers ZIP codes <strong>11501–11980</strong>, connecting patients with experienced Long Island chiropractors in Oceanside, Bellmore, Hicksville, Massapequa, Freeport, Smithtown, Hauppauge, North Babylon, Patchogue, and Riverhead.</p><p>Compare Nassau and Suffolk County chiropractors offering spinal decompression, extremity care, laser therapy, sports rehab, and family wellness.</p>',
+    seoContent:
+      '<p>Popular searches covered on this page include <em>chiropractor in Long Island</em>, <em>Nassau County chiropractor</em>, <em>Suffolk County chiropractor</em>, and <em>herniated disc &amp; sciatica chiropractor in Long Island NY</em>.</p>',
     mapCoords: { x: 92, y: 48 },
     heroImage: '/images/specialties/primary-care.jpg',
     overviewImage: '/images/specialties/chiropractor.jpg',
@@ -419,7 +431,9 @@ export const LOCATIONS = [
     heroDescription:
       'Find licensed chiropractors in Rochester and Monroe County, NY, including Westside Rochester and Fairport clinics specializing in spine, joint, and injury care.',
     aboutContent:
-      '<p>The <strong>Rochester</strong> directory connects patients in Greater Rochester and Monroe County with independent chiropractors practicing across Westside Rochester, Fairport, and nearby suburbs.</p><p>Listed providers focus on non-surgical relief for lower back pain, neck pain, sciatica, cervicogenic headaches, and sports or work-related injuries.</p>',
+      '<p>The <strong>Chiropractor in Rochester</strong> directory connects patients in Greater Rochester and Monroe County with licensed Rochester NY chiropractors practicing across Westside Rochester, Fairport, Brighton, Pittsford, and nearby suburbs.</p><p>Listed Rochester chiropractors focus on non-surgical relief for lower back pain, neck pain, sciatica, cervicogenic headaches, and sports or work-related injuries.</p>',
+    seoContent:
+      '<p>Popular searches covered on this page include <em>chiropractor in Rochester NY</em>, <em>Rochester chiropractors</em>, <em>Fairport chiropractor</em>, and <em>back pain &amp; sciatica chiropractor in Monroe County NY</em>.</p>',
     mapCoords: { x: 18, y: 18 },
     heroImage: '/images/about-spine-3d.jpg',
     overviewImage: '/images/specialties/chiropractor.jpg',
@@ -439,7 +453,9 @@ export const LOCATIONS = [
     heroDescription:
       'Browse chiropractors serving Jamaica Queens, South Ozone Park, and Richmond Hill near Jamaica Center and the LIRR hub.',
     aboutContent:
-      '<p>Our <strong>Jamaica Queens</strong> directory highlights independent chiropractic clinics in Jamaica, South Ozone Park, and Richmond Hill with convenient access to the E, J, Z, and F subway lines and Jamaica LIRR Station.</p><p>Compare providers offering chiropractic adjustments, acupuncture, physical therapy, and No-Fault or Workers’ Compensation injury care.</p>',
+      '<p>Our <strong>Chiropractor in Jamaica Queens</strong> directory highlights independent chiropractic clinics in Jamaica, South Ozone Park, and Richmond Hill with convenient access to the E, J, Z, and F subway lines and Jamaica LIRR Station.</p><p>Compare Jamaica Queens chiropractors offering chiropractic adjustments, acupuncture, physical therapy, and NY No-Fault or Workers’ Compensation injury care.</p>',
+    seoContent:
+      '<p>Popular searches covered on this page include <em>chiropractor in Jamaica Queens</em>, <em>Jamaica NY chiropractor</em>, <em>Richmond Hill &amp; South Ozone Park chiropractor</em>, and <em>auto accident chiropractor near Jamaica Center</em>.</p>',
     mapCoords: { x: 88, y: 58 },
     heroImage: '/images/specialties/accident-doctor-no-fault-pip.jpg',
     overviewImage: '/images/specialties/pain-management.jpg',

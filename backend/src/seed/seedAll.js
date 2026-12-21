@@ -477,6 +477,7 @@ async function runSeed() {
         aboutContent:
           l.aboutContent ||
           `<p>Browse independent chiropractors listed in <strong>${l.name}</strong> (${l.address}).</p>`,
+        seoContent: l.seoContent || '',
         conditionsTreated: [
           'Herniated & Bulging Discs',
           'Sciatica & Nerve Impingement',

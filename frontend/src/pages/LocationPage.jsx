@@ -261,14 +261,20 @@ export default function LocationPage() {
                     <p>
                       Covering <strong>{location.borough}</strong> ({location.address}), this
                       directory connects local residents, commuters, and injured workers with
-                      independent chiropractic practices.
+                      licensed chiropractors in {location.name}.
                     </p>
                     <p>
                       Whether you are recovering from a slip-and-fall, auto collision, herniated
-                      disc, or chronic desk posture, listed specialists provide evaluations and
-                      non-surgical rehabilitation options.
+                      disc, sciatica, or chronic desk posture, listed chiropractors in {location.name}{' '}
+                      provide thorough evaluations and non-surgical care options.
                     </p>
                   </>
+                )}
+                {location.seoContent && (
+                  <div
+                    style={{ marginTop: '0.85rem' }}
+                    dangerouslySetInnerHTML={{ __html: location.seoContent }}
+                  />
                 )}
               </div>
               {(location.aboutImage || location.overviewImage) && (
@@ -284,10 +290,10 @@ export default function LocationPage() {
             </article>
 
             <article id="loc-specialties" className="seo-block">
-              <h2>Specialties Available Near {location.name}</h2>
+              <h2>Chiropractic &amp; Injury Specialties in {location.name}</h2>
               <p>
-                Explore the full range of clinical and accident-injury specialties
-                supported through our {location.name} care team:
+                Find a chiropractor in {location.name} across spine, orthopedic, pain
+                management, physical therapy, and auto or workplace injury specialties:
               </p>
               <div className="seo-symptoms-grid">
                 {SPECIALTIES.slice(0, 6).map((spec) => (
@@ -318,21 +324,26 @@ export default function LocationPage() {
                 </div>
               )}
               <div>
-                <h2>Subway Access, Hours &amp; Same-Day Appointments</h2>
+                <h2>Neighborhoods, Transit &amp; Hours in {location.name}</h2>
+                {Array.isArray(location.nearbyAreas) && location.nearbyAreas.length > 0 && (
+                  <p>
+                    <strong>Neighborhoods covered:</strong> {location.nearbyAreas.join(', ')}.
+                  </p>
+                )}
                 <p>
-                  Reach our {location.name} office easily via{' '}
-                  <strong>{location.transit}</strong>. Clinic hours are{' '}
-                  <strong>{location.hours}</strong>.
+                  <strong>Transit access:</strong> {location.transit}.{' '}
+                  <strong>Typical clinic hours:</strong> {location.hours}.
                 </p>
                 <p>
-                  Same-day acute injury evaluations and pre-visit Workers’ Compensation or
-                  No-Fault benefit checks are available across our {location.borough} team.
+                  Many independent chiropractors in {location.name} accept NY Workers’
+                  Compensation, motor vehicle No-Fault (PIP), Medicare, Medicaid, and major
+                  PPO insurance plans.
                 </p>
               </div>
             </article>
 
             <article id="loc-faqs" className="seo-block">
-              <h2>{location.name} Clinic — Frequently Asked Questions</h2>
+              <h2>Chiropractor in {location.name} — Frequently Asked Questions</h2>
               <div className="seo-faq-list">
                 {faqs.map((item, idx) => {
                   const isOpen = openFaq === idx;

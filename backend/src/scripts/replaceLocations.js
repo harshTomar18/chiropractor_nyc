@@ -61,6 +61,7 @@ async function main() {
     aboutContent:
       l.aboutContent ||
       `<p>Browse independent chiropractors listed in <strong>${l.name}</strong> (${l.address}).</p>`,
+    seoContent: l.seoContent || '',
     image: l.heroImage || '',
     overviewImage: l.overviewImage || '',
     faqs: [
