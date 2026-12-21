@@ -98,7 +98,7 @@ export default function Footer() {
         <span>&copy; {new Date().getFullYear()} Chiropractor NYC. All rights reserved.</span>
         <div className="site-footer__legal">
           <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/terms">Terms of Use</Link>
+          <Link to="/terms">Terms &amp; Conditions</Link>
         </div>
       </div>
     </footer>

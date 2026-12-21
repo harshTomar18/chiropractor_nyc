@@ -774,13 +774,13 @@ async function runSeed() {
       },
     },
     {
-      title: 'Terms of Service',
+      title: 'Terms & Conditions',
       slug: 'terms',
       template: 'legal',
       isSystemPage: true,
       seo: {
-        metaTitle: 'Terms of Service | Chiropractor NYC',
-        metaDescription: 'Website terms of service for Chiropractor NYC.',
+        metaTitle: 'Terms & Conditions | Chiropractor NYC',
+        metaDescription: 'Terms and conditions for using the Chiropractor NYC directory.',
         canonicalUrl: 'https://chiropractornyc.co/terms',
       },
     },

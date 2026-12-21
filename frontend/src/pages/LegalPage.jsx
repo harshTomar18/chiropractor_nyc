@@ -14,7 +14,7 @@ export default function LegalPage({ type = 'privacy' }) {
           </Link>
           <span className="eyebrow eyebrow--dark">Legal</span>
           <h1 className="subpage-title">
-            {isPrivacy ? 'Privacy Policy' : 'Terms of Use'}
+            {isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}
           </h1>
         </div>
       </section>
@@ -117,17 +117,103 @@ export default function LegalPage({ type = 'privacy' }) {
               </p>
             </div>
           ) : (
-            <>
+            <div className="legal-policy-content" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '72ch', lineHeight: 1.7 }}>
+              <p><strong>Last updated:</strong> December 15, 2026</p>
               <p>
-                Interactive 3D anatomical visualizations on Chiropractor NYC are provided
-                for patient education and clinical orientation and do not replace an
-                in-person orthopedic or neurological examination.
+                These terms apply when you use <strong>chiropractornyc.co</strong> (&ldquo;Chiropractor NYC&rdquo; or &ldquo;the website&rdquo;). By using the website or sending a form, you agree to them. If you do not agree, please do not use the website.
+              </p>
+
+              <h2>What this website does</h2>
+              <p>
+                Chiropractor NYC is a free directory. It helps people find independent chiropractors, compare them and ask to be connected. It does not provide medical care, employ the chiropractors listed or take part in your treatment.
+              </p>
+
+              <h2>Not medical advice</h2>
+              <p>
+                Everything on the website is general information, not medical, legal or insurance advice. Using the website or sending a form does not create a doctor and patient relationship. Always speak with a licensed professional about your health. In an emergency, call 911.
+              </p>
+
+              <h2>Appointment and call requests</h2>
+              <p>
+                Sending a request does not book an appointment. The clinic confirms the date and time with you. A reply, an open appointment or a certain result can&rsquo;t be guaranteed.
               </p>
               <p>
-                All diagnostic and treatment protocols are determined individually by a
-                licensed New York State Doctor of Chiropractic or Physical Therapist.
+                By sending a form, you agree that your details are shared with the chiropractor you chose, and that you may be contacted by phone, text message or email about your request. You can ask for this to stop at any time.
               </p>
-            </>
+
+              <h2>Chiropractors and listings</h2>
+              <p>
+                Every chiropractor listed is independent and responsible for their own license, care, advice, staff and prices. A listing or its position in a list is not a recommendation. Details can change, so check the license, address and opening hours yourself before you visit. Listings marked &ldquo;Sample&rdquo; are examples and not real clinics.
+              </p>
+
+              <h2>Costs and insurance</h2>
+              <p>
+                Using the directory is free for patients. The clinic charges for its care. Insurance shown on a profile is a guide only. Confirm your coverage and the price with the clinic and your insurer before your visit.
+              </p>
+
+              <h2>Google ratings and reviews</h2>
+              <p>
+                Google ratings and reviews belong to Google and the people who wrote them. They are opinions, can change, and are not checked by Chiropractor NYC. Ratings marked &ldquo;Demo&rdquo; are samples. Google&rsquo;s{' '}
+                <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">
+                  Terms of Service
+                </a>{' '}
+                apply to Google content.
+              </p>
+
+              <h2>If you are a chiropractor</h2>
+              <p>
+                When you apply to be listed, you confirm that your details are true, that you hold a current license in the state where you practice, and that you may share the photos, texts and links you send. You allow the website to show them in your listing. Please report changes quickly. An application or listing can be declined, edited or removed at any time.
+              </p>
+
+              <h2>Using the website fairly</h2>
+              <p>Please do not:</p>
+              <ul>
+                <li>Send false details, or details of another person without their permission</li>
+                <li>Send spam, harmful code or automated requests</li>
+                <li>Copy the directory in bulk, or collect details from it to contact clinics or patients</li>
+                <li>Try to break into the website or disturb how it works</li>
+              </ul>
+              <p>
+                You must be at least 18 years old to send a form, or have a parent or guardian send it for you.
+              </p>
+
+              <h2>Content of this website</h2>
+              <p>
+                The texts, design, logo and images of the website may not be copied or republished without permission. Sharing links to its pages is welcome.
+              </p>
+
+              <h2>Links to other websites</h2>
+              <p>
+                Links to Google, clinics and other websites are there to help you. Their content, safety and policies are the responsibility of their owners.
+              </p>
+
+              <h2>No guarantees</h2>
+              <p>
+                The website is offered &ldquo;as is&rdquo; and &ldquo;as available&rdquo;. Care is taken to keep it correct and online, but there is no guarantee that it is always complete, up to date or free of errors.
+              </p>
+
+              <h2>Limits of responsibility</h2>
+              <p>
+                As far as the law allows, Chiropractor NYC and the people who run it are not responsible for the care, advice, actions or prices of any chiropractor, or for losses that come from using the website or relying on its information. Nothing in these terms removes rights that the law does not allow to be removed.
+              </p>
+
+              <h2>Law</h2>
+              <p>
+                The laws of the State of New York apply to these terms, and disputes are handled by the courts located in New York.
+              </p>
+
+              <h2>Changes to these terms</h2>
+              <p>
+                These terms may be updated. The date at the top shows the latest version. If you keep using the website after a change, the new terms apply.
+              </p>
+
+              <h2>Contact</h2>
+              <p>
+                Chiropractor NYC, New York, NY<br />
+                Email: <a href="mailto:info@chiropractorsnearme.co">info@chiropractorsnearme.co</a><br />
+                See also the <Link to="/privacy">Privacy Policy</Link>.
+              </p>
+            </div>
           )}
         </div>
       </section>
