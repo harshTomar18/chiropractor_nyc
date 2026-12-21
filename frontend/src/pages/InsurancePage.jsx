@@ -42,18 +42,65 @@ const COVERAGE_CARDS = [
 const COMP_STEPS = [
   {
     step: '01',
-    title: 'Pre-Visit Benefit Check',
-    body: 'Share your claim number, carrier, or PPO card when booking. We verify eligibility before you arrive.',
+    title: 'Check Accepted Plans',
+    body: 'Browse chiropractors in our directory and review the insurance plans listed on each provider profile.',
   },
   {
     step: '02',
-    title: 'Orthopedic & Spine Evaluation',
-    body: 'Receive a thorough diagnostic exam with clear, state-compliant clinical documentation and work-status notes.',
+    title: 'Confirm With Clinic & Insurer',
+    body: 'Contact the clinic or submit an appointment request to confirm your specific plan coverage, copay, and referral rules before your visit.',
   },
   {
     step: '03',
-    title: 'Direct Billing & Coordination',
-    body: 'Our administrative desk coordinates directly with adjusters, attorneys, and case managers so you focus on recovery.',
+    title: 'In-Person Evaluation',
+    body: 'Visit your selected chiropractor for an evaluation and follow the care plan they recommend.',
+  },
+];
+
+const INSURANCE_CARRIERS = [
+  {
+    name: 'Aetna',
+    desc: 'Explore Aetna health insurance plans and learn about chiropractic care benefits, provider availability, and coverage options.',
+  },
+  {
+    name: 'Anthem Blue Cross Blue Shield',
+    desc: 'Discover chiropractic care options associated with Anthem Blue Cross Blue Shield plans and explore provider participation and benefit details.',
+  },
+  {
+    name: 'Empire BlueCross BlueShield',
+    desc: 'Learn about chiropractic care options under Empire BlueCross BlueShield plans, including provider networks and available benefit information.',
+  },
+  {
+    name: 'UnitedHealthcare',
+    desc: 'Explore UnitedHealthcare plan options and find information about chiropractic services, participating providers, and coverage benefits.',
+  },
+  {
+    name: 'Oxford Health Plans',
+    desc: 'Discover Oxford Health Plans and explore chiropractic provider options, network participation, and plan-specific benefit information.',
+  },
+  {
+    name: 'Cigna Healthcare',
+    desc: 'Learn about Cigna Healthcare plans and explore available information on chiropractic services, provider networks, and coverage options.',
+  },
+  {
+    name: 'EmblemHealth',
+    desc: 'Explore EmblemHealth plans and discover chiropractic care options, participating providers, and plan-specific coverage details.',
+  },
+  {
+    name: 'GHI',
+    desc: 'Find information about GHI health coverage and explore chiropractic provider options, network details, and available benefits.',
+  },
+  {
+    name: 'HIP',
+    desc: 'Explore HIP health plan options and learn about chiropractic care benefits, provider participation, and coverage information.',
+  },
+  {
+    name: 'Healthfirst',
+    desc: 'Discover Healthfirst health plans and explore chiropractic care options, participating providers, and plan-specific benefit information.',
+  },
+  {
+    name: 'Fidelis Care',
+    desc: 'Explore Fidelis Care plans and learn more about chiropractic services, provider availability, and coverage options.',
   },
 ];
 
@@ -112,8 +159,38 @@ export default function InsurancePage() {
 
       <section className="subpage-body surface-ivory">
         <div className="container">
+          <span className="eyebrow eyebrow--dark">Health Insurance Directory</span>
+          <h2 className="subpage-h2">Popular Insurance Plans for Chiropractic Care in NY</h2>
+          <div className="subpage-grid-3" style={{ marginTop: '1.25rem' }}>
+            {INSURANCE_CARRIERS.map((carrier) => (
+              <article key={carrier.name} className="subpage-dark-card">
+                <div className="subpage-card-head">
+                  <div className="subpage-icon-box">
+                    <ShieldCheck size={18} />
+                  </div>
+                  <span className="subpage-tag">Insurance Plan</span>
+                </div>
+                <h3 className="subpage-card-title">{carrier.name}</h3>
+                <p className="subpage-dark-card__bio">{carrier.desc}</p>
+                <div style={{ marginTop: '1rem' }}>
+                  <Link
+                    to={`/doctors?q=${encodeURIComponent(carrier.name)}`}
+                    className="btn btn-outline-dark"
+                    style={{ padding: '0.45rem 0.9rem', fontSize: '0.8rem' }}
+                  >
+                    Find Providers <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="subpage-body surface-sage">
+        <div className="container">
           <span className="eyebrow eyebrow--dark">Streamlined Process</span>
-          <h2 className="subpage-h2">How Workers’ Comp &amp; Insurance Billing Works</h2>
+          <h2 className="subpage-h2">How Insurance &amp; Directory Verification Works</h2>
           <div className="subpage-grid-3">
             {COMP_STEPS.map((item) => (
               <div key={item.step} className="subpage-step-card">
