@@ -55,10 +55,14 @@ publicInquiriesRouter.post('/', publicFormLimiter, async (req, res, next) => {
           `<tr><td style="padding:8px 12px;border-bottom:1px solid #e6e2da;font-weight:600;color:#1a1816;width:150px;">${escapeHtml(k)}</td><td style="padding:8px 12px;border-bottom:1px solid #e6e2da;color:#3d3a35;">${escapeHtml(v)}</td></tr>`
       )
       .join('');
+    const siteBaseUrl = (process.env.SITE_URL || 'https://chiropractornyc.co').replace(/\/$/, '');
     const htmlTemplate = `
       <div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;background:#faf8f4;padding:24px;border-radius:12px;border:1px solid #e6e2da;">
-        <h2 style="margin:0 0 8px;color:#1e4d3b;">chiropractorsnyc.co — Inquiry Received</h2>
-        <p style="margin:0 0 16px;color:#4b4640;font-size:14px;">Thank you ${escapeHtml(inquiry.name)}, our NYC care coordinator received your message and will reply shortly.</p>
+        <div style="margin-bottom:14px;">
+          <img src="${siteBaseUrl}/New-Logo-findinjury-3.png" alt="FindInjuryCare.com" style="height:38px;width:auto;display:block;" />
+        </div>
+        <h2 style="margin:0 0 8px;color:#0d477a;">Find Injury Care — Inquiry Received</h2>
+        <p style="margin:0 0 16px;color:#4b4640;font-size:14px;">Thank you ${escapeHtml(inquiry.name)}, Find Injury Care received your message and will reply shortly.</p>
         <table style="width:100%;border-collapse:collapse;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e6e2da;font-size:13px;">
           ${htmlRows}
         </table>
@@ -70,15 +74,15 @@ publicInquiriesRouter.post('/', publicFormLimiter, async (req, res, next) => {
     await Promise.all([
       sendEmail({
         to: inquiry.email,
-        subject: 'chiropractorsnyc.co — Inquiry Received',
+        subject: 'Find Injury Care — Inquiry Received',
         html: htmlTemplate,
-        text: `Thank you ${inquiry.name}, our NYC care coordinator received your message and will reply shortly.\n\n${plainText}`,
+        text: `Thank you ${inquiry.name}, Find Injury Care received your message and will reply shortly.\n\n${plainText}`,
       }),
       adminCopyEmail
         ? sendEmail({
             to: adminCopyEmail,
             replyTo: inquiry.email,
-            subject: `[Copy] chiropractorsnyc.co — New Inquiry (${inquiry.name}) — Source: ${sourceLabel}`,
+            subject: `[Copy] Find Injury Care — New Inquiry (${inquiry.name}) — Source: ${sourceLabel}`,
             html: htmlTemplate,
             text: plainText,
           })

@@ -166,7 +166,7 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
         <div style="margin-bottom:14px;">
           <img src="${siteBaseUrl}/New-Logo-findinjury-3.png" alt="FindInjuryCare.com" style="height:38px;width:auto;display:block;" />
         </div>
-        <h2 style="margin:0 0 8px;color:#0d477a;">chiropractornyc.co — ${isExternal ? 'Provider Inquiry Received' : 'Appointment Request Received'}</h2>
+        <h2 style="margin:0 0 8px;color:#0d477a;">Find Injury Care — ${isExternal ? 'Provider Inquiry Received' : 'Appointment Request Received'}</h2>
         <p style="margin:0 0 16px;color:#4b4640;font-size:14px;">
           ${isExternal
             ? `Thank you ${escapeHtml(appointment.name)}. Your inquiry regarding <strong>${escapeHtml(providerLabel)}</strong> has been received and is pending manual review by our care coordination team.`
@@ -188,8 +188,8 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
 
     const adminCopyEmail = (process.env.SMTP_ADMIN_EMAIL || 'jordanmedk@gmail.com').trim();
     const subjectBase = isExternal
-      ? `chiropractorsnyc.co — External Provider Inquiry (${providerLabel})`
-      : `chiropractorsnyc.co — New Booking Request (${appointment.name})`;
+      ? `Find Injury Care — External Provider Inquiry (${providerLabel})`
+      : `Find Injury Care — New Booking Request (${appointment.name})`;
 
     let matchedDoctor = null;
     if (!isExternal && appointment.doctorId) {
@@ -298,8 +298,8 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
       sendEmail({
         to: appointment.email,
         subject: isExternal
-          ? 'chiropractorsnyc.co — External Provider Inquiry Received (Pending Admin Review)'
-          : 'chiropractorsnyc.co — Appointment Request Received',
+          ? 'Find Injury Care — External Provider Inquiry Received (Pending Admin Review)'
+          : 'Find Injury Care — Appointment Request Received',
         html: htmlTemplate,
         text: plainText,
       }),
@@ -422,7 +422,7 @@ adminAppointmentsRouter.patch('/:id', requirePermission('appointments', 'update'
     if (status === 'confirmed' || status === 'cancelled') {
       await sendEmail({
         to: updated.email,
-        subject: `Chiropractor NYC — Appointment ${status.toUpperCase()}`,
+        subject: `Find Injury Care — Appointment ${status.toUpperCase()}`,
         text: `Hello ${updated.name}, your appointment status is now ${status}.`,
       });
     }
