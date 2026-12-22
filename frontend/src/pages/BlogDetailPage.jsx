@@ -224,11 +224,19 @@ export default function BlogDetailPage() {
                     to={`/blogs/${item.slug}`}
                     className="blog-popular-item"
                   >
-                    <img src={item.image} alt="" className="blog-popular-item__img" />
+                    <img src={item.featuredImage || item.image} alt="" className="blog-popular-item__img" />
                     <div>
                       <strong>{item.title}</strong>
                       <span>
-                        <Calendar size={11} aria-hidden="true" /> {item.date}
+                        <Calendar size={11} aria-hidden="true" />{' '}
+                        {item.date ||
+                          (item.publishedAt
+                            ? new Date(item.publishedAt).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: '2-digit',
+                                year: 'numeric',
+                              })
+                            : '')}
                       </span>
                     </div>
                   </Link>

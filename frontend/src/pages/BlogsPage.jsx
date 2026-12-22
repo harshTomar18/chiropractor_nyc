@@ -60,7 +60,15 @@ export default function BlogsPage() {
     });
   }, [selectedCategory, searchQuery, allPosts]);
 
-  const popularPosts = BLOG_POSTS.slice(0, 3);
+  const popularPosts = useMemo(() => {
+    return [...allPosts]
+      .sort(
+        (a, b) =>
+          new Date(b.publishedAt || b.createdAt || b.date || 0).getTime() -
+          new Date(a.publishedAt || a.createdAt || a.date || 0).getTime()
+      )
+      .slice(0, 3);
+  }, [allPosts]);
 
   return (
     <main id="main-content" className="blog-page surface-ivory">
@@ -202,11 +210,19 @@ export default function BlogsPage() {
                     to={`/blogs/${post.slug}`}
                     className="blog-popular-item"
                   >
-                    <img src={post.image} alt="" className="blog-popular-item__img" />
+                    <img src={post.featuredImage || post.image} alt="" className="blog-popular-item__img" />
                     <div>
                       <strong>{post.title}</strong>
                       <span>
-                        <Calendar size={11} aria-hidden="true" /> {post.date}
+                        <Calendar size={11} aria-hidden="true" />{' '}
+                        {post.date ||
+                          (post.publishedAt
+                            ? new Date(post.publishedAt).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: '2-digit',
+                                year: 'numeric',
+                              })
+                            : '')}
                       </span>
                     </div>
                   </Link>
