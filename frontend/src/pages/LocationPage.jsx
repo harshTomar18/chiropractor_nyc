@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -19,36 +19,9 @@ import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { locationPath, normalizeLocationSlug } from '../utils/locationUrl';
+import { decodeHtmlEntities, extractAndAnchorHeadings } from '../utils/richHtmlHeadings';
 import NotFoundPage from './NotFoundPage';
 import './SubPages.css';
-
-function decodeHtmlEntities(str = '') {
-  return String(str || '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
-}
-
-function formatLocationHtml(raw = '') {
-  let html = String(raw || '').trim();
-  if (!html) return '';
-  // Convert inline/newline Markdown headings (#, ##, ###) if pasted into Admin
-  html = html
-    .replace(/([^\n>])\s*(#{1,3}\s+)/g, '$1\n$2')
-    .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
-    .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
-    .replace(/^#\s+(.+)$/gm, '<h2>$1</h2>');
-  // If plain text without <p> tags, wrap paragraphs separated by blank lines
-  if (!/<(p|h[1-6]|ul|ol|div)\b/i.test(html)) {
-    html = html
-      .split(/\r?\n\s*\r?\n/)
-      .map((block) => `<p>${block.trim().replace(/\r?\n/g, '<br />')}</p>`)
-      .join('');
-  }
-  return html;
-}
 
 function DoctorThumb({ doc }) {
   const [failed, setFailed] = useState(false);
@@ -99,6 +72,19 @@ export default function LocationPage() {
     ogDescription: location?.seo?.ogDescription,
     ogImage: location?.seo?.ogImage,
   });
+
+  const aboutParsed = useMemo(
+    () => extractAndAnchorHeadings(location?.aboutContent || '', 'loc-about'),
+    [location?.aboutContent]
+  );
+  const seoParsed = useMemo(
+    () => extractAndAnchorHeadings(location?.seoContent || '', 'loc-seo'),
+    [location?.seoContent]
+  );
+  const contentHeadings = useMemo(
+    () => [...aboutParsed.headings, ...seoParsed.headings],
+    [aboutParsed.headings, seoParsed.headings]
+  );
 
   if (!location) {
     return (
@@ -257,7 +243,18 @@ export default function LocationPage() {
             <div className="seo-toc__card">
               <span className="seo-toc__label">{location.name} Guide</span>
               <ul className="seo-toc__links">
-                <li><a href="#loc-overview">Spine &amp; Injury Care in {location.name}</a></li>
+                <li>
+                  <a href="#loc-overview">
+                    {decodeHtmlEntities(
+                      location.aboutTitle || `Best Chiropractors & Spine Care in ${location.name}`
+                    )}
+                  </a>
+                </li>
+                {contentHeadings.map((h) => (
+                  <li key={h.id} className={h.level >= 3 ? 'seo-toc__subitem' : ''}>
+                    <a href={`#${h.id}`}>{h.text}</a>
+                  </li>
+                ))}
                 <li><a href="#loc-specialties">Specialties Available</a></li>
                 <li><a href="#loc-transit">Transit &amp; Scheduling</a></li>
                 <li><a href="#loc-faqs">Clinic FAQs</a></li>
@@ -276,48 +273,73 @@ export default function LocationPage() {
           <div className="seo-article">
             <article
               id="loc-overview"
-              className={`seo-block ${location.aboutImage || location.overviewImage ? 'seo-block--split' : ''}`}
+              className="seo-block loc-overview-card"
             >
-              {(location.aboutImage || location.overviewImage) && (
-                <div className="seo-3d-pedestal">
-                  <img
-                    src={location.aboutImage || location.overviewImage}
-                    alt={`${location.name} clinical care 3D visual`}
-                    className="seo-3d-pedestal__img"
-                    loading="lazy"
-                  />
-                </div>
-              )}
-              <div className="seo-rich-html">
+              <div className="loc-overview-header">
+                <span className="loc-overview-eyebrow">
+                  {location.aboutEyebrow || `${location.name} Care Guide`}
+                </span>
                 <h2>
                   {decodeHtmlEntities(
                     location.aboutTitle || `Best Chiropractors & Spine Care in ${location.name}`
                   )}
                 </h2>
-                {location.aboutContent ? (
-                  <div
-                    dangerouslySetInnerHTML={{ __html: formatLocationHtml(location.aboutContent) }}
-                  />
-                ) : (
-                  <>
-                    <p>
-                      Covering <strong>{location.borough}</strong> ({location.address}), this
-                      directory connects local residents, commuters, and injured workers with
-                      licensed chiropractors in {location.name}.
-                    </p>
-                    <p>
-                      Whether you are recovering from a slip-and-fall, auto collision, herniated
-                      disc, sciatica, or chronic desk posture, listed chiropractors in {location.name}{' '}
-                      provide thorough evaluations and non-surgical care options.
-                    </p>
-                  </>
+              </div>
+
+              <div className="loc-overview-body">
+                {(location.aboutImage || location.overviewImage) && (
+                  <div className="loc-overview-visual">
+                    <div className="loc-overview-visual__frame">
+                      <img
+                        src={location.aboutImage || location.overviewImage}
+                        alt={`${location.name} clinical care visual`}
+                        className="loc-overview-visual__img"
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
                 )}
+
+                <div className="seo-rich-html loc-overview-rich">
+                  {aboutParsed.html ? (
+                    <div
+                      dangerouslySetInnerHTML={{ __html: aboutParsed.html }}
+                    />
+                  ) : (
+                    <>
+                      <p>
+                        Covering <strong>{location.borough}</strong> ({location.address}), this
+                        directory connects local residents, commuters, and injured workers with
+                        licensed chiropractors in {location.name}.
+                      </p>
+                      <p>
+                        Whether you are recovering from a slip-and-fall, auto collision, herniated
+                        disc, sciatica, or chronic desk posture, listed chiropractors in {location.name}{' '}
+                        provide thorough evaluations and non-surgical care options.
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="loc-overview-footer">
+                <div className="loc-overview-badges">
+                  <span>Independent Clinics</span>
+                  <span>No-Fault &amp; Workers&apos; Comp</span>
+                  <span>Direct Appointment Requests</span>
+                </div>
+                <Link
+                  to={`/doctors?location=${encodeURIComponent(location.slug)}`}
+                  className="btn btn-primary btn-sm"
+                >
+                  Browse {location.name} Chiropractors <ArrowUpRight size={14} />
+                </Link>
               </div>
             </article>
 
-            {location.seoContent && (
+            {seoParsed.html && (
               <article className="seo-block seo-rich-html">
-                <div dangerouslySetInnerHTML={{ __html: formatLocationHtml(location.seoContent) }} />
+                <div dangerouslySetInnerHTML={{ __html: seoParsed.html }} />
               </article>
             )}
 

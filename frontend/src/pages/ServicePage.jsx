@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -17,6 +17,7 @@ import { locationPath } from '../utils/locationUrl';
 import { useBookingModal } from '../context/BookingContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSEO } from '../hooks/usePageSEO';
+import { decodeHtmlEntities, extractAndAnchorHeadings } from '../utils/richHtmlHeadings';
 import NotFoundPage from './NotFoundPage';
 import './SubPages.css';
 
@@ -67,6 +68,23 @@ export default function ServicePage() {
     ogDescription: service?.seo?.ogDescription,
     ogImage: service?.seo?.ogImage,
   });
+
+  const aboutParsed = useMemo(
+    () => extractAndAnchorHeadings(service?.aboutContent || '', 'spec-about'),
+    [service?.aboutContent]
+  );
+  const evalParsed = useMemo(
+    () => extractAndAnchorHeadings(service?.evaluationContent || '', 'spec-eval'),
+    [service?.evaluationContent]
+  );
+  const insParsed = useMemo(
+    () => extractAndAnchorHeadings(service?.insuranceContent || '', 'spec-ins'),
+    [service?.insuranceContent]
+  );
+  const contentHeadings = useMemo(
+    () => [...aboutParsed.headings, ...evalParsed.headings, ...insParsed.headings],
+    [aboutParsed.headings, evalParsed.headings, insParsed.headings]
+  );
 
   if (!service) {
     return (
@@ -204,7 +222,18 @@ export default function ServicePage() {
             <div className="seo-toc__card">
               <span className="seo-toc__label">Clinical Guide</span>
               <ul className="seo-toc__links">
-                <li><a href="#seo-overview">Overview &amp; NYC Care</a></li>
+                <li>
+                  <a href="#seo-overview">
+                    {decodeHtmlEntities(
+                      service.aboutTitle || `Comprehensive ${service.name} in New York City`
+                    )}
+                  </a>
+                </li>
+                {contentHeadings.map((h) => (
+                  <li key={h.id} className={h.level >= 3 ? 'seo-toc__subitem' : ''}>
+                    <a href={`#${h.id}`}>{h.text}</a>
+                  </li>
+                ))}
                 <li><a href="#seo-symptoms">Common Symptoms &amp; Causes</a></li>
                 <li><a href="#seo-evaluation">What to Expect at Your Visit</a></li>
                 <li><a href="#seo-insurance">Insurance &amp; Workers’ Comp</a></li>
@@ -224,30 +253,55 @@ export default function ServicePage() {
           </aside>
 
           <div className="seo-article">
-            <article id="seo-overview" className="seo-block">
-              <h2>{service.aboutTitle || `Comprehensive ${service.name} in New York City`}</h2>
-              {service.aboutContent ? (
-                <div dangerouslySetInnerHTML={{ __html: service.aboutContent }} />
-              ) : (
-                <>
-                  <p>
-                    Whether your discomfort began after a workplace lifting incident, a motor
-                    vehicle collision, repetitive desk posture, or athletic training,{' '}
-                    <strong>{service.name}</strong> at Chiropractor NYC focuses on identifying
-                    the exact mechanical, neurological, or soft-tissue root cause rather than
-                    temporarily masking pain.
-                  </p>
-                  <p>
-                    Our multidisciplinary team collaborates across{' '}
-                    <strong>
-                      Midtown Manhattan, Tribeca, Upper East Side, Williamsburg, Queens,
-                      Bronx, Staten Island, and Westchester
-                    </strong>
-                    , ensuring seamless access to imaging referrals, spinal decompression, and
-                    rehabilitation under one roof.
-                  </p>
-                </>
-              )}
+            <article id="seo-overview" className="seo-block loc-overview-card">
+              <div className="loc-overview-header">
+                <span className="loc-overview-eyebrow">
+                  {service.category || 'Clinical Specialty'}
+                </span>
+                <h2>
+                  {decodeHtmlEntities(
+                    service.aboutTitle || `Comprehensive ${service.name} in New York City`
+                  )}
+                </h2>
+              </div>
+              <div className="loc-overview-body">
+                <div className="seo-rich-html loc-overview-rich">
+                  {aboutParsed.html ? (
+                    <div dangerouslySetInnerHTML={{ __html: aboutParsed.html }} />
+                  ) : (
+                    <>
+                      <p>
+                        Whether your discomfort began after a workplace lifting incident, a motor
+                        vehicle collision, repetitive desk posture, or athletic training,{' '}
+                        <strong>{service.name}</strong> listings in NYC focus on identifying
+                        the exact mechanical, neurological, or soft-tissue root cause rather than
+                        temporarily masking pain.
+                      </p>
+                      <p>
+                        Compare independent clinics across{' '}
+                        <strong>
+                          Midtown Manhattan, Tribeca, Upper East Side, Williamsburg, Queens,
+                          Bronx, Staten Island, and Westchester
+                        </strong>{' '}
+                        for diagnostic imaging referrals, spinal decompression, and rehabilitation.
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="loc-overview-footer">
+                <div className="loc-overview-badges">
+                  <span>Independent Clinics</span>
+                  <span>No-Fault &amp; Workers&apos; Comp</span>
+                  <span>Direct Appointment Requests</span>
+                </div>
+                <Link
+                  to={`/doctors?specialty=${encodeURIComponent(service.slug)}`}
+                  className="btn btn-primary btn-sm"
+                >
+                  Browse {service.name} Specialists <ArrowUpRight size={14} />
+                </Link>
+              </div>
             </article>
 
             <article id="seo-symptoms" className="seo-block">
@@ -269,10 +323,10 @@ export default function ServicePage() {
               </div>
             </article>
 
-            <article id="seo-evaluation" className="seo-block">
+            <article id="seo-evaluation" className="seo-block seo-rich-html">
               <h2>{service.evaluationHeading || `What to Expect During Your First ${service.name} Visit`}</h2>
-              {service.evaluationContent ? (
-                <div dangerouslySetInnerHTML={{ __html: service.evaluationContent }} />
+              {evalParsed.html ? (
+                <div dangerouslySetInnerHTML={{ __html: evalParsed.html }} />
               ) : (
                 <>
                   <p>
@@ -289,10 +343,10 @@ export default function ServicePage() {
               )}
             </article>
 
-            <article id="seo-insurance" className="seo-block">
+            <article id="seo-insurance" className="seo-block seo-rich-html">
               <h2>{service.insuranceHeading || 'Workers’ Compensation, No-Fault (PIP) & Insurance Coverage'}</h2>
-              {service.insuranceContent ? (
-                <div dangerouslySetInnerHTML={{ __html: service.insuranceContent }} />
+              {insParsed.html ? (
+                <div dangerouslySetInnerHTML={{ __html: insParsed.html }} />
               ) : (
                 <p>
                   We handle pre-visit benefit verification for{' '}
