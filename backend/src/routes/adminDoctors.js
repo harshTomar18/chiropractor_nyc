@@ -539,6 +539,13 @@ router.post('/import/csv', requirePermission('doctors', 'create'), async (req, r
 
       const seoTitle = getRowField(row, 'seoTitle', 'SEO title');
       const seoDescription = getRowField(row, 'seoDescription', 'SEO description');
+      const image = getRowField(row, 'image', 'Profile Image URL', 'Image');
+      const ratingRaw = getRowField(row, 'rating', 'Rating');
+      const rating = ratingRaw !== '' && !Number.isNaN(Number(ratingRaw)) ? Math.min(5, Math.max(0, Number(ratingRaw))) : null;
+      const reviewCountRaw = getRowField(row, 'googleReviewCount', 'Reviews', 'Review Count');
+      const googleReviewCount = reviewCountRaw !== '' && !Number.isNaN(Number(reviewCountRaw)) ? Math.max(0, Math.round(Number(reviewCountRaw))) : null;
+      const languages = splitListField(getRowField(row, 'languages', 'Languages'));
+      const certifications = splitListField(getRowField(row, 'certifications', 'Certifications'));
 
       const nameWords = name
         .replace(/^dr\.?\s+/i, '')
@@ -579,6 +586,21 @@ router.post('/import/csv', requirePermission('doctors', 'create'), async (req, r
         featured,
       };
 
+      if (image) {
+        updateFields.image = image;
+      }
+      if (rating !== null) {
+        updateFields.rating = rating;
+      }
+      if (googleReviewCount !== null) {
+        updateFields.googleReviewCount = googleReviewCount;
+      }
+      if (languages.length) {
+        updateFields.languages = languages;
+      }
+      if (certifications.length) {
+        updateFields.certifications = certifications;
+      }
       if (lat !== null || lng !== null) {
         updateFields.coordinates = { lat, lng };
       }
