@@ -1,3 +1,6 @@
+import crypto from 'crypto';
+import fs from 'fs/promises';
+import path from 'path';
 import { Router } from 'express';
 import BlogPost from '../models/BlogPost.js';
 import Doctor from '../models/Doctor.js';
@@ -9,6 +12,7 @@ import Page from '../models/Page.js';
 import Specialty from '../models/Specialty.js';
 import WebsiteSettings from '../models/WebsiteSettings.js';
 import { runHybridDoctorDiscovery } from '../services/hybridDoctorSearchService.js';
+import { shuffleArray } from '../utils/shuffle.js';
 
 const router = Router();
 
@@ -40,7 +44,7 @@ router.get('/bootstrap', async (_req, res, next) => {
       ok: true,
       settings: settings || null,
       specialties,
-      doctors,
+      doctors: shuffleArray(doctors),
       locations,
       blogs,
       faqs,
@@ -82,7 +86,7 @@ router.get('/doctors', async (req, res, next) => {
       ];
     }
     const doctors = await Doctor.find(filter).sort({ featured: -1, order: 1 }).lean();
-    return res.json({ ok: true, doctors });
+    return res.json({ ok: true, doctors: shuffleArray(doctors) });
   } catch (err) {
     return next(err);
   }
@@ -226,6 +230,9 @@ router.get('/hybrid-doctors', async (req, res, next) => {
   }
 });
 
+const PLACE_PHOTO_CACHE_DIR = path.resolve(process.cwd(), 'uploads', 'place-cache');
+const PLACE_PHOTO_TTL_MS = 2 * 24 * 60 * 60 * 1000; // 2 days
+
 router.get('/place-photo', async (req, res) => {
   try {
     const ref = String(req.query.ref || '').trim();
@@ -239,6 +246,25 @@ router.get('/place-photo', async (req, res) => {
       return res.status(404).end();
     }
 
+    const hash = crypto.createHash('sha256').update(ref).digest('hex');
+    const imgPath = path.join(PLACE_PHOTO_CACHE_DIR, `${hash}.bin`);
+    const typePath = path.join(PLACE_PHOTO_CACHE_DIR, `${hash}.type`);
+
+    try {
+      const stat = await fs.stat(imgPath);
+      if (Date.now() - stat.mtimeMs < PLACE_PHOTO_TTL_MS) {
+        const [buf, contentType] = await Promise.all([
+          fs.readFile(imgPath),
+          fs.readFile(typePath, 'utf8').catch(() => 'image/jpeg'),
+        ]);
+        res.setHeader('Content-Type', contentType.trim() || 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=172800');
+        return res.send(buf);
+      }
+    } catch {
+      // Cache miss; fetch from Google
+    }
+
     const photoUrl = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photo_reference=${encodeURIComponent(
       ref
     )}&key=${encodeURIComponent(apiKey)}`;
@@ -249,8 +275,15 @@ router.get('/place-photo', async (req, res) => {
 
     const contentType = upstream.headers.get('content-type') || 'image/jpeg';
     const buf = Buffer.from(await upstream.arrayBuffer());
+
+    await fs.mkdir(PLACE_PHOTO_CACHE_DIR, { recursive: true }).catch(() => {});
+    await Promise.all([
+      fs.writeFile(imgPath, buf),
+      fs.writeFile(typePath, contentType, 'utf8'),
+    ]).catch(() => {});
+
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Cache-Control', 'public, max-age=172800');
     return res.send(buf);
   } catch {
     return res.status(404).end();

@@ -13,6 +13,7 @@ import {
   generateSchemaForEntity,
   parseAndSanitizeCustomSchema,
 } from '../utils/schemaGenerator.js';
+import { shuffleArray } from '../utils/shuffle.js';
 
 const FRONTEND_DIST = path.resolve(process.cwd(), '..', 'frontend', 'dist');
 const SERVER_ENTRY = path.join(FRONTEND_DIST, 'server', 'entry-server.js');
@@ -137,6 +138,7 @@ export async function renderFrontendSsr(req, res, next) {
         BlogPost.find(publishedFilter()).sort({ publishedAt: -1 }).lean(),
         FAQ.find({ isActive: true }).sort({ order: 1 }).lean(),
       ]);
+      doctors = shuffleArray(doctors);
 
       const cleanSlug = reqPath === '/' ? 'home' : reqPath.slice(1).toLowerCase();
 

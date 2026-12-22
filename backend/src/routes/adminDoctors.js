@@ -288,8 +288,19 @@ router.post('/google-sync-linked', requirePermission('doctors', 'update'), async
       return res.status(400).json({ ok: false, error: 'Google Maps API key is not configured on the server.' });
     }
     const linked = await Doctor.find({ googlePlaceId: { $nin: ['', null] } });
+    const force = Boolean(req.body?.force);
+    const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
     let updated = 0;
+    let skipped = 0;
     for (const doc of linked) {
+      if (
+        !force &&
+        doc.googleReviewsSyncedAt &&
+        Date.now() - new Date(doc.googleReviewsSyncedAt).getTime() < twoDaysMs
+      ) {
+        skipped++;
+        continue;
+      }
       try {
         const details = await fetchPlaceDetailsById(doc.googlePlaceId, apiKey);
         const manualReviews = (doc.patientReviews || []).filter((r) => r.source !== 'google');
@@ -305,7 +316,7 @@ router.post('/google-sync-linked', requirePermission('doctors', 'update'), async
         // skip single failure
       }
     }
-    return res.json({ ok: true, updated, total: linked.length });
+    return res.json({ ok: true, updated, skipped, total: linked.length });
   } catch (err) {
     return next(err);
   }

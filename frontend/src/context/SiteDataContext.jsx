@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   BLOG_POSTS,
@@ -16,6 +16,7 @@ function normalizeSlug(pathname) {
 
 export function SiteDataProvider({ children, initialData = null }) {
   const { pathname } = useLocation();
+  const initialHydratedDoctorsRef = useRef(Boolean(initialData?.doctors?.length));
   const [data, setData] = useState(() => ({
     settings: initialData?.settings || null,
     specialties: initialData?.specialties?.length ? initialData.specialties : SPECIALTIES,
@@ -38,11 +39,17 @@ export function SiteDataProvider({ children, initialData = null }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((res) => {
         if (!active || !res?.ok) return;
+        const preserveInitialDoctorOrder = initialHydratedDoctorsRef.current;
+        initialHydratedDoctorsRef.current = false;
         setData((prev) => ({
           ...prev,
           settings: res.settings || prev.settings,
           specialties: res.specialties?.length ? res.specialties : prev.specialties,
-          doctors: res.doctors?.length ? res.doctors : prev.doctors,
+          doctors: preserveInitialDoctorOrder
+            ? prev.doctors
+            : res.doctors?.length
+              ? res.doctors
+              : prev.doctors,
           locations: res.locations?.length ? res.locations : prev.locations,
           blogs: res.blogs?.length ? res.blogs : prev.blogs,
           faqs: res.faqs || prev.faqs,

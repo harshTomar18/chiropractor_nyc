@@ -1,7 +1,13 @@
 /**
  * Reusable Server-Side Google Places API Service for External Chiropractor Discovery.
- * Keeps GOOGLE_PLACES_API_KEY / GOOGLE_MAPS_API_KEY strictly on the backend.
+ * Keeps GOOGLE_PLACES_API_KEY / GOOGLE_MAPS_API_KEY strictly on the backend
+ * and caches search & place-details responses in MongoDB for 2 days (48h).
  */
+
+import { getDBStatus } from '../config/db.js';
+import GooglePlaceCache from '../models/GooglePlaceCache.js';
+
+const PLACE_CACHE_TTL_MS = 2 * 24 * 60 * 60 * 1000; // 2 days
 
 const NYC_BOROUGH_TERMS = [
   'Manhattan',
@@ -39,7 +45,44 @@ function normalizeNameAddrKey(name = '', address = '') {
   return `${n}::${a}`;
 }
 
+async function readPlaceCache(cacheKey) {
+  if (!getDBStatus().connected) return null;
+  try {
+    const doc = await GooglePlaceCache.findOne({
+      cacheKey,
+      expiresAt: { $gt: new Date() },
+    }).lean();
+    return doc ? doc.payload : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writePlaceCache(cacheKey, kind, payload) {
+  if (!getDBStatus().connected || !payload) return;
+  try {
+    await GooglePlaceCache.findOneAndUpdate(
+      { cacheKey },
+      {
+        $set: {
+          cacheKey,
+          kind,
+          payload,
+          expiresAt: new Date(Date.now() + PLACE_CACHE_TTL_MS),
+        },
+      },
+      { upsert: true }
+    );
+  } catch {
+    // Non-fatal cache write failure
+  }
+}
+
 async function fetchPlaceDetails(placeId, apiKey) {
+  const cacheKey = `details:${placeId}`;
+  const cached = await readPlaceCache(cacheKey);
+  if (cached) return cached;
+
   const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(
     placeId
   )}&fields=place_id,name,formatted_address,formatted_phone_number,website,url,rating,user_ratings_total,photos&key=${encodeURIComponent(
@@ -50,6 +93,7 @@ async function fetchPlaceDetails(placeId, apiKey) {
   if (data.status !== 'OK' || !data.result) {
     return null;
   }
+  await writePlaceCache(cacheKey, 'details', data.result);
   return data.result;
 }
 
@@ -90,6 +134,17 @@ export async function searchExternalChiropractors({
   const queryText = [specialtyTerm, conditionTerm, 'in', areaParts.join(', ')]
     .filter(Boolean)
     .join(' ');
+
+  const excludeKey = (excludeNames || [])
+    .map((n) => String(n).toLowerCase().replace(/[^a-z0-9]/g, ''))
+    .filter(Boolean)
+    .sort()
+    .join(',');
+  const searchCacheKey = `search:${queryText.toLowerCase()}::limit=${limit}::page=${pageToken || 'first'}::excl=${excludeKey}`;
+  const cachedSearch = await readPlaceCache(searchCacheKey);
+  if (cachedSearch) {
+    return { ...cachedSearch, cached: true };
+  }
 
   try {
     const excludeSet = new Set(
@@ -187,12 +242,14 @@ export async function searchExternalChiropractors({
       detailed.push(...batchResults);
     }
 
-    return {
+    const responsePayload = {
       ok: true,
       query: queryText,
       results: detailed,
       nextPageToken: lastNextPageToken,
     };
+    await writePlaceCache(searchCacheKey, 'search', responsePayload);
+    return responsePayload;
   } catch (err) {
     return {
       ok: false,
