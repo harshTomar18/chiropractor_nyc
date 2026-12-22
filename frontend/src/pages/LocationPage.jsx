@@ -256,7 +256,6 @@ export default function LocationPage() {
                   </li>
                 ))}
                 <li><a href="#loc-specialties">Specialties Available</a></li>
-                <li><a href="#loc-transit">Transit &amp; Scheduling</a></li>
                 <li><a href="#loc-faqs">Clinic FAQs</a></li>
               </ul>
             </div>
@@ -360,39 +359,6 @@ export default function LocationPage() {
                     <span>{spec.tagline}</span>
                   </Link>
                 ))}
-              </div>
-            </article>
-
-            <article
-              id="loc-transit"
-              className={`seo-block ${location.transitImage ? 'seo-block--split-rev' : ''}`}
-            >
-              {location.transitImage && (
-                <div className="seo-3d-pedestal">
-                  <img
-                    src={location.transitImage}
-                    alt={`${location.name} clinic access 3D visual`}
-                    className="seo-3d-pedestal__img"
-                    loading="lazy"
-                  />
-                </div>
-              )}
-              <div>
-                <h2>Neighborhoods, Transit &amp; Hours in {location.name}</h2>
-                {Array.isArray(location.nearbyAreas) && location.nearbyAreas.length > 0 && (
-                  <p>
-                    <strong>Neighborhoods covered:</strong> {location.nearbyAreas.join(', ')}.
-                  </p>
-                )}
-                <p>
-                  <strong>Transit access:</strong> {location.transit}.{' '}
-                  <strong>Typical clinic hours:</strong> {location.hours}.
-                </p>
-                <p>
-                  Many independent chiropractors in {location.name} accept NY Workers’
-                  Compensation, motor vehicle No-Fault (PIP), Medicare, Medicaid, and major
-                  PPO insurance plans.
-                </p>
               </div>
             </article>
 
