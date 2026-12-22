@@ -18,7 +18,10 @@ export default function ContactPage() {
   const siteData = useSiteData();
   const settings = siteData?.settings;
   const contactPhone = settings?.phone || '(212) 555-0142';
-  const contactEmail = settings?.email || 'care@chiropractor-nyc.co';
+  const contactEmail =
+    settings?.email && settings.email !== 'care@chiropractor-nyc.co'
+      ? settings.email
+      : 'info@chiropractornyc.co';
   const contactAddress = settings?.address || '244 Fifth Avenue, Suite M115, New York, NY 10001';
   const contactHours = settings?.businessHours || 'Mon–Fri: 8:30 AM – 6:00 PM';
   const allLocations = siteData?.locations?.length ? siteData.locations : LOCATIONS;

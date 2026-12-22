@@ -13,7 +13,10 @@ export default function Footer() {
   const locations = siteData?.locations?.length ? siteData.locations : LOCATIONS;
   const settings = siteData?.settings;
   const phone = settings?.phone || '(212) 555-0142';
-  const email = settings?.email || 'care@chiropractor-nyc.co';
+  const email =
+    settings?.email && settings.email !== 'care@chiropractor-nyc.co'
+      ? settings.email
+      : 'info@chiropractornyc.co';
   const companyLinks = settings?.footerMenus?.company?.length
     ? settings.footerMenus.company
     : [

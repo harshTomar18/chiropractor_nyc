@@ -336,7 +336,10 @@ export async function chatWithGemini({ history, preferredLocation = 'all', blogP
     website: {
       name: settings.siteName || 'Chiropractor NYC',
       phone: settings.phone || '(212) 555-0142',
-      email: settings.email || 'care@chiropractor-nyc.co',
+      email:
+        settings.email && settings.email !== 'care@chiropractor-nyc.co'
+          ? settings.email
+          : 'info@chiropractornyc.co',
       businessHours: settings.businessHours || '',
     },
     pages: SITE_PAGES,

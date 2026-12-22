@@ -326,7 +326,7 @@ async function runSeed() {
       siteName: 'Chiropractor NYC',
       siteUrl: process.env.SITE_URL || 'https://chiropractornyc.co',
       phone: '(212) 555-0142',
-      email: 'care@chiropractor-nyc.co',
+      email: 'info@chiropractornyc.co',
       address: '244 Fifth Avenue, Suite M115, New York, NY 10001',
       businessHours: 'Mon–Fri: 8:30 AM – 6:00 PM',
       headerMenus: [
