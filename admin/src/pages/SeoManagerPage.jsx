@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Code2, ExternalLink, RefreshCw, Save, Sparkles } from 'lucide-react';
+import { Code2, ExternalLink, RefreshCw, Save, Sparkles, X } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 
@@ -235,8 +235,14 @@ export default function SeoManagerPage() {
                   {editing.kind.toUpperCase()} · https://chiropractornyc.co{editing.slug}
                 </div>
               </div>
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(null)}>
-                Close
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setEditing(null)}
+                aria-label="Close modal"
+                title="Close"
+              >
+                <X size={18} />
               </button>
             </div>
 

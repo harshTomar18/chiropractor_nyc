@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, ExternalLink, Mail, MapPin, Phone, Trash2 } from 'lucide-react';
+import { Download, ExternalLink, Mail, MapPin, Phone, Trash2, X } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 
@@ -288,20 +288,30 @@ export default function AppointmentsPage() {
       </div>
 
       {selected && (
-        <div className="modal-backdrop" onClick={() => setSelected(null)}>
+        <div className="modal-backdrop">
           <form
             className="modal-card"
             style={{ maxWidth: 640 }}
             onSubmit={handleUpdate}
-            onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-              <h2 style={{ margin: 0 }}>
-                {selected.doctorType === 'external' ? 'External Inquiry' : 'Appointment'}: {selected.name}
-              </h2>
-              <span className={`badge ${selected.doctorType === 'external' ? 'badge-amber' : 'badge-green'}`}>
-                {selected.source || selected.doctorType}
-              </span>
+            <div className="modal-header-row">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <h2 style={{ margin: 0 }}>
+                  {selected.doctorType === 'external' ? 'External Inquiry' : 'Appointment'}: {selected.name}
+                </h2>
+                <span className={`badge ${selected.doctorType === 'external' ? 'badge-amber' : 'badge-green'}`}>
+                  {selected.source || selected.doctorType}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setSelected(null)}
+                aria-label="Close modal"
+                title="Close"
+              >
+                <X size={18} />
+              </button>
             </div>
 
             {selected.doctorType === 'external' && (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Copy, Trash2, Upload } from 'lucide-react';
+import { Copy, Trash2, Upload, X } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 
@@ -144,9 +144,20 @@ export default function MediaLibraryPage() {
       </div>
 
       {selected && (
-        <div className="modal-backdrop" onClick={() => setSelected(null)}>
-          <form className="modal-card" onSubmit={handleSaveMeta} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ marginBottom: '1rem' }}>Edit Image Metadata</h2>
+        <div className="modal-backdrop">
+          <form className="modal-card" onSubmit={handleSaveMeta}>
+            <div className="modal-header-row">
+              <h2>Edit Image Metadata</h2>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setSelected(null)}
+                aria-label="Close modal"
+                title="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
             <div className="field-grid">
               <div className="field">
                 <label>Title</label>

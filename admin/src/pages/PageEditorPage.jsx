@@ -11,6 +11,7 @@ import {
   Plus,
   Save,
   Trash2,
+  X,
 } from 'lucide-react';
 import SeoFieldsEditor from '../components/SeoFieldsEditor';
 import { useToast } from '../context/ToastContext';
@@ -379,9 +380,20 @@ export default function PageEditorPage() {
       )}
 
       {previewOpen && (
-        <div className="modal-backdrop" onClick={() => setPreviewOpen(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ marginBottom: '0.75rem' }}>Section Outline Preview: {page.title}</h2>
+        <div className="modal-backdrop">
+          <div className="modal-card">
+            <div className="modal-header-row">
+              <h2>Section Outline Preview: {page.title}</h2>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setPreviewOpen(false)}
+                aria-label="Close modal"
+                title="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
             {(page.sections || [])
               .filter((s) => s.visible !== false)
               .map((s, i) => (

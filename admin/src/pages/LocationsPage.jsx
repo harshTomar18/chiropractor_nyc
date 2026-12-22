@@ -4,6 +4,7 @@ import {
   Save,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import GoogleAddressAutocomplete from '../components/GoogleAddressAutocomplete';
 import RichTextEditor from '../components/RichTextEditor';
@@ -159,16 +160,26 @@ export default function LocationsPage() {
       </div>
 
       {editing && (
-        <div className="modal-backdrop" onClick={() => setEditing(null)}>
+        <div className="modal-backdrop">
           <form
             className="modal-card"
             style={{ width: 'min(980px, 100%)' }}
             onSubmit={handleSave}
-            onClick={(e) => e.stopPropagation()}
           >
-            <h2 style={{ marginBottom: '0.85rem' }}>
-              {editing._id ? `Edit Location: ${editing.name}` : 'Create Location Page'}
-            </h2>
+            <div className="modal-header-row">
+              <h2>
+                {editing._id ? `Edit Location: ${editing.name}` : 'Create Location Page'}
+              </h2>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setEditing(null)}
+                aria-label="Close modal"
+                title="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
             {/* 7 Tab Pills */}
             <div className="loc-tabs-bar">

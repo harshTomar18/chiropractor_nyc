@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Copy, Edit, Plus, Trash2 } from 'lucide-react';
+import { Copy, Edit, Plus, Trash2, X } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 
@@ -162,7 +162,18 @@ export default function PagesListPage() {
       {newOpen && (
         <div className="modal-backdrop">
           <form className="modal-card" style={{ maxWidth: 460 }} onSubmit={handleCreate}>
-            <h2 style={{ marginBottom: '1rem' }}>Create New CMS Page</h2>
+            <div className="modal-header-row">
+              <h2>Create New CMS Page</h2>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setNewOpen(false)}
+                aria-label="Close modal"
+                title="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
             <div className="field-grid">
               <div className="field full">
                 <label>Page Title</label>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, Trash2 } from 'lucide-react';
+import { Download, Trash2, X } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 
@@ -178,9 +178,20 @@ export default function InquiriesPage() {
       </div>
 
       {selected && (
-        <div className="modal-backdrop" onClick={() => setSelected(null)}>
-          <form className="modal-card" style={{ maxWidth: 500 }} onSubmit={handleSave} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ marginBottom: '1rem' }}>Inquiry from {selected.name}</h2>
+        <div className="modal-backdrop">
+          <form className="modal-card" style={{ maxWidth: 500 }} onSubmit={handleSave}>
+            <div className="modal-header-row">
+              <h2>Inquiry from {selected.name}</h2>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setSelected(null)}
+                aria-label="Close modal"
+                title="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
             <p style={{ marginBottom: '1rem', fontSize: '0.88rem', color: '#645f59' }}>{selected.message}</p>
             <div className="field-grid">
               <div className="field full">
