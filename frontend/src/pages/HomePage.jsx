@@ -81,7 +81,7 @@ export default function HomePage() {
   const hasLegacyStats = networkSec.items?.some(
     (it) =>
       String(it.value || '').includes('96%') ||
-      String(it.value || '').includes('18,400') ||
+      String(it.value || '').includes('1400') ||
       String(it.label || '').includes('Non-Surgical') ||
       String(it.label || '').includes('Patients Treated')
   );
