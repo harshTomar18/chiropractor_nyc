@@ -17,6 +17,7 @@ const SKIP_SANITIZE_FIELDS = new Set([
   'refreshToken',
   'accessToken',
   'customSchema',
+  'scriptCode',
 ]);
 
 function sanitizeValue(value, key = '') {

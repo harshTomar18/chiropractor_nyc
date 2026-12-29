@@ -25,6 +25,7 @@ import {
   adminUsersRouter,
 } from './routes/adminModules.js';
 import adminPagesRouter from './routes/adminPages.js';
+import adminTrackingScriptsRouter from './routes/adminTrackingScripts.js';
 import aiRoutes, { adminAiKnowledgeRouter, adminAiLogsRouter } from './routes/ai.js';
 import { attachKnowledgeSyncHooks, startScheduledKnowledgeSync } from './services/autoSyncHooks.js';
 import { adminAppointmentsRouter, publicAppointmentsRouter } from './routes/appointments.js';
@@ -111,6 +112,7 @@ app.use('/api/admin/faqs', adminFaqsRouter);
 app.use('/api/admin/specialties', adminSpecialtiesRouter);
 app.use('/api/admin/master-data', adminMasterDataRouter);
 app.use('/api/admin/seo', adminSeoRouter);
+app.use('/api/admin/tracking-scripts', adminTrackingScriptsRouter);
 app.use('/api/admin/redirects', adminRedirectsRouter);
 app.use('/api/admin/settings', adminSettingsRouter);
 app.use('/api/admin/ai-logs', adminAiLogsRouter);

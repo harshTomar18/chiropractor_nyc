@@ -17,6 +17,7 @@ import PageEditorPage from './pages/PageEditorPage';
 import PagesListPage from './pages/PagesListPage';
 import RedirectsPage from './pages/RedirectsPage';
 import SeoManagerPage from './pages/SeoManagerPage';
+import TrackingScriptsPage from './pages/TrackingScriptsPage';
 import PageContentStudioPage from './pages/PageContentStudioPage';
 import SpecialtiesAdminPage from './pages/SpecialtiesAdminPage';
 import AiManagerPage from './pages/AiManagerPage';
@@ -35,6 +36,7 @@ function ProtectedRoutes() {
         <Route path="/pages/:id" element={<PageEditorPage />} />
         <Route path="/media" element={<MediaLibraryPage />} />
         <Route path="/seo" element={<SeoManagerPage />} />
+        <Route path="/tracking-scripts" element={<TrackingScriptsPage />} />
         <Route path="/page-content" element={<PageContentStudioPage />} />
         <Route path="/doctors" element={<DoctorsPage />} />
         <Route path="/call-clicks" element={<CallClicksPage />} />

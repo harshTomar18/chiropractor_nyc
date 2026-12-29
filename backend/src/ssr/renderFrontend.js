@@ -8,11 +8,13 @@ import FAQ from '../models/FAQ.js';
 import Location from '../models/Location.js';
 import Page from '../models/Page.js';
 import Specialty from '../models/Specialty.js';
+import TrackingScript from '../models/TrackingScript.js';
 import WebsiteSettings from '../models/WebsiteSettings.js';
 import {
   generateSchemaForEntity,
   parseAndSanitizeCustomSchema,
 } from '../utils/schemaGenerator.js';
+import { matchesTrackingTarget } from '../utils/trackingTags.js';
 import { shuffleArray } from '../utils/shuffle.js';
 
 const FRONTEND_DIST = path.resolve(process.cwd(), '..', 'frontend', 'dist');
@@ -122,6 +124,7 @@ export async function renderFrontendSsr(req, res, next) {
     let locations = [];
     let blogs = [];
     let faqs = [];
+    let trackingScripts = [];
     let page = null;
     let routeSeo = {};
     let fallbackTitle = 'Chiropractor NYC';
@@ -130,13 +133,18 @@ export async function renderFrontendSsr(req, res, next) {
     const schemaExtra = [];
 
     if (getDBStatus().connected) {
-      [settings, specialties, doctors, locations, blogs, faqs] = await Promise.all([
+      [settings, specialties, doctors, locations, blogs, faqs, trackingScripts] = await Promise.all([
         WebsiteSettings.findOne({ key: 'global' }).lean(),
         Specialty.find({ isActive: true }).sort({ order: 1 }).lean(),
         Doctor.find({ isActive: true }).sort({ featured: -1, order: 1 }).lean(),
         Location.find({ isActive: true }).sort({ order: 1 }).lean(),
         BlogPost.find(publishedFilter()).sort({ publishedAt: -1 }).lean(),
         FAQ.find({ isActive: true }).sort({ order: 1 }).lean(),
+        TrackingScript.find({ status: 'published', isActive: true })
+          .sort({ order: 1, createdAt: 1 })
+          .select('name scriptCode placement targeting order')
+          .lean()
+          .catch(() => []),
       ]);
       doctors = shuffleArray(doctors);
 
@@ -239,20 +247,61 @@ export async function renderFrontendSsr(req, res, next) {
     const { render } = await import(pathToFileURL(SERVER_ENTRY).href);
     const { html: appHtml } = render(req.originalUrl, initialData);
 
-    const headTags = buildHeadTags({
-      seo: routeSeo,
-      fallbackTitle,
-      fallbackDesc,
-      fallbackCanonical: canonicalUrl,
-      settings,
-      schemaExtra,
-    });
+    const matchedTracking = trackingScripts.filter((s) =>
+      matchesTrackingTarget(s.targeting, reqPath)
+    );
+    const trackingHead = matchedTracking
+      .filter((s) => s.placement === 'HEAD')
+      .map((s) => s.scriptCode)
+      .join('\n    ');
+    const trackingBodyStart = matchedTracking
+      .filter((s) => s.placement === 'BODY_START')
+      .map((s) => s.scriptCode)
+      .join('\n    ');
+    const trackingBodyEnd = matchedTracking
+      .filter((s) => s.placement === 'BODY_END')
+      .map((s) => s.scriptCode)
+      .join('\n    ');
+    const injectedIds = matchedTracking.map((s) => String(s._id));
+
+    const headTags = [
+      buildHeadTags({
+        seo: routeSeo,
+        fallbackTitle,
+        fallbackDesc,
+        fallbackCanonical: canonicalUrl,
+        settings,
+        schemaExtra,
+      }),
+      trackingHead,
+    ]
+      .filter(Boolean)
+      .join('\n    ');
 
     const serializedData = JSON.stringify(initialData).replace(/</g, '\\u003c');
-    const finalHtml = template
+    const serializedTrackingIds = JSON.stringify(injectedIds).replace(/</g, '\\u003c');
+    let finalHtml = template
       .replace('<!--app-head-->', headTags)
       .replace('<!--app-html-->', appHtml)
-      .replace('<!--app-data-->', `<script>window.__INITIAL_DATA__=${serializedData};</script>`);
+      .replace(
+        '<!--app-data-->',
+        `<script>window.__INITIAL_DATA__=${serializedData};window.__SSR_TRACKING_IDS__=${serializedTrackingIds};</script>`
+      );
+
+    if (trackingBodyStart) {
+      if (finalHtml.includes('<!--app-body-start-->')) {
+        finalHtml = finalHtml.replace('<!--app-body-start-->', trackingBodyStart);
+      } else {
+        finalHtml = finalHtml.replace(/<body([^>]*)>/i, `<body$1>\n    ${trackingBodyStart}`);
+      }
+    }
+    if (trackingBodyEnd) {
+      if (finalHtml.includes('<!--app-body-end-->')) {
+        finalHtml = finalHtml.replace('<!--app-body-end-->', trackingBodyEnd);
+      } else {
+        finalHtml = finalHtml.replace(/<\/body>/i, `    ${trackingBodyEnd}\n  </body>`);
+      }
+    }
 
     return res.status(statusCode).type('text/html').send(finalHtml);
   } catch (err) {

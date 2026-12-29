@@ -10,8 +10,10 @@ import Location from '../models/Location.js';
 import MasterData from '../models/MasterData.js';
 import Page from '../models/Page.js';
 import Specialty from '../models/Specialty.js';
+import TrackingScript from '../models/TrackingScript.js';
 import WebsiteSettings from '../models/WebsiteSettings.js';
 import { runHybridDoctorDiscovery } from '../services/hybridDoctorSearchService.js';
+import { matchesTrackingTarget } from '../utils/trackingTags.js';
 import { shuffleArray } from '../utils/shuffle.js';
 
 const router = Router();
@@ -170,6 +172,20 @@ router.get('/settings', async (_req, res, next) => {
   try {
     const settings = await WebsiteSettings.findOne({ key: 'global' }).lean();
     return res.json({ ok: true, settings: settings || null });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/tracking-scripts', async (req, res, next) => {
+  try {
+    const reqPath = String(req.query.path || '/');
+    const allActive = await TrackingScript.find({ status: 'published', isActive: true })
+      .sort({ order: 1, createdAt: 1 })
+      .select('name scriptCode placement targeting detectedIds order')
+      .lean();
+    const scripts = allActive.filter((s) => matchesTrackingTarget(s.targeting, reqPath));
+    return res.json({ ok: true, scripts });
   } catch (err) {
     return next(err);
   }

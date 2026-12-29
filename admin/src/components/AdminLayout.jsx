@@ -60,6 +60,7 @@ const SIDEBAR_GROUPS = [
     defaultOpen: true,
     children: [
       { to: '/seo', label: 'Sitemap & URLs' },
+      { to: '/tracking-scripts', label: 'GTM & Scripts' },
       { to: '/redirects', label: '301 Redirects' },
       { to: '/page-content', label: 'Page Content' },
     ],

@@ -8,6 +8,7 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import FloatingChatButton from './components/ai/FloatingChatButton';
 import RouteProgressLoader from './components/common/SiteLoader';
+import TrackingScriptsInjector from './components/common/TrackingScriptsInjector';
 import HomePage from './pages/HomePage';
 import AssistantPage from './pages/AssistantPage';
 import SpecialtiesPage from './pages/SpecialtiesPage';
@@ -90,6 +91,7 @@ export default function App({ initialData = null }) {
         </a>
         <ScrollManager />
         <RouteSeoSync />
+        <TrackingScriptsInjector />
         <RouteProgressLoader />
         <Navbar />
         <Routes>
