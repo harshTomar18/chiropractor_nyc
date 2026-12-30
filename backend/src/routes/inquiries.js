@@ -7,6 +7,7 @@ import { publicFormLimiter } from '../middleware/rateLimit.js';
 import { recordAudit } from '../utils/audit.js';
 import { sendEmail } from '../utils/mailer.js';
 import { escapeRegex } from '../utils/sanitize.js';
+import { buildInquiryCrmPayload, enqueueAndSyncLead } from '../services/crmSyncService.js';
 
 const escapeHtml = (str) =>
   String(str ?? '')
@@ -39,6 +40,11 @@ publicInquiriesRouter.post('/', publicFormLimiter, async (req, res, next) => {
     if (!payload.sourcePage) payload.sourcePage = '/';
 
     const inquiry = await ContactInquiry.create(payload);
+    await enqueueAndSyncLead({
+      leadModel: 'ContactInquiry',
+      leadDoc: inquiry,
+      payload: buildInquiryCrmPayload(inquiry, req),
+    });
     const sourceLabel = inquiry.sourcePage || '/';
     const rows = [
       ['Name', inquiry.name],

@@ -10,6 +10,7 @@ import { isValidGooglePlaceId } from '../services/externalDoctorService.js';
 import { recordAudit } from '../utils/audit.js';
 import { sendEmail } from '../utils/mailer.js';
 import { escapeRegex } from '../utils/sanitize.js';
+import { buildAppointmentCrmPayload, enqueueAndSyncLead } from '../services/crmSyncService.js';
 
 const escapeHtml = (str) =>
   String(str ?? '')
@@ -115,6 +116,12 @@ publicAppointmentsRouter.post('/', publicFormLimiter, async (req, res, next) => 
     }
 
     const appointment = await Appointment.create(payload);
+
+    await enqueueAndSyncLead({
+      leadModel: 'Appointment',
+      leadDoc: appointment,
+      payload: buildAppointmentCrmPayload(appointment, req),
+    });
 
     if (payload.callClickId) {
       DoctorCallClick.findByIdAndUpdate(payload.callClickId, {

@@ -28,6 +28,7 @@ import adminPagesRouter from './routes/adminPages.js';
 import adminTrackingScriptsRouter from './routes/adminTrackingScripts.js';
 import aiRoutes, { adminAiKnowledgeRouter, adminAiLogsRouter } from './routes/ai.js';
 import { attachKnowledgeSyncHooks, startScheduledKnowledgeSync } from './services/autoSyncHooks.js';
+import { startCrmOutboxWorker, stopCrmOutboxWorker } from './services/crmSyncService.js';
 import { adminAppointmentsRouter, publicAppointmentsRouter } from './routes/appointments.js';
 import authRoutes from './routes/auth.js';
 import healthRoutes from './routes/health.js';
@@ -168,6 +169,7 @@ app.use((err, _req, res, _next) => {
 attachKnowledgeSyncHooks();
 connectDB();
 startScheduledKnowledgeSync();
+startCrmOutboxWorker();
 
 const server = app.listen(PORT, () => {
   console.log(`[Express] Server listening on http://localhost:${PORT}`);
@@ -175,6 +177,7 @@ const server = app.listen(PORT, () => {
 
 function shutdown(signal) {
   console.log(`[Express] ${signal} received, closing server...`);
+  stopCrmOutboxWorker();
   server.close(() => process.exit(0));
 }
 
