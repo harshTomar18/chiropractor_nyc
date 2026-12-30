@@ -20,7 +20,7 @@ function getCrmConfig() {
   return {
     baseUrl,
     apiKey,
-    endpoint: baseUrl ? `${baseUrl}/api/v1/integrations/leads` : '',
+    endpoint: baseUrl ? `${baseUrl}/api/integrations/leads` : '',
     configured: Boolean(baseUrl && apiKey),
   };
 }
